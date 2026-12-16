@@ -213,6 +213,17 @@ The open cabinet is sterilised well. The problem is <b>inside the closed boxes</
 <li><b>Imagers and PCs</b> are solid blocks in the CAD, so they are modelled as hollow shells with two 20 × 100 mm vent slots. This is an assumption (see <a href="#trust">section 7</a>).</li>
 </ul>
 
+<h3 style="color:#24476b;margin:1.2em 0 .3em">Where the openings are on each box</h3>
+<table>
+<tr><th style="width:17%">Box</th><th>Openings in the model (location, size)</th><th style="width:16%">Source</th></tr>
+<tr><td>RX Supply drawer</td><td>1 slot, 125 × 25 mm, in the <b>left side wall</b>, near the <b>front</b> (121 mm from the front edge), near the <b>top</b> of the box (z = 1155–1180 mm)</td><td><span class="pill p-g">CAD</span> drawer outlet parts</td></tr>
+<tr><td>RX Waste drawer</td><td>1 slot, same size, left side wall, near the front, near the top of the box (z = 599–624 mm)</td><td><span class="pill p-g">CAD</span></td></tr>
+<tr><td>Imager left / right</td><td>2 slots per box, 100 × 20 mm: one on the <b>front face, low</b> (40–60 mm above the box bottom), one on the <b>back face, high</b> (40–60 mm below the box top). Placed diagonally so air can cross the box</td><td><span class="pill p-r">Assumed</span> (CAD is a solid block)</td></tr>
+<tr><td>Imager PC left / right</td><td>2 openings per box: a 100 × 20 mm slot on the <b>back face, low</b>, and a 100 × 35 mm vent on the <b>top face</b></td><td><span class="pill p-r">Assumed</span> (CAD is a solid block)</td></tr>
+<tr><td>Dislodgers, media warmers, other blocks</td><td>No openings added. Air reaches the inside only through gaps that exist in the CAD and survive the 10 mm grid</td><td><span class="pill p-y">CAD, grid-limited</span> gaps under 10 mm may open or close</td></tr>
+</table>
+<em class="cap">Table 3a — Box openings. The location of an opening matters as much as its size: with fans on, air flows through a box only if its openings sit at different pressures (for example one facing the downflow and one in its wake). A box with a single opening, like the RX drawers, gets almost no through-flow wherever that opening is. Sensitivity to opening position was not tested in M1; it is part of M2 case 2.</em>
+
 <h2 id="pipeline">3.5 Simulation pipeline</h2>
 <div class="flow">
 <div class="st"><b>1 · Geometry</b><small>tree.py, simplify.py<br>CAD → 108-part STL</small></div><div class="ar">→</div>
