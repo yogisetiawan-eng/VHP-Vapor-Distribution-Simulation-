@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VHP cabinet: 3D dead-zone viewer</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Calibri,"Segoe UI",Helvetica,Arial,sans-serif;color:#1f2d3d;background:#f4f7fa}
+  #c{position:absolute;inset:0}
+  .panel{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.95);border:1px solid #d5dde5;border-radius:8px;padding:10px 12px;font-size:14px;max-width:300px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .panel b{display:block;margin-bottom:6px}
+  .seg{display:flex;gap:0;margin:4px 0 8px}
+  .seg button{flex:1;border:1px solid #1f5fa8;background:#fff;color:#1f5fa8;padding:5px 8px;font:inherit;cursor:pointer}
+  .seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+  .seg button.on{background:#1f5fa8;color:#fff}
+  label{display:block;margin:3px 0;cursor:pointer}
+  .legend{margin-top:8px;font-size:12.5px}
+  .bar{height:10px;border-radius:3px;background:linear-gradient(90deg,#b91c1c 0%,#ea580c 25%,#f2c200 50%,#65a30d 75%,#15803d 100%);margin:3px 0}
+  .ticks{display:flex;justify-content:space-between;color:#5b6b7b}
+  #info{position:absolute;bottom:10px;left:10px;right:10px;max-width:520px;background:rgba(255,255,255,.96);border:1px solid #d5dde5;border-radius:8px;padding:9px 12px;font-size:14px}
+  #info .big{font-size:20px;font-weight:bold}
+  .key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  #load{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#5b6b7b}
+</style>
+</head>
+<body>
+<div id="c"></div>
+<div id="load">Loading cabinet geometry (6 MB)…</div>
+<div class="panel">
+  <b>VHP dose inside each box</b>
+  <div class="seg"><button id="bA0">Fans off</button><button id="bA1" class="on">Fans on</button></div>
+  <label><input type="checkbox" id="tCab" checked> Show cabinet parts</label>
+  <label><input type="checkbox" id="tPorts" checked> Show ports and HEPA outlet</label>
+  <div class="legend">
+    Dose ÷ open-chamber median
+    <div class="bar"></div>
+    <div class="ticks"><span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>≥1</span></div>
+    <div style="margin-top:6px"><span class="key" style="background:#2563eb"></span>Puroxia IN &nbsp; <span class="key" style="background:#dc2626"></span>Puroxia OUT &nbsp; <span class="key" style="background:#16a34a"></span>HEPA outlet</div>
+  </div>
+</div>
+<div id="info">Click a coloured box to see its dose. Drag to rotate, scroll to zoom, right-drag to pan.</div>
+<script src="../lib/three-r128/three.min.js"></script>
+<script src="../lib/three-r128/OrbitControls.js"></script>
+<script>
+// Boxes in mm (x0,x1,y0,y1,z0,z1); y = -384 is the front. Dose = mean of 5 points / open-chamber median (Milestone 1).
+const BOXES=[
+ {n:'RX Supply drawer',b:[16,408,-384,179,713,1212],A0:0.00,A1:0.00,why:'Only one 125 × 25 mm side slot. No flow path through the drawer.'},
+ {n:'RX Waste drawer',b:[16,408,-384,-11,66,656],A0:0.01,A1:0.00,why:'Only one 125 × 25 mm side slot. No flow path through the drawer.'},
+ {n:'Imager left',b:[-400,-5,-249,325,1253,1620],A0:0.00,A1:0.34,why:'Sits outside the HEPA downflow, which covers the right half only.'},
+ {n:'Imager right',b:[7,400,-249,324,1253,1620],A0:0.04,A1:0.68,why:'Under the HEPA downflow, so the fans push vapour through its vents.'},
+ {n:'Imager PC left',b:[-335,-45,-368,-273,1253,1553],A0:0.00,A1:0.48,why:'Outside the HEPA downflow.'},
+ {n:'Imager PC right',b:[44,334,-368,-273,1253,1553],A0:0.35,A1:1.02,why:'Under the HEPA downflow: full dose with fans on.'},
+ {n:'Dislodger 1',b:[216,386,85,320,66,180],A0:0.24,A1:0.13,why:'Low, enclosed, far from both fans and the Puroxia flow path.'},
+ {n:'Dislodger 2',b:[27,197,85,320,66,180],A0:0.31,A1:0.39,why:'Low and enclosed.'},
+ {n:'Media warmer 1',b:[42,197,31,216,289,346],A0:0.17,A1:0.32,why:'Enclosed; fans help only a little.'},
+ {n:'Media warmer 2',b:[217,372,31,216,289,346],A0:0.33,A1:0.22,why:'Enclosed; fans do not help.'},
+];
+const VERDICT=r=>r<0.1?'Untreated':r<0.5?'Dead zone (below 0.5)':r<0.9?'Acceptable':'Full dose';
+function col(r){r=Math.max(0,Math.min(1,r));const s=[[0,'#b91c1c'],[.25,'#ea580c'],[.5,'#f2c200'],[.75,'#65a30d'],[1,'#15803d']];
+ for(let i=1;i<s.length;i++)if(r<=s[i][0]){const t=(r-s[i-1][0])/(s[i][0]-s[i-1][0]);return new THREE.Color(s[i-1][1]).lerp(new THREE.Color(s[i][1]),t)}return new THREE.Color(s[4][1])}
+let mode='A1';
+const W=()=>innerWidth,H=()=>innerHeight;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#f4f7fa');
+const cam=new THREE.PerspectiveCamera(35,W()/H(),10,20000);cam.up.set(0,0,1);cam.position.set(-1900,-2600,1700);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(W(),H());document.getElementById('c').appendChild(ren.domElement);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(0,0,860);ctl.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.9));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-1,-2,3);scene.add(dl);
+// chamber outline
+const ob=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(938,768,1732)),new THREE.LineBasicMaterial({color:0x5b6b7b}));ob.position.set(0,0,866);scene.add(ob);
+// front label
+// boxes
+const boxMeshes=[];
+BOXES.forEach(B=>{const [x0,x1,y0,y1,z0,z1]=B.b;const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0);
+ const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col(B[mode]),transparent:true,opacity:.85}));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.userData=B;scene.add(m);boxMeshes.push(m);
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x1f2d3d}));m.add(e);});
+// ports and HEPA
+const ports=new THREE.Group();scene.add(ports);
+function disk(x,y,z,c){const m=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);ports.add(m);}
+disk(-348,-384,140,0x2563eb);disk(364,-384,1522,0xdc2626);
+const hp=new THREE.Mesh(new THREE.PlaneGeometry(417,578),new THREE.MeshBasicMaterial({color:0x16a34a,transparent:true,opacity:.45,side:THREE.DoubleSide}));hp.position.set((-22+395)/2,(-360+218)/2,1731);ports.add(hp);
+const ar=new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),new THREE.Vector3(186,-71,1720),350,0x16a34a,90,60);ports.add(ar);
+// cabinet mesh
+let cab=null;
+fetch('cabinet.bin').then(r=>r.arrayBuffer()).then(buf=>{const h=new Uint32Array(buf,0,2);const nv=h[0],nf=h[1];
+ const v16=new Int16Array(buf,8,nv*3);const f=new Uint32Array(buf,8+nv*6,nf*3);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(v16),3));g.setIndex(new THREE.BufferAttribute(f,1));g.computeVertexNormals();
+ cab=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xc9d1d9,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));cab.renderOrder=2;scene.add(cab);
+ document.getElementById('load').remove();}).catch(()=>{document.getElementById('load').textContent='Cabinet geometry could not load; boxes are still shown.'});
+function setMode(m){mode=m;bA0.classList.toggle('on',m==='A0');bA1.classList.toggle('on',m==='A1');boxMeshes.forEach(b=>b.material.color.copy(col(b.userData[m])));if(sel)show(sel);}
+bA0.onclick=()=>setMode('A0');bA1.onclick=()=>setMode('A1');
+tCab.onchange=()=>{if(cab)cab.visible=tCab.checked};tPorts.onchange=()=>{ports.visible=tPorts.checked};
+let sel=null;const info=document.getElementById('info');
+function show(B){sel=B;const r=B[mode];info.innerHTML=`<div class="big">${B.n}: ${r.toFixed(2)}</div>${mode==='A0'?'Fans off':'Fans on'} · <b>${VERDICT(r)}</b> · fans off ${B.A0.toFixed(2)} → fans on ${B.A1.toFixed(2)}<br>${B.why}`;}
+const rc=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+ren.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
+ mp.set(e.clientX/W()*2-1,-e.clientY/H()*2+1);rc.setFromCamera(mp,cam);const h=rc.intersectObjects(boxMeshes,false);
+ boxMeshes.forEach(b=>b.material.opacity=.85);if(h.length){h[0].object.material.opacity=1;show(h[0].object.userData);}});
+addEventListener('resize',()=>{cam.aspect=W()/H();cam.updateProjectionMatrix();ren.setSize(W(),H());});
+(function loop(){requestAnimationFrame(loop);ren.render(scene,cam);})();
+</script>
+</body>
+</html>

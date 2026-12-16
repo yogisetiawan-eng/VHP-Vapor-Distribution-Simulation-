@@ -1,0 +1,454 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VHP cabinet sterilisation — journal</title><style>
+:root{--ink:#1f2d3d;--mut:#5b6b7b;--line:#d5dde5;--head:#e6eef6;--acc:#1f5fa8;--red:#b91c1c;--org:#c2410c;--yel:#a16207;--grn:#15803d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{font-family:Calibri,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.55;margin:0;background:#fbfcfd}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1260px;margin:0 auto}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:22px 14px 40px 18px;border-right:1px solid var(--line);background:#fff;font-size:.9em}
+aside b{display:block;margin-bottom:8px;font-size:1.05em}
+aside a{display:block;color:var(--ink);text-decoration:none;padding:2px 6px;border-radius:4px}
+aside a.l2{padding-left:20px;color:var(--mut);font-size:.95em}
+aside a:hover{color:var(--acc)}
+aside a.act{background:var(--head);color:var(--acc)}
+aside .grp{margin-top:10px;font-size:.78em;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding-left:6px}
+main{padding:26px 40px 90px;max-width:1000px;background:#fff}
+h1{font-size:1.55em;margin:1.9em 0 .5em;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+h1.title{margin-top:.2em;font-size:1.9em}
+h2{font-size:1.22em;margin:1.6em 0 .4em;color:#24476b}
+p{margin:.4em 0 .7em}
+img{max-width:100%;height:auto;display:block;margin:12px auto;border:1px solid #eef1f4}
+table{border-collapse:collapse;margin:12px 0 4px;font-size:.95em;width:100%}
+td,th{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--head)}
+tr:nth-child(even) td{background:#f7f9fb}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+em.cap{display:block;color:var(--mut);font-size:.93em;font-style:italic;margin-bottom:14px}
+a{color:var(--acc)}
+.viewer{margin:10px 0 26px}.viewer iframe{width:100%;height:600px;border:1px solid var(--line);border-radius:6px}
+.hint{font-size:.85em;color:var(--mut);margin:4px 0}
+/* intuitive extras */
+.tldr{background:#f1f6fc;border:1px solid #c9daee;border-left:5px solid var(--acc);border-radius:6px;padding:12px 16px;margin:14px 0}
+.tldr b.h{display:block;font-size:1.05em;margin-bottom:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin:14px 0}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+.card .ic{font-size:1.5em;line-height:1}
+.card b{display:block;margin:6px 0 3px}
+.card.r{border-top:4px solid var(--red)}.card.g{border-top:4px solid var(--grn)}.card.y{border-top:4px solid #e0a100}.card.b{border-top:4px solid var(--acc)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.85em;font-weight:bold;white-space:nowrap}
+.p-r{background:#fde2e2;color:var(--red)}.p-o{background:#ffedd5;color:var(--org)}.p-y{background:#fef3c7;color:var(--yel)}.p-g{background:#dcfce7;color:var(--grn)}
+.meter{position:relative;height:12px;background:#eef1f4;border-radius:3px;min-width:110px;margin-top:4px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.meter s{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px dashed #5b6b7b}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:14px 0}
+.flow .st{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;font-size:.92em}
+.flow .st b{display:block;color:var(--acc)}
+.flow .st small{color:var(--mut)}
+.flow .ar{align-self:center;color:var(--mut);font-size:1.3em}
+.read{background:#fffbeb;border-left:3px solid #e0a100;padding:6px 12px;margin:8px 0 14px;font-size:.93em}
+.read b{color:var(--yel)}
+.note{background:#f7f9fb;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:10px 0;font-size:.93em}
+.loop{display:grid;grid-template-columns:1fr 60px 1.25fr;gap:0;align-items:center;margin:14px 0}
+.loop .bx{border:2px solid var(--acc);border-radius:10px;padding:10px 12px;background:#f8fbff}
+.loop .bx h4{margin:0 0 6px;color:var(--acc)}
+.loop .bx ul{margin:0;padding-left:18px;font-size:.92em}
+.loop .mid{text-align:center;font-size:.8em;color:var(--mut)}
+.loop .mid div{font-size:1.4em;color:var(--ink)}
+.dead{border:2px dashed var(--red);border-radius:8px;padding:6px 8px;margin-top:6px;background:#fff5f5;font-size:.9em}
+.timeline{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:10px 0 2px;font-size:.85em;color:#fff;font-weight:bold}
+.timeline div{display:flex;align-items:center;justify-content:center}
+.tl-l{display:flex;justify-content:space-between;font-size:.8em;color:var(--mut)}
+details{border:1px solid var(--line);border-radius:6px;padding:6px 12px;margin:8px 0}
+details summary{cursor:pointer;font-weight:bold}
+.log{border-left:3px solid var(--acc);padding-left:14px;margin:12px 0 18px}
+.log .d{font-weight:bold;color:var(--acc)}
+code{background:#f2f4f7;padding:1px 4px;border-radius:3px;font-size:.92em}
+pre{background:#f2f4f7;padding:10px;border-radius:6px;overflow:auto;font-size:.88em}
+.top{font-size:.8em;float:right;font-weight:normal;color:var(--mut);text-decoration:none;margin-top:.5em}
+@media(max-width:900px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px}.loop{grid-template-columns:1fr}.loop .mid{padding:6px 0}}
+</style></head><body><div class="wrap">
+<aside><b>Contents</b>
+<div class="grp">Start here</div>
+<a href="#summary">1. Summary</a>
+<a href="#question">2. The question and the pass mark</a>
+<div class="grp">Part A · Architecture</div>
+<a href="#architecture">3. Study and simulation architecture</a>
+<a class="l2" href="#cabinet">3.1 The cabinet and its ports</a>
+<a class="l2" href="#loop">3.2 The Puroxia loop</a>
+<a class="l2" href="#cases">3.3 The two cases</a>
+<a class="l2" href="#simplify">3.4 From CAD to flow model</a>
+<a class="l2" href="#pipeline">3.5 Simulation pipeline</a>
+<a class="l2" href="#frozen">3.6 Why "frozen flow"</a>
+<div class="grp">Part B · Approach and results</div>
+<a href="#method">4. Simulation approach</a>
+<a class="l2" href="#steps">4.1 Five steps</a>
+<a class="l2" href="#score">4.2 How "treated" is scored</a>
+<a href="#results">5. Results (Milestone 1)</a>
+<a class="l2" href="#dead">5.1 Dead zones, ranked</a>
+<a class="l2" href="#3d">5.2 3D view</a>
+<a class="l2" href="#maps">5.3 Dose maps</a>
+<a class="l2" href="#time">5.4 The cycle over time</a>
+<a class="l2" href="#cond">5.5 Condensation</a>
+<a class="l2" href="#longer">5.6 A longer cycle will not help</a>
+<a class="l2" href="#sensor">5.7 The sensor cannot see it</a>
+<a class="l2" href="#means">5.8 What it means</a>
+<div class="grp">Part C · Useful information</div>
+<a href="#vhp">6. How VHP works</a>
+<a class="l2" href="#vhp-basics">6.1 In plain words</a>
+<a class="l2" href="#rh">6.2 RH, ppm and condensation</a>
+<a class="l2" href="#isflo">6.3 The IS FLO cycle</a>
+<a href="#trust">7. Assumptions and trust</a>
+<a href="#open">8. Open questions</a>
+<a href="#m2">9. Next: Milestone 2</a>
+<a href="#repro">10. How to reproduce</a>
+<a href="#log">11. Journal log</a>
+<a href="#gloss">12. Glossary</a>
+</aside>
+<main>
+<p><em>Research journal · rev 1 · 16 December 2026</em></p>
+<h1 class="title">VHP sterilisation of the instrument cabinet: where does the vapour not reach?</h1>
+<table>
+<tr><th style="width:28%">Item</th><th>Value</th></tr>
+<tr><td>Machine</td><td>Instrument cabinet INS0000BV (production CAD), ~1.0 m³ free air, 938 × 768 × 1732 mm inside</td></tr>
+<tr><td>Sterilant</td><td>Puroxia VHP generator, <b>IS FLO</b> profile, 35 % H₂O₂, ~25 °C cabinet</td></tr>
+<tr><td>Goal</td><td>VHP must reach <b>inside every sub-instrument box</b> (RX drawers, imagers, PCs, dislodgers, media warmers)</td></tr>
+<tr><td>Method</td><td>OpenFOAM v1912 airflow on a 1-million-cell model of the real cabinet, then a custom H₂O₂ + water vapour solver that plays the full 150-minute cycle with the Puroxia's limits, wall decomposition and condensation</td></tr>
+<tr><td>Results in this revision</td><td>Milestone 1: two full cycles, top fans <b>off</b> (A0) and <b>on</b> (A1)</td></tr>
+</table>
+<p>Interactive 3D dead-zone view: <a href="../viewer/" target="_blank">viewer</a> · source and scripts: <a href="https://github.com/yogisetiawan-eng/VHP-Vapor-Distribution-Simulation-">GitHub repository</a></p>
+
+<!-- ===================================================== -->
+<h1 id="summary">1. Summary</h1>
+<div class="tldr"><b class="h">The answer in one minute</b>
+The open cabinet is sterilised well. The problem is <b>inside the closed boxes</b>: the two <b>RX drawers get essentially nothing</b>, and the imagers only get a useful dose when the top fans run. More peroxide or a longer cycle will not fix it, because the air is already saturated and the pattern is fixed in the first 15 minutes. The fix is to <b>give the vapour a path into the boxes</b>, starting with opening or venting the RX drawers during the cycle.</div>
+
+<div class="cards">
+<div class="card g"><div class="ic">✅</div><b>Open cabinet: well treated</b>The air between the shelves gets a full dose, with fans on or off.</div>
+<div class="card r"><div class="ic">❌</div><b>RX drawers: untreated</b>RX Supply and RX Waste get under 1 % of the chamber dose in both cases.</div>
+<div class="card y"><div class="ic">🌀</div><b>Fans decide the imagers</b>Fans off: imagers get 0–4 %. Fans on: 34–102 %.</div>
+<div class="card y"><div class="ic">⏱️</div><b>Time does not help</b>Box-to-chamber ratios are set in 15 minutes and never change.</div>
+<div class="card b"><div class="ic">💧</div><b>Air is saturated</b>Gas plateaus at ~235 ppm. Extra peroxide turns into liquid film, mostly near the inlet.</div>
+<div class="card r"><div class="ic">👁️</div><b>Sensor is blind to it</b>The Puroxia reads the open chamber, so a "good" cycle can leave a drawer at zero.</div>
+</div>
+
+<table>
+<tr><th>Box</th><th>Fans off</th><th>Fans on</th><th>Verdict</th></tr>
+<tr><td>RX Supply drawer</td><td class="n">0.00</td><td class="n">0.00</td><td><span class="pill p-r">Untreated</span></td></tr>
+<tr><td>RX Waste drawer</td><td class="n">0.01</td><td class="n">0.00</td><td><span class="pill p-r">Untreated</span></td></tr>
+<tr><td>Dislodgers, media warmers</td><td class="n">0.17–0.33</td><td class="n">0.13–0.39</td><td><span class="pill p-o">Dead zone</span> fans do not help</td></tr>
+<tr><td>Imagers and imager PCs</td><td class="n">0.00–0.35</td><td class="n">0.34–1.02</td><td><span class="pill p-y">Needs fans on</span></td></tr>
+<tr><td>Open cabinet</td><td class="n">1.00</td><td class="n">1.00</td><td><span class="pill p-g">Treated</span></td></tr>
+</table>
+<em class="cap">Table 1 — Results at a glance. Numbers are the dose in the box divided by the median dose of the open cabinet: 1.00 = as good as the open space, below 0.50 = dead zone.</em>
+
+<!-- ===================================================== -->
+<h1 id="question">2. The question and the pass mark <a class="top" href="#summary">↑ top</a></h1>
+<p>When the Puroxia runs its IS FLO cycle on this cabinet, does the H₂O₂ vapour reach every surface, including the inside of the closed sub-instrument boxes? If not, where are the dead zones, and what change fixes them?</p>
+<table>
+<tr><th style="width:22%">Criterion</th><th style="width:26%">Value</th><th>Why</th></tr>
+<tr><td>Dose</td><td>ppm × minutes over the cycle</td><td>The kill depends on how much peroxide and for how long</td></tr>
+<tr><td>Reference</td><td>Median dose of the open cabinet</td><td>The model is not calibrated yet, so we compare places with each other, not with an absolute number</td></tr>
+<tr><td>Dead zone</td><td>&lt; 0.50 of the reference</td><td>Gets less than half of what a typical open spot gets</td></tr>
+<tr><td>Untreated</td><td>&lt; 0.10 of the reference</td><td>Effectively no sterilant</td></tr>
+<tr><td>Pass</td><td>Every box ≥ 0.50</td><td>The target for Milestone 2</td></tr>
+</table>
+<em class="cap">Table 2 — What counts as treated.</em>
+
+<!-- ===================================================== -->
+<h1 id="architecture">3. Study and simulation architecture <a class="top" href="#summary">↑ top</a></h1>
+<h2 id="cabinet">3.1 The cabinet and its ports</h2>
+<p>The Puroxia blows vapour in at the <b>bottom left</b> and takes air back at the <b>top right</b>. A fan box in the top recirculates air downward through a HEPA outlet that covers only the <b>right half</b> of the ceiling.</p>
+<img src="media/cabinet_simplified_views.png" alt="Simplified cabinet, front and 3/4 views, with ports">
+<em class="cap">Fig. 1 — Simplified cabinet. Left: front, panel removed. Right: 3/4 view. Blue = Puroxia IN, red = Puroxia OUT, green = HEPA outlet.</em>
+<table>
+<tr><th style="width:30%">Item</th><th>Value</th></tr>
+<tr><td>Interior</td><td>938 W × 768 D × 1732 H mm, ~1.0 m³ connected air</td></tr>
+<tr><td>Puroxia IN</td><td>Front, bottom left: x = −348 mm, z = 140 mm</td></tr>
+<tr><td>Puroxia OUT</td><td>Front, top right: x = 364 mm, z = 1522 mm</td></tr>
+<tr><td>Top fans</td><td>4 × 150 mm; HEPA outlet 417 × 578 mm, x = −22 to 395 mm</td></tr>
+<tr><td>Surfaces</td><td>Powder-coated aluminium; ~25 °C</td></tr>
+</table>
+<em class="cap">Table 3 — Cabinet geometry used in the model.</em>
+
+<h2 id="loop">3.2 The Puroxia loop</h2>
+<div class="loop">
+<div class="bx"><h4>Puroxia generator</h4><ul>
+<li>Drips 35 % H₂O₂ on a 125 °C vaporiser</li>
+<li>0.7 mL/min, then 0.5 mL/min</li>
+<li>Sensor on the return air: ppm + RH</li>
+<li>Pauses injection if RH &gt; 65 % or ppm &gt; 1000</li></ul></div>
+<div class="mid"><div>→</div>IN<br>bottom-left<br><br><div>←</div>OUT<br>top-right</div>
+<div class="bx"><h4>Cabinet ~1.0 m³</h4><ul>
+<li>Open space between shelves</li>
+<li>Top fans + HEPA stir the air (on or off)</li></ul>
+<div class="dead"><b>Closed boxes</b>: RX drawers, imagers, PCs, dislodgers, media warmers. Only small slots connect them to the open space.</div></div>
+</div>
+<div class="read"><b>Key idea:</b> the Puroxia only "sees" the air that comes back through the OUT port. Whatever happens inside a closed box is invisible to it.</div>
+
+<h2 id="cases">3.3 The two cases</h2>
+<table>
+<tr><th>Case</th><th>Top fans</th><th>Why we test it</th></tr>
+<tr><td><b>A0</b></td><td>Off</td><td>Worst case: only the Puroxia's own small flow moves the air</td></tr>
+<tr><td><b>A1</b></td><td>On, ~458 m³/h through the HEPA outlet</td><td>The fans recirculate inside a closed top. How they really behave during a cycle is uncertain, so fan mode is a variable</td></tr>
+</table>
+<em class="cap">Table 4 — Milestone 1 cases.</em>
+
+<h2 id="simplify">3.4 From CAD to flow model</h2>
+<div class="flow">
+<div class="st"><b>3,168 parts</b><small>Real cabinet STEP, 209 MB</small></div><div class="ar">→</div>
+<div class="st"><b>Rules applied</b><small>drawers closed, front sealed, drop screws, seals, cables, boards, parts &lt; 40 mm</small></div><div class="ar">→</div>
+<div class="st"><b>108 parts</b><small>frame, shelves, sub-instruments, obstacles</small></div><div class="ar">→</div>
+<div class="st"><b>Hollow boxes</b><small>every box interior is air, so we can see if vapour gets in</small></div>
+</div>
+<ul>
+<li><b>RX drawers</b> keep their real openings from the CAD: one 125 × 25 mm slot in the side wall each.</li>
+<li><b>Imagers and PCs</b> are solid blocks in the CAD, so they are modelled as hollow shells with two 20 × 100 mm vent slots. This is an assumption (see <a href="#trust">section 7</a>).</li>
+</ul>
+
+<h2 id="pipeline">3.5 Simulation pipeline</h2>
+<div class="flow">
+<div class="st"><b>1 · Geometry</b><small>tree.py, simplify.py<br>CAD → 108-part STL</small></div><div class="ar">→</div>
+<div class="st"><b>2 · Mesh</b><small>fluid.py, mkcase.py<br>10 mm voxels → blockMesh + subsetMesh, ~1 M cells</small></div><div class="ar">→</div>
+<div class="st"><b>3 · Airflow</b><small>mkfields.py + simpleFoam<br>k-ω SST, fans off / on</small></div><div class="ar">→</div>
+<div class="st"><b>4 · VHP cycle</b><small>vhp_transport.py<br>H₂O₂ + water on the frozen flow, 150 min</small></div><div class="ar">→</div>
+<div class="st"><b>5 · Analysis</b><small>analyse.py<br>dose maps, box table, sensor curves</small></div>
+</div>
+<table>
+<tr><th>Part</th><th>Tool</th></tr>
+<tr><td>CAD reading</td><td>OpenCascade (OCP) in Python, trimesh</td></tr>
+<tr><td>Mesh</td><td>Voxel occupancy → OpenFOAM blockMesh + subsetMesh (996,635 cells)</td></tr>
+<tr><td>Airflow</td><td>OpenFOAM v1912 simpleFoam, k-ω SST turbulence, 25 °C</td></tr>
+<tr><td>Vapour transport</td><td>Python, SciPy sparse + PyAMG, implicit 10 s steps</td></tr>
+</table>
+<em class="cap">Table 5 — Tools.</em>
+
+<h2 id="frozen">3.6 Why "frozen flow"</h2>
+<p>The airflow is set by the fans, ports and shelves. Peroxide is a trace gas, so it does not change that flow. We therefore:</p>
+<ol>
+<li><b>Solve the airflow once</b> with OpenFOAM (the expensive part).</li>
+<li><b>Replay it for 150 minutes</b> in a light solver that only moves H₂O₂ and water vapour, runs the Puroxia's injection and limits, removes H₂O₂ at walls, and condenses vapour when the air is saturated.</li>
+</ol>
+<p>One full cycle takes about <b>90 minutes</b> of computing instead of days.</p>
+
+<!-- ===================================================== -->
+<h1 id="method">4. Simulation approach <a class="top" href="#summary">↑ top</a></h1>
+<h2 id="steps">4.1 Five steps</h2>
+<table>
+<tr><th style="width:15%">Step</th><th>Setup</th><th style="width:32%">Result</th></tr>
+<tr><td>Geometry</td><td>Real cabinet STEP simplified with the rules in 3.4</td><td>1.0 m³ connected air</td></tr>
+<tr><td>Mesh</td><td>10 mm cut-cell grid, obstacles as walls, box interiors meshed</td><td>996,635 cells, checkMesh passed, one region</td></tr>
+<tr><td>Airflow</td><td>simpleFoam, k-ω SST; Puroxia 10 m³/h in bottom-left, out top-right</td><td>A0 fans off (1500 iterations); A1 fans 458 m³/h (800 iterations)</td></tr>
+<tr><td>VHP cycle</td><td>H₂O₂ + water vapour, turbulent mixing, wall decomposition 0.5 mm/s, condensation above saturation, IS FLO controller with 65 % RH and 1000 ppm limits</td><td>Full 150-minute cycle per case</td></tr>
+<tr><td>Outputs</td><td>Dose, peak saturation, liquid film and time-to-250 ppm in every cell; 78 probe points</td><td>Section 5</td></tr>
+</table>
+<em class="cap">Table 6 — What was run.</em>
+
+<h2 id="score">4.2 How "treated" is scored</h2>
+<div class="flow">
+<div class="st"><b>ppm in each cell</b><small>every 10 s</small></div><div class="ar">→</div>
+<div class="st"><b>× time = dose</b><small>summed over 150 min (ppm·min)</small></div><div class="ar">→</div>
+<div class="st"><b>÷ open-chamber median</b><small>1.00 = typical open spot</small></div><div class="ar">→</div>
+<div class="st"><b>Verdict</b><small><span class="pill p-r">&lt;0.1</span> <span class="pill p-o">&lt;0.5</span> <span class="pill p-y">0.5–0.9</span> <span class="pill p-g">≥0.9</span></small></div>
+</div>
+<p>Each box value is the mean of 5 points inside it (centre and 4 corners).</p>
+
+<!-- ===================================================== -->
+<h1 id="results">5. Results (Milestone 1) <a class="top" href="#summary">↑ top</a></h1>
+<h2 id="dead">5.1 Dead zones, ranked</h2>
+<img src="media/boxes.png" alt="Dose inside each box, fans off vs on">
+<em class="cap">Fig. 2 — Mean VHP dose inside each box. Red = fans off, blue = fans on. Dashed line = dead-zone threshold (0.5).</em>
+<table id="tbl-boxes">
+<tr><th>Box</th><th style="width:22%">Fans off</th><th style="width:22%">Fans on</th><th>Verdict</th></tr>
+</table>
+<em class="cap">Table 7 — Dose per box. Bar: grey dashed line = 0.5 dead-zone threshold; full bar = 1.0.</em>
+<div class="read"><b>How to read it:</b> red rows are boxes the cycle does not sterilise today. A big jump from "fans off" to "fans on" means airflow is the fix; no change means the box needs an opening.</div>
+<ul>
+<li><b>Why the RX drawers fail.</b> Their only opening is one small side slot. With no path for air to flow through, vapour can only creep in, and the walls destroy it faster than it arrives. All of each drawer stays below 10 % of the chamber dose.</li>
+<li><b>Why left is worse than right.</b> The HEPA outlet covers x = −22 to 395 mm, so the fan downflow lands on the right half. The left imager and PC sit outside it.</li>
+</ul>
+
+<h2 id="3d">5.2 3D view</h2>
+<div class="viewer"><iframe src="../viewer/" loading="lazy" title="3D dead-zone viewer"></iframe><p class="hint">Drag to rotate, scroll to zoom, click a coloured box for its dose. The buttons at the top left switch between fans off and fans on. <a href="../viewer/" target="_blank">Open full screen</a>.</p></div>
+
+<h2 id="maps">5.3 Dose maps</h2>
+<img src="media/maps.png" alt="Dose maps, fans off and on">
+<em class="cap">Fig. 3 — Dose through the cabinet. Top row fans off, bottom row fans on. Left: vertical slice at mid depth. Middle and right: horizontal slices at 0.57 m and 1.39 m. Bright = full dose, dark = untreated.</em>
+<div class="read"><b>How to read it:</b> the bright background between the shelves is the good news. Every dark patch is the inside of a box. With fans off the imagers at the top are solid dark; with fans on they fill in. The RX drawer (large dark square in the 0.57 m slice) stays dark in both.</div>
+<p>The open space is not perfectly even either: 29 % of it is below half the median with fans off and 21 % with fans on. Those spots are corners behind shelves, and none is as bad as a box interior.</p>
+
+<h2 id="time">5.4 The cycle over time</h2>
+<img src="media/curves.png" alt="Sensor ppm, RH and liquid deposited over the cycle">
+<em class="cap">Fig. 4 — Left: H₂O₂ at the Puroxia return. Middle: relative humidity. Right: liquid deposited on surfaces.</em>
+<table>
+<tr><th>What</th><th>Fans off</th><th>Fans on</th></tr>
+<tr><td>Time to plateau</td><td colspan="2">~10 min</td></tr>
+<tr><td>Plateau, conditioning (0.7 mL/min)</td><td class="n">~222 ppm</td><td class="n">~235 ppm</td></tr>
+<tr><td>Plateau, dwell (0.5 mL/min)</td><td class="n">~180 ppm</td><td class="n">~190 ppm</td></tr>
+<tr><td>Peak RH</td><td colspan="2">~50 % (65 % limit never reached)</td></tr>
+<tr><td>1000 ppm limit</td><td colspan="2">never approached</td></tr>
+<tr><td>Liquid deposited</td><td class="n">67 g</td><td class="n">66 g</td></tr>
+</table>
+<em class="cap">Table 8 — Chamber behaviour. ~96 g of 35 % solution is injected in total.</em>
+
+<h2 id="cond">5.5 Condensation</h2>
+<p>The gas plateaus because the air is <b>saturated</b>. Beyond that point, extra peroxide leaves the gas as a thin liquid film. Turning the injection up makes more film, not more ppm.</p>
+<table>
+<tr><th>Height band</th><th>Share of the liquid film</th><th></th></tr>
+<tr><td>0–450 mm (near the inlet)</td><td class="n">75–80 %</td><td><div class="meter"><i style="width:78%;background:#1f5fa8"></i></div></td></tr>
+<tr><td>450–900 mm</td><td class="n">20–25 %</td><td><div class="meter"><i style="width:22%;background:#1f5fa8"></i></div></td></tr>
+<tr><td>Above 900 mm</td><td class="n">≈ 0 %</td><td><div class="meter"><i style="width:1%;background:#1f5fa8"></i></div></td></tr>
+</table>
+<em class="cap">Table 9 — Where the film lands.</em>
+<div class="note">At the assumed blower flow of 10 m³/h, the incoming air carries ~3400 ppm, about three times what air at 25 °C can hold, so it condenses within tens of centimetres of the bottom-left inlet. At 60 m³/h it would carry ~570 ppm and the film would spread higher. <b>This is the result most sensitive to the unknown Puroxia blower flow.</b> The dead-zone ranking is not.</div>
+
+<h2 id="longer">5.6 A longer cycle will not help</h2>
+<p>Box-to-chamber ratios are set within <b>15 minutes</b> and then stay put. With fans on, the left imager is at 0.37 at 15 min and 0.38 at 150 min; the RX Supply drawer is 0.000 throughout. Longer dwell adds dose everywhere in proportion, so the gap never closes.</p>
+
+<h2 id="sensor">5.7 The sensor cannot see it</h2>
+<p>The Puroxia sensor reads <b>0.96–1.18×</b> the open-chamber dose. It shows a healthy cycle while a drawer sits at zero. <b>A good cycle on the Puroxia screen is not proof the boxes were treated.</b> Indicators placed inside the boxes are needed for that.</p>
+
+<h2 id="means">5.8 What it means</h2>
+<table>
+<tr><th>Problem</th><th>Direction of the fix</th><th>Won't help</th></tr>
+<tr><td><span class="pill p-r">RX drawers</span></td><td>Open or vent the drawers during the cycle</td><td rowspan="3">Longer dwell · more injection</td></tr>
+<tr><td><span class="pill p-y">Imagers / PCs</span></td><td>Keep fans on; add vents; widen HEPA coverage to the left</td></tr>
+<tr><td><span class="pill p-o">Dislodgers / media warmers</span></td><td>Vent openings or open covers</td></tr>
+</table>
+<em class="cap">Table 10 — The fix is a path for vapour into the boxes, not more peroxide or more time.</em>
+
+<!-- ===================================================== -->
+<h1 id="vhp">6. How VHP works <a class="top" href="#summary">↑ top</a></h1>
+<h2 id="vhp-basics">6.1 In plain words</h2>
+<div class="flow">
+<div class="st"><b>1 · Vaporise</b><small>35 % H₂O₂ drips onto a 125 °C plate and flashes to vapour</small></div><div class="ar">→</div>
+<div class="st"><b>2 · Spread</b><small>vapour goes where the air goes</small></div><div class="ar">→</div>
+<div class="st"><b>3 · Kill</b><small>on every surface it touches; dose = amount × time</small></div><div class="ar">→</div>
+<div class="st"><b>4 · Decay</b><small>surfaces slowly break H₂O₂ into water + oxygen</small></div><div class="ar">→</div>
+<div class="st"><b>5 · Aerate</b><small>remove it until &lt; 1 ppm</small></div>
+</div>
+<div class="read"><b>The catch:</b> vapour only goes where air goes. A box with no airflow through it is a dead zone, however strong the cycle.</div>
+
+<h2 id="rh">6.2 RH, ppm and condensation</h2>
+<table>
+<tr><th style="width:17%">Term</th><th>Meaning</th><th>Why it matters here</th></tr>
+<tr><td><b>ppm</b></td><td>Parts per million of H₂O₂ vapour. 1 ppm ≈ 1.39 mg/m³ at 25 °C</td><td>Strength of the gas. Capped at 1000 ppm</td></tr>
+<tr><td><b>RH</b></td><td>Relative humidity: how full the air is of water vapour (100 % = saturated)</td><td>35 % solution is mostly water, so every drop raises RH. Capped at 65 %</td></tr>
+<tr><td><b>Saturation</b></td><td>Air can hold only so much water + peroxide vapour at a given temperature. Peroxide uses up that room far faster than water</td><td>Reached in ~10 min here, at ~235 ppm</td></tr>
+<tr><td><b>Condensation</b></td><td>Vapour turning into a liquid film on surfaces</td><td>A thin film sterilises well; too much means puddles, corrosion, wet electronics, longer aeration</td></tr>
+<tr><td><b>Dose</b></td><td>ppm × minutes, summed</td><td>What we map to find dead zones</td></tr>
+</table>
+<em class="cap">Table 11 — Terms. Temperature is the big lever: colder surfaces condense sooner, warmer air holds more.</em>
+
+<h2 id="isflo">6.3 The IS FLO cycle</h2>
+<div class="timeline"><div style="width:33.3%;background:#1f5fa8">Conditioning · 0.7 mL/min · 50 min</div><div style="width:66.7%;background:#5b8fcc">Dwell · 0.5 mL/min · 100 min</div></div>
+<div class="tl-l"><span>0 min</span><span>50 min</span><span>150 min → aeration to &lt; 1 ppm</span></div>
+<table>
+<tr><th style="width:40%">Parameter</th><th>Value</th></tr>
+<tr><td>Conditioning</td><td>0.7 mL/min for 3000 s</td></tr>
+<tr><td>Dwell</td><td>0.5 mL/min for 6000 s</td></tr>
+<tr><td>Total liquid</td><td>85 mL ≈ 96 g of 35 % H₂O₂</td></tr>
+<tr><td>Target RH / max RH</td><td>40 % / 65 %</td></tr>
+<tr><td>Max H₂O₂</td><td>1000 ppm</td></tr>
+<tr><td>Safe level</td><td>1 ppm</td></tr>
+<tr><td>Blower speed</td><td>"1" (units unknown)</td></tr>
+<tr><td>Vaporiser</td><td>125 °C</td></tr>
+<tr><td>Chamber temperature</td><td>&gt; 18 °C</td></tr>
+<tr><td>Ports</td><td>Inlet low, outlet high</td></tr>
+</table>
+<em class="cap">Table 12 — From "Puroxia – Operational Checklist and Instructions", Profiles for re-VHP → IS FLO.</em>
+
+<!-- ===================================================== -->
+<h1 id="trust">7. Assumptions and trust <a class="top" href="#summary">↑ top</a></h1>
+<p>The model is not calibrated against a real cycle yet, so read the <b>ratios</b>, not the absolute ppm. A box at 0.00 versus 0.68 is a real difference; 0.6 versus 0.8 is not.</p>
+<table>
+<tr><th>#</th><th>Assumption</th><th>If it is wrong</th><th>Risk</th></tr>
+<tr><td>A1</td><td>Puroxia blower flow 10 m³/h</td><td>Moves where the film lands; dead-zone ranking unchanged</td><td><span class="pill p-y">Medium</span></td></tr>
+<tr><td>A2</td><td>Fans at rated 458 m³/h, no pressure-drop curve</td><td>Half the flow gives a smaller fan benefit, same direction</td><td><span class="pill p-g">Low</span></td></tr>
+<tr><td>A3</td><td>Imagers/PCs are hollow with two 20 × 100 mm vents (solid in CAD)</td><td>Tighter boxes behave like the RX drawers; more open boxes do better</td><td><span class="pill p-r">Largest</span></td></tr>
+<tr><td>A4</td><td>RX drawers' only opening is the 125 × 25 mm side slot</td><td>As reliable as the CAD</td><td><span class="pill p-g">Low</span></td></tr>
+<tr><td>A5</td><td>Wall decomposition 0.5 mm/s (a guess)</td><td>Shifts absolute ppm everywhere in the same direction</td><td><span class="pill p-g">Low</span></td></tr>
+<tr><td>A6</td><td>Condensed liquid does not re-evaporate during the cycle</td><td>Fine for dwell; understates vapour during aeration</td><td><span class="pill p-g">Low</span></td></tr>
+<tr><td>A7</td><td>Uniform 25 °C, no heat from electronics</td><td>Warm boxes would condense less locally</td><td><span class="pill p-y">Medium</span></td></tr>
+</table>
+<em class="cap">Table 13 — None of these would turn an untreated drawer into a treated one. The pattern comes from geometry.</em>
+
+<!-- ===================================================== -->
+<h1 id="open">8. Open questions <a class="top" href="#summary">↑ top</a></h1>
+<table>
+<tr><th>Question</th><th>Why it matters</th></tr>
+<tr><td>Puroxia blower flow behind "Blower speed 1" (m³/h)</td><td>Decides where the film lands</td></tr>
+<tr><td>Port size and exact heights of the Puroxia IN/OUT connections</td><td>Inlet jet and mixing</td></tr>
+<tr><td>Top fans during a cycle: on? at what speed?</td><td>Decides whether the imagers are treated</td></tr>
+<tr><td>Real venting of the imagers and PCs</td><td>Largest uncertainty (A3)</td></tr>
+<tr><td>Data from a real cycle: sensor log, indicators in the boxes</td><td>Calibrates the wall decomposition and absolute ppm</td></tr>
+<tr><td>Where to run Milestone 2: own PC (Docker) or cloud</td><td>Turnaround time</td></tr>
+</table>
+<em class="cap">Table 14 — Inputs still needed.</em>
+
+<!-- ===================================================== -->
+<h1 id="m2">9. Next: Milestone 2 <a class="top" href="#summary">↑ top</a></h1>
+<p>Each case is one airflow solve plus one cycle (~3 h). Run in order and stop when the worst box clears <b>0.50</b>.</p>
+<table>
+<tr><th>#</th><th>Case</th><th>Why</th></tr>
+<tr><td>1</td><td><b>Open or vent the RX drawers</b> (vented front, or pulled out 50 mm)</td><td>The only change that can reach the two worst spots. May be a procedure change, no hardware</td></tr>
+<tr><td>2</td><td><b>Vent slots on imagers/PCs</b>: 0, 2, 4 per box</td><td>How much venting the imagers need; tests A3</td></tr>
+<tr><td>3</td><td><b>Widen or move the HEPA outlet</b> to cover the left half</td><td>Lifts the left imager and PC</td></tr>
+<tr><td>4</td><td><b>Fan flow</b> at 25 / 50 / 100 %</td><td>Lowest fan setting that keeps imagers above 0.5</td></tr>
+<tr><td>5</td><td><b>Swap Puroxia ports</b> (inlet high, outlet low)</td><td>Spread the film higher than the bottom 450 mm</td></tr>
+<tr><td>6</td><td><b>Calibrate</b> against a real cycle with indicators in the boxes</td><td>Turns ratios into trustworthy absolute numbers</td></tr>
+<tr><td>—</td><td><s>Longer dwell</s></td><td>Not tested: ratios do not move after 15 min</td></tr>
+</table>
+<em class="cap">Table 15 — Fix cases in priority order.</em>
+
+<!-- ===================================================== -->
+<h1 id="repro">10. How to reproduce <a class="top" href="#summary">↑ top</a></h1>
+<p>Ubuntu with OpenFOAM v1912 (<code>apt</code>), Python 3 with numpy, scipy, pyamg, matplotlib, trimesh and OCP. Scripts are in the <a href="https://github.com/yogisetiawan-eng/VHP-Vapor-Distribution-Simulation-/tree/main/scripts">repository</a> and expect a work folder <code>/home/user/vhp/</code> with <code>out/</code>, <code>results/</code>, <code>scripts/</code>.</p>
+<pre>source /usr/share/openfoam/etc/bashrc
+python scripts/geometry/tree.py          # STEP assembly tree and parts
+python scripts/geometry/simplify.py      # 108 parts -> obstacles STL
+#  voxelise the STL at 10 mm -> out/occ_raw.npy
+python scripts/m1/fluid.py               # carve vents, keep connected air
+python scripts/m1/mkcase.py CASE         # mesh and solver dictionaries
+blockMesh; topoSet; subsetMesh fluid -overwrite; createPatch -overwrite
+python scripts/m1/mkfields.py CASE A1 0.127 0.00278   # A0|A1, fan and Puroxia flow in m3/s
+decomposePar; mpirun -np 4 simpleFoam -parallel; reconstructPar
+python scripts/m1/vhp_transport.py CASE TIME out/A1 5e-4 10   # 150-min cycle, ~90 min
+python scripts/m1/analyse.py             # figures + analysis.json</pre>
+<details><summary>Practical notes</summary><ul>
+<li>scotch is missing from the apt build: use <code>method simple</code> in decomposeParDict.</li>
+<li>After subsetMesh, set the <code>obstacles</code> patch inGroups to <code>wall</code>.</li>
+<li>The full cabinet CAD and STL are not in the repository.</li></ul></details>
+
+<!-- ===================================================== -->
+<h1 id="log">11. Journal log <a class="top" href="#summary">↑ top</a></h1>
+<div class="log"><span class="d">16 Dec 2026 · Journal published</span><br>This page and the GitHub repository created.</div>
+<div class="log"><span class="d">15 Dec 2026 · Milestone 1 complete</span><br>Both cases run through the full IS FLO cycle. Open cabinet treated; dead zones all inside closed boxes; RX drawers &lt; 1 %; fans lift imagers from 0–4 % to 34–102 %; ratios set within 15 min; air saturated at ~235 ppm; sensor blind to the dead zones.</div>
+<div class="log"><span class="d">15 Dec 2026 · Real cabinet adopted</span><br>Dummy box replaced by the production CAD. Decided with Yose: drawers closed, front sealed, keep frame + sub-instruments + obstacles; vapour must reach inside every box; imagers/PCs as hollow shells with vents; fan mode is a variable.</div>
+<div class="log"><span class="d">15 Dec 2026 · Plan agreed</span><br>OpenFOAM, fast and light. Airflow once, then a frozen-flow H₂O₂ + water solver with the Puroxia controller, wall sink and condensation. M1 = find dead zones; M2 = test fixes.</div>
+
+<!-- ===================================================== -->
+<h1 id="gloss">12. Glossary <a class="top" href="#summary">↑ top</a></h1>
+<table>
+<tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+<tr><td>VHP</td><td>Vaporised hydrogen peroxide</td></tr>
+<tr><td>Dose</td><td>ppm × minutes over the cycle</td></tr>
+<tr><td>Dead zone</td><td>A spot getting less than half of the open-cabinet median dose</td></tr>
+<tr><td>A0 / A1</td><td>Top fans off / on</td></tr>
+<tr><td>HEPA outlet</td><td>Ceiling opening where the fan air enters the cabinet</td></tr>
+<tr><td>Frozen flow</td><td>Airflow solved once, then reused for the whole cycle</td></tr>
+<tr><td>Wall sink</td><td>Rate at which surfaces destroy H₂O₂ (0.5 mm/s assumed)</td></tr>
+<tr><td>Relative saturation</td><td>How full the air is of water + peroxide together; above 1 it condenses</td></tr>
+<tr><td>CFD / OpenFOAM</td><td>Computational fluid dynamics / the open-source software used for the airflow</td></tr>
+</table>
+</main></div>
+<script>
+// Table 7 with inline meters
+const B=[['RX Supply drawer',0.00,0.00],['RX Waste drawer',0.01,0.00],['Dislodger 1',0.24,0.13],['Media warmer 2',0.33,0.22],['Media warmer 1',0.17,0.32],['Imager left',0.00,0.34],['Dislodger 2',0.31,0.39],['Imager PC left',0.00,0.48],['Imager right',0.04,0.68],['Imager PC right',0.35,1.02]];
+const C=r=>r<0.1?'#b91c1c':r<0.5?'#ea580c':r<0.9?'#ca8a04':'#15803d';
+const V=(a,b)=>{const m=Math.max(a,b);if(m<0.1)return'<span class="pill p-r">Untreated</span>';if(m<0.5)return b>a+0.15?'<span class="pill p-o">Dead zone</span> fans help a little':'<span class="pill p-o">Dead zone</span> fans do not help';if(a<0.1)return'<span class="pill p-y">Needs fans on</span>';return'<span class="pill p-g">OK with fans on</span>'};
+const M=r=>`<span>${r.toFixed(2)}</span><div class="meter"><i style="width:${Math.min(r,1)*100}%;background:${C(r)}"></i><s></s></div>`;
+const t=document.getElementById('tbl-boxes');B.forEach(([n,a,b])=>{t.insertAdjacentHTML('beforeend',`<tr><td>${n}</td><td>${M(a)}</td><td>${M(b)}</td><td>${V(a,b)}</td></tr>`)});
+// highlight current section in the sidebar
+const links=[...document.querySelectorAll('aside a')];const ids=links.map(a=>document.querySelector(a.getAttribute('href')));
+addEventListener('scroll',()=>{let k=0;ids.forEach((h,i)=>{if(h&&h.getBoundingClientRect().top<120)k=i});links.forEach((a,i)=>a.classList.toggle('act',i===k))},{passive:true});
+</script>
+</body></html>
