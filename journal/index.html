@@ -86,7 +86,7 @@ ol.refs li{margin:4px 0}
 <a class="l2" href="#score">4.2 How "treated" is scored</a>
 <a href="#results">5. Results (Milestone 1)</a>
 <a class="l2" href="#dead">5.1 Dead zones, ranked</a>
-<a class="l2" href="#3d">5.2 3D view</a>
+<a class="l2" href="#3d">5.2 3D airflow and dose</a>
 <a class="l2" href="#maps">5.3 Dose maps</a>
 <a class="l2" href="#time">5.4 The cycle over time</a>
 <a class="l2" href="#cond">5.5 Condensation</a>
@@ -101,7 +101,12 @@ ol.refs li{margin:4px 0}
 <a class="l2" href="#behaves">6.4 What the model must capture</a>
 <a href="#trust">7. Assumptions and trust</a>
 <a href="#open">8. Open questions</a>
-<a href="#m2">9. Next: Milestone 2</a>
+<a href="#m2">9. Next: Milestone 2 plan</a>
+<a class="l2" href="#m2-levers">9.1 Knobs and their effect</a>
+<a class="l2" href="#m2-zones">9.2 Fix per dead zone</a>
+<a class="l2" href="#m2-auto">9.3 Autotune</a>
+<a class="l2" href="#m2-cases">9.4 The six cases</a>
+<a class="l2" href="#m2-done">9.5 How we will know</a>
 <a href="#repro">10. How to reproduce</a>
 <a href="#log">11. Journal log</a>
 <a href="#gloss">12. Glossary</a>
@@ -270,8 +275,11 @@ The open cabinet is sterilised well. The problem is <b>inside the closed boxes</
 <li><b>Why left is worse than right.</b> The HEPA outlet covers x = −22 to 395 mm, so the fan downflow lands on the right half. The left imager and PC sit outside it.</li>
 </ul>
 
-<h2 id="3d">5.2 3D view</h2>
-<div class="viewer"><iframe src="../viewer/" loading="lazy" title="3D dead-zone viewer"></iframe><p class="hint">Drag to rotate, scroll to zoom, click a coloured box for its dose. The buttons at the top left switch between fans off and fans on. <a href="../viewer/" target="_blank">Open full screen</a>.</p></div>
+<h2 id="3d">5.2 3D view: airflow and dose</h2>
+<p>This is the real simulation result, not a drawing. The lines are <b>streamlines</b> from the OpenFOAM airflow solution, coloured by air speed. The coloured planes are <b>slices</b> through the 3D H₂O₂ field from the VHP cycle run, which you can move with the sliders. Use the time slider or Play to watch the 150-minute cycle in 5-minute steps.</p>
+<div class="viewer"><iframe src="../viewer/" loading="lazy" title="3D airflow and dose viewer" style="height:680px"></iframe><p class="hint">Drag to rotate, scroll to zoom, right-drag to pan. Click a slice to read the dose and ppm at that point. "Dose so far" compares each point with the open cabinet: red is falling behind, green is on par. <a href="../viewer/" target="_blank">Open full screen</a>.</p></div>
+<div class="read"><b>What to look for:</b> switch to <b>Airflow</b>. With fans off the lines are pale: the only driver is the Puroxia's 10 m³/h, so the air barely moves. With fans on, air comes down from the HEPA outlet on the right half and returns up the left side to the fans, at up to ~1 m/s. Then switch to <b>VHP dose</b> and press Play: the open cabinet turns green within the first 15 minutes and the pattern hardly changes after that, while the RX Supply drawer stays red for the whole cycle.</div>
+<p class="hint">Data: the original Milestone 1 OpenFOAM airflow (996,635 cells, fans off 1500 iterations, fans on 800 iterations). The 5-minute dose frames come from replaying the same VHP transport solver on that airflow; its final dose matches the original M1 result to within 0.0002 %. Shown on a 20 mm grid (2 × 2 × 2 cells averaged) to keep the page light. Dose is divided by the median of all air cells, as in the M1 report.</p>
 
 <h2 id="maps">5.3 Dose maps</h2>
 <img src="media/maps.png" alt="Dose maps, fans off and on">
@@ -408,19 +416,77 @@ The open cabinet is sterilised well. The problem is <b>inside the closed boxes</
 <em class="cap">Table 14 — Inputs still needed.</em>
 
 <!-- ===================================================== -->
-<h1 id="m2">9. Next: Milestone 2 <a class="top" href="#summary">↑ top</a></h1>
-<p>Each case is one airflow solve plus one cycle (~3 h). Run in order and stop when the worst box clears <b>0.50</b>.</p>
+<h1 id="m2">9. Next: Milestone 2 plan <a class="top" href="#summary">↑ top</a></h1>
+<div class="tldr"><b class="h">The plan in one minute</b>
+Milestone 1 showed that <b>geometry and airflow decide which boxes are treated</b>, while cycle settings (RH, injection, dwell) mostly change the absolute level everywhere at once. So Milestone 2 works in two layers. First, give vapour a path into each dead box (vents, open drawers, fans, HEPA coverage). Then tune the cycle settings to get the highest dose without excess condensation, using an automatic search ("autotune").</div>
+<p>Labels used below: <span class="pill p-g">M1 result</span> = shown by the Milestone 1 simulation. <span class="pill p-y">Hypothesis</span> = an expectation based on physics or the literature, still to be tested in M2.</p>
+
+<h2 id="m2-levers">9.1 Which knobs can we turn, and what each one does</h2>
 <table>
-<tr><th>#</th><th>Case</th><th>Why</th></tr>
-<tr><td>1</td><td><b>Open or vent the RX drawers</b> (vented front, or pulled out 50 mm)</td><td>The only change that can reach the two worst spots. May be a procedure change, no hardware</td></tr>
-<tr><td>2</td><td><b>Vent slots on imagers/PCs</b>: 0, 2, 4 per box</td><td>How much venting the imagers need; tests A3</td></tr>
-<tr><td>3</td><td><b>Widen or move the HEPA outlet</b> to cover the left half</td><td>Lifts the left imager and PC</td></tr>
-<tr><td>4</td><td><b>Fan flow</b> at 25 / 50 / 100 %</td><td>Lowest fan setting that keeps imagers above 0.5</td></tr>
-<tr><td>5</td><td><b>Swap Puroxia ports</b> (inlet high, outlet low)</td><td>Spread the film higher than the bottom 450 mm</td></tr>
-<tr><td>6</td><td><b>Calibrate</b> against a real cycle with indicators in the boxes</td><td>Turns ratios into trustworthy absolute numbers</td></tr>
-<tr><td>—</td><td><s>Longer dwell</s></td><td>Not tested: ratios do not move after 15 min</td></tr>
+<tr><th style="width:17%">Knob</th><th>What changing it does</th><th style="width:26%">Expected effect on dead zones</th><th style="width:11%">Status</th></tr>
+<tr><td><b>Drawer / box openings</b></td><td>Creates a path for air to flow <i>through</i> a box instead of creeping in through one slot.</td><td>The only knob that can lift the RX drawers from ~0 to above 0.5.</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td><b>Top fans on/off</b></td><td>The fans turn the slow Puroxia flow into a strong cabinet-wide circulation.</td><td>Imagers go from 0–4 % to 34–102 %. No help for the RX drawers.</td><td><span class="pill p-g">M1 result</span></td></tr>
+<tr><td><b>Fan speed</b></td><td>Less flow means a weaker push through the box vents.</td><td>Find the lowest speed that keeps the imagers above 0.5.</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td><b>Fan pulsing</b> (on/off every few minutes)</td><td>Pressure changes make closed boxes "breathe" through small gaps.</td><td>May help boxes with a single opening, where steady flow does not.</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td><b>HEPA outlet position / width</b></td><td>Today the downflow covers only the right half.</td><td>Lifts the left imager and left PC.</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td><b>Start RH (dehumidify first)</b></td><td>Drier air has more room for H₂O₂ before it saturates<sup><a class="cite" href="#ref3">[3]</a></sup><sup><a class="cite" href="#ref4">[4]</a></sup>. Lower start RH, for example 30 % instead of 40 %, raises the ppm plateau.</td><td>Raises the dose <b>everywhere</b>, inside boxes too, but does not change the box-to-chamber <i>ratio</i>. Useful once paths exist.</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td><b>RH setpoint / RH limit</b> (40 % / 65 %)</td><td>In M1 RH peaked at ~50 %, so the 65 % limit never acted. The air saturated on peroxide first.</td><td>Changing the RH limit alone does nothing in this cabinet. The useful setpoint is <b>relative saturation</b>, not RH (see 9.3).</td><td><span class="pill p-g">M1 result</span></td></tr>
+<tr><td><b>Injection rate</b> (0.7 / 0.5 mL/min)</td><td>The chamber is already saturated. Extra liquid becomes film near the inlet.</td><td>More injection = more film, not more dose in boxes. Less injection may keep the same plateau with less wetness: find the lowest rate that still saturates.</td><td><span class="pill p-g">M1 result</span> / <span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td><b>Dwell time</b></td><td>Adds dose in proportion everywhere.</td><td>Cannot close the gap; the ratios are fixed after 15 min.</td><td><span class="pill p-g">M1 result</span></td></tr>
+<tr><td><b>Port positions / blower flow</b></td><td>Where and how fast the saturated vapour enters.</td><td>Spreads the film higher than the bottom 450 mm. Little effect on boxes.</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td><b>Chamber temperature</b> (&gt; 18 °C allowed)</td><td>Warmer air holds more vapour; cold surfaces condense first<sup><a class="cite" href="#ref3">[3]</a></sup>.</td><td>A warmer cabinet raises the plateau, like a lower start RH. Warm electronics inside boxes reduce film there.</td><td><span class="pill p-y">Hypothesis</span></td></tr>
 </table>
-<em class="cap">Table 15 — Fix cases in priority order.</em>
+<em class="cap">Table 15 — Parameters and their expected effect.</em>
+
+<h2 id="m2-zones">9.2 How each dead zone gets solved</h2>
+<table>
+<tr><th style="width:19%">Dead zone (M1 fans on)</th><th>Why it is dead</th><th>First fix to test</th><th style="width:20%">Fallback</th></tr>
+<tr><td><span class="pill p-r">RX Supply 0.00</span><br><span class="pill p-r">RX Waste 0.00</span></td><td>One 125 × 25 mm side slot, no through-flow. Walls destroy what diffuses in.</td><td>Open drawers ~50 mm during the cycle (a procedure change), or a vented drawer front opposite the slot.</td><td>A small duct from the Puroxia inlet into each drawer, or a small fan in the box.</td></tr>
+<tr><td><span class="pill p-o">Imager left 0.34</span><br><span class="pill p-o">PC left 0.48</span></td><td>Outside the HEPA downflow.</td><td>Widen or move the HEPA outlet; add vent slots on the box.</td><td>Deflector plate under the fans to throw air left.</td></tr>
+<tr><td><span class="pill p-y">Imager right 0.68</span></td><td>Already acceptable with fans on.</td><td>Keep fans on; confirm the real vent area (assumption A3).</td><td>—</td></tr>
+<tr><td><span class="pill p-o">Dislodgers 0.13–0.39</span><br><span class="pill p-o">Media warmers 0.22–0.32</span></td><td>Low, enclosed, out of both the fan and Puroxia flow paths.</td><td>Open covers or add vents; test port swap (inlet high) to bring vapour down through them.</td><td>Fan pulsing.</td></tr>
+</table>
+<em class="cap">Table 16 — Fix per dead zone. All fixes are <span class="pill p-y">Hypothesis</span> until simulated.</em>
+
+<h2 id="m2-auto">9.3 Autotune: letting the computer find the best settings</h2>
+<p>Instead of guessing settings one by one, Milestone 2 runs an automatic search.</p>
+<div class="flow">
+<div class="st"><b>1 · Goal</b><small>maximise the <b>worst box's</b> dose</small></div><div class="ar">→</div>
+<div class="st"><b>2 · Limits</b><small>RH ≤ 65 %, ppm ≤ 1000, little visible condensation, cycle time</small></div><div class="ar">→</div>
+<div class="st"><b>3 · Try settings</b><small>run the cheap VHP cycle (~1 h) for a batch of settings</small></div><div class="ar">→</div>
+<div class="st"><b>4 · Learn</b><small>fit a surrogate model of result vs settings</small></div><div class="ar">→</div>
+<div class="st"><b>5 · Pick next</b><small>Bayesian optimisation proposes the next best guess</small></div>
+</div>
+<table>
+<tr><th style="width:22%">Item</th><th>Choice</th></tr>
+<tr><td>Objective</td><td>Maximise the minimum box dose ratio (worst box), then the absolute minimum dose (ppm·min)</td></tr>
+<tr><td>Constraints</td><td>RH ≤ 65 %, ppm ≤ 1000, surface area with visible condensation below a limit (max relative saturation), total cycle ≤ today's 150 min</td></tr>
+<tr><td>Outer loop (needs a new airflow solve, ~1 h each)</td><td>Discrete design choices: drawers open/vented, box vents 0/2/4, HEPA position, fans on/off/pulsed, port swap</td></tr>
+<tr><td>Inner loop (airflow reused, ~1 h each, can run in parallel)</td><td>Cycle settings: start RH, conditioning and dwell rates and durations, chamber temperature</td></tr>
+<tr><td>Search method</td><td>~10 starting points (Latin hypercube), then Gaussian-process Bayesian optimisation, ~20–30 runs per design</td></tr>
+<tr><td>Shortcut</td><td>Below saturation the transport is linear, so each box's response to the chamber can be computed once per airflow and reused. That makes the inner loop seconds instead of an hour, and full runs only confirm the winner. <span class="pill p-y">Hypothesis</span></td></tr>
+</table>
+<em class="cap">Table 17 — Autotune setup.</em>
+<div class="note"><b>Real-world version: control on relative saturation, not RH.</b> In this cabinet the air saturates on peroxide long before RH reaches 65 % <span class="pill p-g">M1 result</span>. A controller that holds the measured <b>relative saturation</b> just below 100 % (e.g. 85–95 %) with a Vaisala HPP270 probe<sup><a class="cite" href="#ref4">[4]</a></sup><sup><a class="cite" href="#ref5">[5]</a></sup> would give the highest gas dose without wetting surfaces, and would adapt by itself to room temperature and humidity. <span class="pill p-y">Hypothesis</span></div>
+
+<h2 id="m2-cases">9.4 The six cases, in order</h2>
+<p>Each case is one airflow solve plus one cycle (~2–3 h). Run in order and stop when the worst box clears <b>0.50</b>; then autotune the cycle settings on the winning design.</p>
+<table>
+<tr><th>#</th><th>Case</th><th>Targets</th><th>Expected effect</th><th>Status</th></tr>
+<tr><td>1</td><td><b>Open or vent the RX drawers</b> (pulled out 50 mm, or vented front)</td><td>RX Supply, RX Waste</td><td>0.00 → above 0.5 if through-flow forms</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td>2</td><td><b>Vent slots on imagers/PCs</b>: 0, 2, 4 per box</td><td>Imagers, PCs</td><td>Shows how much venting is needed; tests assumption A3</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td>3</td><td><b>Widen or move the HEPA outlet</b> to cover the left half</td><td>Imager L, PC L</td><td>0.34 / 0.48 → toward the right side's 0.68 / 1.02</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td>4</td><td><b>Fan flow</b> at 25 / 50 / 100 %, plus pulsed</td><td>Imagers, dislodgers</td><td>Lowest workable fan setting; pulsing may help single-opening boxes</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td>5</td><td><b>Swap Puroxia ports</b> (inlet high, outlet low)</td><td>Film location, low boxes</td><td>Film spread higher than the bottom 450 mm</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td>6</td><td><b>Autotune cycle settings</b> on the best design: start RH, injection rates, temperature</td><td>All boxes, absolute dose</td><td>Highest dose with least condensation</td><td><span class="pill p-y">Hypothesis</span></td></tr>
+<tr><td>—</td><td><s>Longer dwell</s></td><td>—</td><td>Not tested: ratios do not move after 15 min</td><td><span class="pill p-g">M1 result</span></td></tr>
+</table>
+<em class="cap">Table 18 — Milestone 2 cases.</em>
+<h2 id="m2-done">9.5 How we will know it worked</h2>
+<ul>
+<li><b>In the model:</b> every box ≥ 0.50 of the open-cabinet dose, with little visible condensation.</li>
+<li><b>On the real cabinet:</b> biological indicators (10⁶ <i>G. stearothermophilus</i>) inside every box show a 6-log kill<sup><a class="cite" href="#ref9">[9]</a></sup><sup><a class="cite" href="#ref11">[11]</a></sup>, and Vaisala probes in a drawer and an imager confirm the model's ppm curves (calibration of the wall sink).</li>
+</ul>
 
 <!-- ===================================================== -->
 <h1 id="repro">10. How to reproduce <a class="top" href="#summary">↑ top</a></h1>
@@ -443,6 +509,7 @@ python scripts/m1/analyse.py             # figures + analysis.json</pre>
 
 <!-- ===================================================== -->
 <h1 id="log">11. Journal log <a class="top" href="#summary">↑ top</a></h1>
+<div class="log"><span class="d">16 Dec 2026 · 3D results, references, Milestone 2 plan</span><br>Original M1 3D fields recovered; interactive 3D airflow (streamlines) and dose (slices with a cycle slider) added. Vaisala and literature references restored. Milestone 2 plan expanded with parameter effects, fix per dead zone and an autotune approach.</div>
 <div class="log"><span class="d">16 Dec 2026 · Journal published</span><br>This page and the GitHub repository created.</div>
 <div class="log"><span class="d">15 Dec 2026 · Milestone 1 complete</span><br>Both cases run through the full IS FLO cycle. Open cabinet treated; dead zones all inside closed boxes; RX drawers &lt; 1 %; fans lift imagers from 0–4 % to 34–102 %; ratios set within 15 min; air saturated at ~235 ppm; sensor blind to the dead zones.</div>
 <div class="log"><span class="d">15 Dec 2026 · Real cabinet adopted</span><br>Dummy box replaced by the production CAD. Decided with Yose: drawers closed, front sealed, keep frame + sub-instruments + obstacles; vapour must reach inside every box; imagers/PCs as hollow shells with vents; fan mode is a variable.</div>

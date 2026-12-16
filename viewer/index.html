@@ -3,101 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VHP cabinet: 3D dead-zone viewer</title>
+<title>VHP cabinet: 3D airflow and dose (Milestone 1 simulation)</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;font-family:Calibri,"Segoe UI",Helvetica,Arial,sans-serif;color:#1f2d3d;background:#f4f7fa}
   #c{position:absolute;inset:0}
-  .panel{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.95);border:1px solid #d5dde5;border-radius:8px;padding:10px 12px;font-size:14px;max-width:300px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-  .panel b{display:block;margin-bottom:6px}
-  .seg{display:flex;gap:0;margin:4px 0 8px}
-  .seg button{flex:1;border:1px solid #1f5fa8;background:#fff;color:#1f5fa8;padding:5px 8px;font:inherit;cursor:pointer}
-  .seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+  .panel{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.96);border:1px solid #d5dde5;border-radius:8px;padding:10px 12px;font-size:13.5px;width:285px;max-height:calc(100% - 20px);overflow:auto;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .panel h3{margin:0 0 6px;font-size:15px}
+  .panel .sec{margin-top:9px;padding-top:7px;border-top:1px solid #eef1f4}
+  .panel .sec>b{display:block;margin-bottom:3px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5b6b7b}
+  .seg{display:flex;margin:3px 0}
+  .seg button{flex:1;border:1px solid #1f5fa8;background:#fff;color:#1f5fa8;padding:4px 6px;font:inherit;cursor:pointer}
+  .seg button+button{border-left:0}
+  .seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
   .seg button.on{background:#1f5fa8;color:#fff}
-  label{display:block;margin:3px 0;cursor:pointer}
-  .legend{margin-top:8px;font-size:12.5px}
-  .bar{height:10px;border-radius:3px;background:linear-gradient(90deg,#b91c1c 0%,#ea580c 25%,#f2c200 50%,#65a30d 75%,#15803d 100%);margin:3px 0}
-  .ticks{display:flex;justify-content:space-between;color:#5b6b7b}
-  #info{position:absolute;bottom:10px;left:10px;right:10px;max-width:520px;background:rgba(255,255,255,.96);border:1px solid #d5dde5;border-radius:8px;padding:9px 12px;font-size:14px}
-  #info .big{font-size:20px;font-weight:bold}
-  .key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
-  #load{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#5b6b7b}
+  label{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}
+  label input[type=range]{flex:1}
+  .row{display:flex;align-items:center;gap:6px}
+  .bar{height:11px;border-radius:3px;margin:4px 0 1px}
+  .ticks{display:flex;justify-content:space-between;color:#5b6b7b;font-size:11.5px}
+  #timebox{position:absolute;bottom:12px;left:310px;right:12px;background:rgba(255,255,255,.96);border:1px solid #d5dde5;border-radius:8px;padding:8px 12px;font-size:14px;display:flex;align-items:center;gap:10px}
+  #timebox input{flex:1}
+  #play{border:1px solid #1f5fa8;background:#1f5fa8;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;min-width:64px}
+  #tlabel{min-width:250px}
+  #phase{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:bold;color:#fff}
+  #probe{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.96);border:1px solid #d5dde5;border-radius:8px;padding:8px 12px;font-size:13.5px;max-width:290px}
+  #load{position:absolute;top:45%;left:55%;transform:translate(-50%,-50%);color:#5b6b7b;font-size:15px}
+  .hint{color:#5b6b7b;font-size:12px}
+  @media(max-width:800px){.panel{width:230px;font-size:12.5px}#timebox{left:10px;bottom:10px}#tlabel{min-width:0}}
 </style>
 </head>
 <body>
 <div id="c"></div>
-<div id="load">Loading cabinet geometry (6 MB)…</div>
+<div id="load">Loading simulation results…</div>
 <div class="panel">
-  <b>VHP dose inside each box</b>
+  <h3>Milestone 1 simulation, in 3D</h3>
   <div class="seg"><button id="bA0">Fans off</button><button id="bA1" class="on">Fans on</button></div>
-  <label><input type="checkbox" id="tCab" checked> Show cabinet parts</label>
-  <label><input type="checkbox" id="tPorts" checked> Show ports and HEPA outlet</label>
-  <div class="legend">
-    Dose ÷ open-chamber median
-    <div class="bar"></div>
-    <div class="ticks"><span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>≥1</span></div>
-    <div style="margin-top:6px"><span class="key" style="background:#2563eb"></span>Puroxia IN &nbsp; <span class="key" style="background:#dc2626"></span>Puroxia OUT &nbsp; <span class="key" style="background:#16a34a"></span>HEPA outlet</div>
+  <div class="seg" style="margin-top:6px"><button id="mF">Airflow</button><button id="mD" class="on">VHP dose</button><button id="mB">Both</button></div>
+
+  <div class="sec"><b>Airflow</b>
+    <label><input type="checkbox" id="tStream"> Streamlines (coloured by air speed)</label>
+    <div class="bar" id="sbar"></div><div class="ticks" id="sticks"></div>
   </div>
+
+  <div class="sec"><b>VHP on slices</b>
+    <div class="seg"><button id="qDose" class="on">Dose so far</button><button id="qPpm">Gas ppm now</button></div>
+    <div class="bar" id="cbar"></div><div class="ticks" id="cticks"></div>
+    <div class="hint" id="qhint"></div>
+    <label><input type="checkbox" id="tX"> Side view slice <span class="hint" id="vX"></span></label>
+    <label style="margin-left:22px"><input type="range" id="sX" min="0" max="1" step="0.005" value="0.62"></label>
+    <label><input type="checkbox" id="tY" checked> Front view slice <span class="hint" id="vY"></span></label>
+    <label style="margin-left:22px"><input type="range" id="sY" min="0" max="1" step="0.005" value="0.5"></label>
+    <label><input type="checkbox" id="tZ"> Plan view slice <span class="hint" id="vZ"></span></label>
+    <label style="margin-left:22px"><input type="range" id="sZ" min="0" max="1" step="0.005" value="0.33"></label>
+  </div>
+
+  <div class="sec"><b>Context</b>
+    <label><input type="checkbox" id="tCab" checked> Cabinet parts (faint)</label>
+    <label><input type="checkbox" id="tBox" checked> Sub-instrument box outlines</label>
+    <label><input type="checkbox" id="tPorts" checked> Ports and HEPA outlet</label>
+    <div class="hint" style="margin-top:4px"><span style="color:#2563eb">●</span> Puroxia IN &nbsp; <span style="color:#dc2626">●</span> Puroxia OUT &nbsp; <span style="color:#16a34a">■</span> HEPA outlet</div>
+  </div>
+  <div class="sec hint">Drag to rotate · scroll to zoom · right-drag to pan · click a slice to read its value.</div>
 </div>
-<div id="info">Click a coloured box to see its dose. Drag to rotate, scroll to zoom, right-drag to pan.</div>
+<div id="probe">Click a slice to read the value at that point.</div>
+<div id="timebox"><button id="play">▶ Play</button><input type="range" id="tS" min="0" max="0" step="1" value="0"><span id="tlabel"></span></div>
 <script src="../lib/three-r128/three.min.js"></script>
 <script src="../lib/three-r128/OrbitControls.js"></script>
 <script>
-// Boxes in mm (x0,x1,y0,y1,z0,z1); y = -384 is the front. Dose = mean of 5 points / open-chamber median (Milestone 1).
-const BOXES=[
- {n:'RX Supply drawer',b:[16,408,-384,179,713,1212],A0:0.00,A1:0.00,why:'Only one 125 × 25 mm side slot. No flow path through the drawer.'},
- {n:'RX Waste drawer',b:[16,408,-384,-11,66,656],A0:0.01,A1:0.00,why:'Only one 125 × 25 mm side slot. No flow path through the drawer.'},
- {n:'Imager left',b:[-400,-5,-249,325,1253,1620],A0:0.00,A1:0.34,why:'Sits outside the HEPA downflow, which covers the right half only.'},
- {n:'Imager right',b:[7,400,-249,324,1253,1620],A0:0.04,A1:0.68,why:'Under the HEPA downflow, so the fans push vapour through its vents.'},
- {n:'Imager PC left',b:[-335,-45,-368,-273,1253,1553],A0:0.00,A1:0.48,why:'Outside the HEPA downflow.'},
- {n:'Imager PC right',b:[44,334,-368,-273,1253,1553],A0:0.35,A1:1.02,why:'Under the HEPA downflow: full dose with fans on.'},
- {n:'Dislodger 1',b:[216,386,85,320,66,180],A0:0.24,A1:0.13,why:'Low, enclosed, far from both fans and the Puroxia flow path.'},
- {n:'Dislodger 2',b:[27,197,85,320,66,180],A0:0.31,A1:0.39,why:'Low and enclosed.'},
- {n:'Media warmer 1',b:[42,197,31,216,289,346],A0:0.17,A1:0.32,why:'Enclosed; fans help only a little.'},
- {n:'Media warmer 2',b:[217,372,31,216,289,346],A0:0.33,A1:0.22,why:'Enclosed; fans do not help.'},
-];
-const VERDICT=r=>r<0.1?'Untreated':r<0.5?'Dead zone (below 0.5)':r<0.9?'Acceptable':'Full dose';
-function col(r){r=Math.max(0,Math.min(1,r));const s=[[0,'#b91c1c'],[.25,'#ea580c'],[.5,'#f2c200'],[.75,'#65a30d'],[1,'#15803d']];
- for(let i=1;i<s.length;i++)if(r<=s[i][0]){const t=(r-s[i-1][0])/(s[i][0]-s[i-1][0]);return new THREE.Color(s[i-1][1]).lerp(new THREE.Color(s[i][1]),t)}return new THREE.Color(s[4][1])}
-let mode='A1';
+const $=id=>document.getElementById(id);
+// ---------- colour maps ----------
+const DOSE_STOPS=[[0,'#7f1d1d'],[0.25,'#dc2626'],[0.5,'#f59e0b'],[0.75,'#facc15'],[1.0,'#84cc16'],[1.5,'#15803d'],[2.0,'#0f5132']];
+const PPM_STOPS=[[0,'#f7fbff'],[50,'#c6dbef'],[100,'#6baed6'],[200,'#2171b5'],[300,'#08306b'],[400,'#3f007d']];
+const SPD_STOPS=[[0,'#c7d2fe'],[0.25,'#818cf8'],[0.5,'#7c3aed'],[0.75,'#db2777'],[1,'#f97316']];
+function lut(stops,vmax,n=256){const out=new Uint8Array(n*3);const cs=stops.map(s=>[s[0],new THREE.Color(s[1])]);
+  for(let i=0;i<n;i++){const v=i/(n-1)*vmax;let k=1;while(k<cs.length-1&&v>cs[k][0])k++;const a=cs[k-1],b=cs[k];const t=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0]||1)));const c=a[1].clone().lerp(b[1],t);out[i*3]=c.r*255;out[i*3+1]=c.g*255;out[i*3+2]=c.b*255}return out}
+function cssGrad(stops,vmax){return 'linear-gradient(90deg,'+stops.map(s=>`${s[1]} ${s[0]/vmax*100}%`).join(',')+')'}
+const DOSE_LUT=lut(DOSE_STOPS,2), PPM_LUT=lut(PPM_STOPS,500), SPD_LUT=lut(SPD_STOPS,1);
+// ---------- state ----------
+let CASE='A1', Q='dose', T=0, D={};
+const BOXES={'RX Supply drawer':[16,408,-384,179,713,1212],'RX Waste drawer':[16,408,-384,-11,66,656],'Imager left':[-400,-5,-249,325,1253,1620],'Imager right':[7,400,-249,324,1253,1620],'Imager PC left':[-335,-45,-368,-273,1253,1553],'Imager PC right':[44,334,-368,-273,1253,1553],'Dislodger 1':[216,386,85,320,66,180],'Dislodger 2':[27,197,85,320,66,180],'Media warmer 1':[42,197,31,216,289,346],'Media warmer 2':[217,372,31,216,289,346]};
+// ---------- scene ----------
 const W=()=>innerWidth,H=()=>innerHeight;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#f4f7fa');
-const cam=new THREE.PerspectiveCamera(35,W()/H(),10,20000);cam.up.set(0,0,1);cam.position.set(-1900,-2600,1700);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(W(),H());document.getElementById('c').appendChild(ren.domElement);
-const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(0,0,860);ctl.update();
-scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.9));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-1,-2,3);scene.add(dl);
-// chamber outline
+const cam=new THREE.PerspectiveCamera(35,W()/H(),10,20000);cam.up.set(0,0,1);cam.position.set(-2100,-2700,1500);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(W(),H());$('c').appendChild(ren.domElement);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.target.set(80,0,820);ctl.update();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.95));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(-1,-2,3);scene.add(dl);
 const ob=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(938,768,1732)),new THREE.LineBasicMaterial({color:0x5b6b7b}));ob.position.set(0,0,866);scene.add(ob);
-// front label
-// boxes
-const boxMeshes=[];
-BOXES.forEach(B=>{const [x0,x1,y0,y1,z0,z1]=B.b;const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0);
- const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col(B[mode]),transparent:true,opacity:.85}));m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.userData=B;scene.add(m);boxMeshes.push(m);
- const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x1f2d3d}));m.add(e);});
-// ports and HEPA
+// labels
+function label(txt,x,y,z,col='#1f2d3d',size=26){const c=document.createElement('canvas');const g=c.getContext('2d');g.font=`bold ${size}px Calibri,Segoe UI,Arial`;const w=g.measureText(txt).width+12;c.width=w;c.height=size+12;g.font=`bold ${size}px Calibri,Segoe UI,Arial`;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,0,c.width,c.height);g.fillStyle=col;g.fillText(txt,6,size+2);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(c.width*2.2,c.height*2.2,1);s.position.set(x,y,z);s.renderOrder=10;return s}
+scene.add(label('FRONT',0,-470,-60,'#5b6b7b',22));
+// box outlines
+const boxG=new THREE.Group();scene.add(boxG);
+for(const [n,b] of Object.entries(BOXES)){const g=new THREE.BoxGeometry(b[1]-b[0],b[3]-b[2],b[5]-b[4]);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x1f2d3d}));e.position.set((b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2);boxG.add(e);}
+const boxLab=new THREE.Group();boxG.add(boxLab);
+[['RX Supply',212,-384,1230],['RX Waste',212,-384,640],['Imager L',-200,-260,1640],['Imager R',200,-260,1640]].forEach(a=>boxLab.add(label(a[0],a[1],a[2],a[3],'#1f2d3d',20)));
+// ports
 const ports=new THREE.Group();scene.add(ports);
-function disk(x,y,z,c){const m=new THREE.Mesh(new THREE.SphereGeometry(30,24,16),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);ports.add(m);}
-disk(-348,-384,140,0x2563eb);disk(364,-384,1522,0xdc2626);
-const hp=new THREE.Mesh(new THREE.PlaneGeometry(417,578),new THREE.MeshBasicMaterial({color:0x16a34a,transparent:true,opacity:.45,side:THREE.DoubleSide}));hp.position.set((-22+395)/2,(-360+218)/2,1731);ports.add(hp);
-const ar=new THREE.ArrowHelper(new THREE.Vector3(0,0,-1),new THREE.Vector3(186,-71,1720),350,0x16a34a,90,60);ports.add(ar);
-// cabinet mesh
+function ball(x,y,z,c){const m=new THREE.Mesh(new THREE.SphereGeometry(28,24,16),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);ports.add(m)}
+ball(-348,-384,140,0x2563eb);ball(364,-384,1522,0xdc2626);
+const hp=new THREE.Mesh(new THREE.PlaneGeometry(417,578),new THREE.MeshBasicMaterial({color:0x16a34a,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));hp.position.set(186.5,-71,1730);ports.add(hp);
+// cabinet ghost
 let cab=null;
-fetch('cabinet.bin').then(r=>r.arrayBuffer()).then(buf=>{const h=new Uint32Array(buf,0,2);const nv=h[0],nf=h[1];
- const v16=new Int16Array(buf,8,nv*3);const f=new Uint32Array(buf,8+nv*6,nf*3);
+fetch('cabinet.bin').then(r=>r.arrayBuffer()).then(buf=>{const h=new Uint32Array(buf,0,2);const nv=h[0],nf=h[1];const v16=new Int16Array(buf,8,nv*3);const f=new Uint32Array(buf,8+nv*6,nf*3);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(v16),3));g.setIndex(new THREE.BufferAttribute(f,1));g.computeVertexNormals();
- cab=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xc9d1d9,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));cab.renderOrder=2;scene.add(cab);
- document.getElementById('load').remove();}).catch(()=>{document.getElementById('load').textContent='Cabinet geometry could not load; boxes are still shown.'});
-function setMode(m){mode=m;bA0.classList.toggle('on',m==='A0');bA1.classList.toggle('on',m==='A1');boxMeshes.forEach(b=>b.material.color.copy(col(b.userData[m])));if(sel)show(sel);}
-bA0.onclick=()=>setMode('A0');bA1.onclick=()=>setMode('A1');
-tCab.onchange=()=>{if(cab)cab.visible=tCab.checked};tPorts.onchange=()=>{ports.visible=tPorts.checked};
-let sel=null;const info=document.getElementById('info');
-function show(B){sel=B;const r=B[mode];info.innerHTML=`<div class="big">${B.n}: ${r.toFixed(2)}</div>${mode==='A0'?'Fans off':'Fans on'} · <b>${VERDICT(r)}</b> · fans off ${B.A0.toFixed(2)} → fans on ${B.A1.toFixed(2)}<br>${B.why}`;}
+ cab=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xb8c2cc,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}));cab.renderOrder=5;cab.visible=$('tCab').checked;scene.add(cab)});
+// ---------- data ----------
+async function loadCase(c){if(D[c])return D[c];
+ const m=await (await fetch(`data/${c}/meta.json`)).json();
+ const [dose,ppm,st]=await Promise.all(['dose.bin','ppm.bin','stream.bin'].map(f=>fetch(`data/${c}/${f}`).then(r=>r.arrayBuffer())));
+ const n=m.stream_npts;const S=new Float32Array(st,0,n);const P=new Int16Array(st,n*4,n*3);
+ D[c]={m,dose:new Uint8Array(dose),ppm:new Uint8Array(ppm),P,S};buildStream(c);return D[c]}
+// streamlines
+const streamG={};
+function buildStream(c){const d=D[c],m=d.m,o=m.stream_offsets;const pos=[],col=[];const smax=1.0; // one fixed scale for both cases, so fans off really looks slower
+ for(let l=0;l<o.length-1;l++){if(l%2)continue;for(let i=o[l];i<o[l+1]-1;i++){for(const k of [i,i+1]){pos.push(d.P[k*3],d.P[k*3+1],d.P[k*3+2]);const s=Math.min(1,Math.sqrt(d.S[k]/smax));const j=Math.round(s*255)*3;col.push(SPD_LUT[j]/255,SPD_LUT[j+1]/255,SPD_LUT[j+2]/255)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ const L=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.85}));L.visible=false;scene.add(L);streamG[c]=L;
+ d.smax=smax}
+// slices
+const planes={};
+function mkPlane(ax){const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:true});const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);mesh.userData.ax=ax;scene.add(mesh);planes[ax]=mesh;return mesh}
+['X','Y','Z'].forEach(mkPlane);
+function updatePlane(ax){const p=planes[ax];p.visible=$('t'+ax).checked&&!!D[CASE];if(!p.visible)return;
+ const d=D[CASE],m=d.m,[nx,ny,nz]=m.grid,cs=m.cell_mm,lo=m.lo_mm;const N=nx*ny*nz;const arr=(Q==='dose'?d.dose:d.ppm),off=T*N;const LUTX=(Q==='dose'?DOSE_LUT:PPM_LUT);
+ const f=+$('s'+ax).value;let w,h,idx,get;
+ if(ax==='X'){idx=Math.min(nx-1,Math.floor(f*nx));w=ny;h=nz;get=(a,b)=>idx+nx*(a+ny*b)}
+ else if(ax==='Y'){idx=Math.min(ny-1,Math.floor(f*ny));w=nx;h=nz;get=(a,b)=>a+nx*(idx+ny*b)}
+ else{idx=Math.min(nz-1,Math.floor(f*nz));w=nx;h=ny;get=(a,b)=>a+nx*(b+ny*idx)}
+ const px=new Uint8Array(w*h*4);
+ for(let b=0;b<h;b++)for(let a=0;a<w;a++){const v=arr[off+get(a,b)],q=(b*w+a)*4;if(v===255){px[q]=90;px[q+1]=98;px[q+2]=108;px[q+3]=255;continue}
+  const li=Q==='dose'?Math.min(255,Math.round(v/250*255)):Math.min(255,Math.round(v*2/500*255));px[q]=LUTX[li*3];px[q+1]=LUTX[li*3+1];px[q+2]=LUTX[li*3+2];px[q+3]=235}
+ const tex=new THREE.DataTexture(px,w,h,THREE.RGBAFormat);tex.magFilter=THREE.NearestFilter;tex.needsUpdate=true;if(p.material.map)p.material.map.dispose();p.material.map=tex;p.material.needsUpdate=true;
+ const X=nx*cs[0],Y=ny*cs[1],Z=nz*cs[2];
+ p.rotation.set(0,0,0);
+ if(ax==='X'){p.scale.set(Y,Z,1);p.rotation.set(Math.PI/2,Math.PI/2,0,'ZYX');p.rotation.set(0,0,0);p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));p.position.set(lo[0]+(idx+.5)*cs[0],lo[1]+Y/2,lo[2]+Z/2)}
+ else if(ax==='Y'){p.scale.set(X,Z,1);p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,-1,0)));p.position.set(lo[0]+X/2,lo[1]+(idx+.5)*cs[1],lo[2]+Z/2)}
+ else{p.scale.set(X,Y,1);p.quaternion.identity();p.position.set(lo[0]+X/2,lo[1]+Y/2,lo[2]+(idx+.5)*cs[2])}
+ p.userData={ax,idx,w,h,get};const pos=ax==='X'?`x = ${(lo[0]+(idx+.5)*cs[0]).toFixed(0)} mm`:ax==='Y'?`depth ${(lo[1]+(idx+.5)*cs[1]+384).toFixed(0)} mm from front`:`height ${(lo[2]+(idx+.5)*cs[2]).toFixed(0)} mm`;$('v'+ax).textContent='· '+pos}
+function updateAll(){['X','Y','Z'].forEach(updatePlane);for(const c in streamG)streamG[c].visible=(c===CASE&&$('tStream').checked);legend();timeLabel()}
+// ---------- UI ----------
+function legend(){
+ if(Q==='dose'){$('cbar').style.background=cssGrad(DOSE_STOPS,2);$('cticks').innerHTML='<span>0</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2+</span>';$('qhint').innerHTML='H₂O₂ dose received <b>up to this time</b>, divided by the median dose of the open cabinet at the same time. Red = falling behind, green = on par or better. Grey = solid part.'}
+ else{$('cbar').style.background=cssGrad(PPM_STOPS,500);$('cticks').innerHTML='<span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500 ppm</span>';$('qhint').innerHTML='H₂O₂ gas concentration <b>at this moment</b>. Grey = solid part.'}
+ const d=D[CASE];if(d){$('sbar').style.background=cssGrad(SPD_STOPS,1);const s=d.smax;$('sticks').innerHTML=[0,.25,.5,.75,1].map(f=>`<span>${(f*f*s).toFixed(f?2:0)}</span>`).join('')+'';$('sticks').lastChild.textContent+=' m/s'}}
+function timeLabel(){const d=D[CASE];if(!d)return;const t=d.m.times_s[T];const mn=t/60;const ph=t<=3000?['Conditioning · 0.7 mL/min','#1f5fa8']:['Dwell · 0.5 mL/min','#5b8fcc'];$('tlabel').innerHTML=`<b>${mn.toFixed(0)} min</b> &nbsp;<span id="phase" style="background:${ph[1]}">${ph[0]}</span>`}
+async function setCase(c){CASE=c;$('bA0').classList.toggle('on',c==='A0');$('bA1').classList.toggle('on',c==='A1');$('load').style.display='block';const d=await loadCase(c);$('load').style.display='none';$('tS').max=d.m.times_s.length-1;T=Math.min(T,d.m.times_s.length-1);updateAll()}
+function setMode(m){$('mF').classList.toggle('on',m==='F');$('mD').classList.toggle('on',m==='D');$('mB').classList.toggle('on',m==='B');
+ $('tStream').checked=(m!=='D');if(m==='F'){['X','Y','Z'].forEach(a=>$('t'+a).checked=false)}else if(!['X','Y','Z'].some(a=>$('t'+a).checked)){$('tY').checked=true}updateAll()}
+$('mF').onclick=()=>setMode('F');$('mD').onclick=()=>setMode('D');$('mB').onclick=()=>setMode('B');
+$('bA0').onclick=()=>setCase('A0');$('bA1').onclick=()=>setCase('A1');
+$('qDose').onclick=()=>{Q='dose';$('qDose').classList.add('on');$('qPpm').classList.remove('on');updateAll()};
+$('qPpm').onclick=()=>{Q='ppm';$('qPpm').classList.add('on');$('qDose').classList.remove('on');updateAll()};
+['X','Y','Z'].forEach(a=>{$('t'+a).onchange=()=>updatePlane(a);$('s'+a).oninput=()=>{$('t'+a).checked=true;updatePlane(a)}});
+$('tStream').onchange=updateAll;$('tCab').onchange=()=>{if(cab)cab.visible=$('tCab').checked};$('tBox').onchange=()=>boxG.visible=$('tBox').checked;$('tPorts').onchange=()=>ports.visible=$('tPorts').checked;
+$('tS').oninput=()=>{T=+$('tS').value;['X','Y','Z'].forEach(updatePlane);timeLabel()};
+let timer=null;$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Play';return}$('play').textContent='❚❚ Pause';timer=setInterval(()=>{const mx=+$('tS').max;T=(T+1)%(mx+1);$('tS').value=T;['X','Y','Z'].forEach(updatePlane);timeLabel()},450)};
+// probe
 const rc=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
 ren.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
-ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
- mp.set(e.clientX/W()*2-1,-e.clientY/H()*2+1);rc.setFromCamera(mp,cam);const h=rc.intersectObjects(boxMeshes,false);
- boxMeshes.forEach(b=>b.material.opacity=.85);if(h.length){h[0].object.material.opacity=1;show(h[0].object.userData);}});
-addEventListener('resize',()=>{cam.aspect=W()/H();cam.updateProjectionMatrix();ren.setSize(W(),H());});
-(function loop(){requestAnimationFrame(loop);ren.render(scene,cam);})();
+ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;mp.set(e.clientX/W()*2-1,-e.clientY/H()*2+1);rc.setFromCamera(mp,cam);
+ const hit=rc.intersectObjects(Object.values(planes).filter(p=>p.visible),false)[0];if(!hit)return;const u=hit.uv,p=hit.object.userData,d=D[CASE];const a=Math.min(p.w-1,Math.floor(u.x*p.w)),b=Math.min(p.h-1,Math.floor(u.y*p.h));
+ const N=d.m.grid[0]*d.m.grid[1]*d.m.grid[2],k=p.get(a,b);const vd=d.dose[T*N+k],vp=d.ppm[T*N+k];const P=hit.point;
+ $('probe').innerHTML=vd===255?'Solid part here.':`<b>At x ${P.x.toFixed(0)}, y ${P.y.toFixed(0)}, z ${P.z.toFixed(0)} mm</b><br>Dose so far: <b>${(vd/125).toFixed(2)}</b> × open-cabinet median<br>Gas now: <b>${(vp*2).toFixed(0)} ppm</b><br><span class="hint">${CASE==='A0'?'Fans off':'Fans on'}, ${(d.m.times_s[T]/60).toFixed(0)} min</span>`});
+addEventListener('resize',()=>{cam.aspect=W()/H();cam.updateProjectionMatrix();ren.setSize(W(),H())});
+(function loop(){requestAnimationFrame(loop);ren.render(scene,cam)})();
+const QS=new URLSearchParams(location.search);if(QS.get('front')){cam.position.set(0,-4200,860);ctl.target.set(0,0,860);ctl.update();}
+setCase(QS.get('case')||'A1').then(()=>{if(QS.get('case')){}if(QS.get('only')){$('tStream').checked=false;['X','Y','Z'].forEach(a=>$('t'+a).checked=(a===QS.get('only')));}T=QS.get('t')?+QS.get('t'):+$('tS').max;$('tS').value=T;if(QS.get('mode'))setMode(QS.get('mode'));updateAll()}).catch(e=>{console.log('ERR',e.stack||e);$('load').textContent='Simulation data could not be loaded.'});
 </script>
 </body>
 </html>

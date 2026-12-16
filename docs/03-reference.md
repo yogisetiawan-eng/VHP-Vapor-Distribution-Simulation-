@@ -130,6 +130,10 @@ source /usr/share/openfoam/etc/bashrc
 
 ## 3.8 Next steps: Milestone 2
 
+> The full Milestone 2 plan (parameter effects incl. RH setpoint, fix per dead zone, autotune, success criteria) is in the [web journal, section 9](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/journal/#m2). Summary below.
+
+**Autotune:** maximise the worst box's dose subject to RH ≤ 65 %, ppm ≤ 1000 and a condensation limit. Outer loop over design choices (vents, drawers, HEPA, fans, ports; new airflow each), inner loop over cycle settings (start RH, injection rates, temperature) with Bayesian optimisation. Real-world idea: control on relative saturation (85–95 %) with a Vaisala probe instead of RH. *(Hypothesis)*
+
 Each case = one flow solve + one transport run (~3 h). Run in order; stop when the worst box clears **0.5**.
 
 | Priority | Case | Why |

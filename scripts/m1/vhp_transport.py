@@ -112,7 +112,9 @@ for it in range(1,nsteps+1):
         hist.append([t,float(ppm_s),float(rh_s),float(inj_on),float(Ch.sum()*V),float(Cw.sum()*V),float(cond.sum())]+[float(ppm[c]) for c in pc.values()]+[float(RS[c]) for c in pc.values()])
     if it%int(600/dt)==0:
         print(f't={t:.0f}s sensor {ppm_s:.0f} ppm RH {rh_s*100:.1f}% inj {inj_on} mean {ppm.mean():.0f} ppm min {ppm.min():.0f} condensed {cond.sum()*1e3:.1f} g wall {time.time()-t0:.0f}s',flush=True)
-    if abs(t-round(t/300)*300)<dt/2 and int(round(t)) in (900,3000,6000,9000): snaps[int(round(t))]=ppm.astype(np.float32)
+    if abs(t-round(t/300)*300)<dt/2:
+        snaps[int(round(t))]=ppm.astype(np.float16)
+        np.save(f'{outdir}/frame_{int(round(t)):05d}.npy',np.stack([ppm,CT,cond*1e6,RS]).astype(np.float32))
     if it%int(1800/dt)==0 or it==nsteps:
         np.savez_compressed(outdir+'/results.npz',CT=CT,maxRS=maxRS,t250=t250,cond=cond,condt=condt,xc=xc,gi=gi,tdone=t,**{f'ppm_{k}':v for k,v in snaps.items()})
         json.dump(dict(cols=HCOLS,hist=hist,probes={k:list(map(float,probes[k])) for k in probes},probe_cell=pc,encl_cells={k:v.tolist() for k,v in encl_cells.items()},kw=kw,dt=dt,tdone=t),open(outdir+'/history.json','w'))
