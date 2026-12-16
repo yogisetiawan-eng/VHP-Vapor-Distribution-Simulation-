@@ -1,0 +1,5 @@
+*.stl
+*.step
+*.npz
+*.npy
+__pycache__/
