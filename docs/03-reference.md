@@ -145,3 +145,20 @@ Each case = one flow solve + one transport run (~3 h). Run in order; stop when t
 ---
 
 [← 2. Approach and results](02-approach-and-results.md) · [Summary](../README.md)
+
+## 3.9 References
+
+1. Puroxia — Operational Checklist and Instructions, "Profiles for re-VHP" → IS FLO (internal document)
+2. Vaisala — [vH₂O₂ vapor concentration and condensation point](https://vaisala.com/en/blog/2022-02/vh2o2-vapor-concentration-condensation-point)
+3. Vaisala — [Understanding dew point in vaporized hydrogen peroxide applications](https://www.vaisala.com/en/application-note/understanding-dew-point-vaporized-hydrogen-peroxide-applications)
+4. Vaisala — [Humidity, condensation point and maximum achievable vH₂O₂](https://www.vaisala.com/en/blog/2022-01/humidity-condensation-point-and-maximum-achievable-vh2o2)
+5. Vaisala — [Hydrogen peroxide vapor relative saturation (white paper)](https://www.vaisala.com/sites/default/files/2018-11/Hydrogen-Peroxide-Vapor-Relative-Saturation-H2O2-Biodecontamination_0.pdf)
+6. [NIOSH Pocket Guide: Hydrogen peroxide](https://www.cdc.gov/niosh/npg/npgd0335.html)
+7. [Unger-Bimczok et al. 2008, J Pharm Innov 3:123–133](https://link.springer.com/content/pdf/10.1007/s12247-008-9027-1.pdf)
+8. [Radl et al. 2011, Quantifying absorption effects during hydrogen peroxide decontamination, J Pharm Innov 6:202–216](https://link.springer.com/article/10.1007/s12247-011-9114-6)
+9. [Mesa Labs, VH₂O₂ modern day field guide](https://mesalabs.com/hubfs/21-Spore%20News%20Reference%20Review%20VH2O2%20Modern%20Day%20Field%20Guide.pdf)
+10. [Tanaka et al. 2014, wall surface decomposition model for hydrogen peroxide CFD, J Environ Eng AIJ 79(702)](https://www.jstage.jst.go.jp/article/aije/79/702/79_671/_article/-char/en)
+11. [ISO 22441:2022, low temperature vaporized hydrogen peroxide sterilization](https://www.iso.org/standard/73214.html)
+12. [Pflug et al. 2008, PDA J Pharm Sci Technol 62(2):85–96](https://journal.pda.org/content/62/2/85.full.pdf)
+
+See the [web journal](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/journal/#behaves) for the physics table that ties each source to a model choice.

@@ -63,6 +63,8 @@ details summary{cursor:pointer;font-weight:bold}
 .log .d{font-weight:bold;color:var(--acc)}
 code{background:#f2f4f7;padding:1px 4px;border-radius:3px;font-size:.92em}
 pre{background:#f2f4f7;padding:10px;border-radius:6px;overflow:auto;font-size:.88em}
+sup a.cite{text-decoration:none;font-size:.8em}
+ol.refs li{margin:4px 0}
 .top{font-size:.8em;float:right;font-weight:normal;color:var(--mut);text-decoration:none;margin-top:.5em}
 @media(max-width:900px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px}.loop{grid-template-columns:1fr}.loop .mid{padding:6px 0}}
 </style></head><body><div class="wrap">
@@ -96,12 +98,14 @@ pre{background:#f2f4f7;padding:10px;border-radius:6px;overflow:auto;font-size:.8
 <a class="l2" href="#vhp-basics">6.1 In plain words</a>
 <a class="l2" href="#rh">6.2 RH, ppm and condensation</a>
 <a class="l2" href="#isflo">6.3 The IS FLO cycle</a>
+<a class="l2" href="#behaves">6.4 What the model must capture</a>
 <a href="#trust">7. Assumptions and trust</a>
 <a href="#open">8. Open questions</a>
 <a href="#m2">9. Next: Milestone 2</a>
 <a href="#repro">10. How to reproduce</a>
 <a href="#log">11. Journal log</a>
 <a href="#gloss">12. Glossary</a>
+<a href="#refs">13. References</a>
 </aside>
 <main>
 <p><em>Research journal · rev 1 · 16 December 2026</em></p>
@@ -304,7 +308,7 @@ The open cabinet is sterilised well. The problem is <b>inside the closed boxes</
 <p>Box-to-chamber ratios are set within <b>15 minutes</b> and then stay put. With fans on, the left imager is at 0.37 at 15 min and 0.38 at 150 min; the RX Supply drawer is 0.000 throughout. Longer dwell adds dose everywhere in proportion, so the gap never closes.</p>
 
 <h2 id="sensor">5.7 The sensor cannot see it</h2>
-<p>The Puroxia sensor reads <b>0.96–1.18×</b> the open-chamber dose. It shows a healthy cycle while a drawer sits at zero. <b>A good cycle on the Puroxia screen is not proof the boxes were treated.</b> Indicators placed inside the boxes are needed for that.</p>
+<p>The Puroxia sensor reads <b>0.96–1.18×</b> the open-chamber dose. It shows a healthy cycle while a drawer sits at zero. <b>A good cycle on the Puroxia screen is not proof the boxes were treated.</b> Biological indicators placed inside the boxes are needed for that<sup><a class="cite" href="#ref9">[9]</a></sup><sup><a class="cite" href="#ref11">[11]</a></sup>.</p>
 
 <h2 id="means">5.8 What it means</h2>
 <table>
@@ -330,13 +334,13 @@ The open cabinet is sterilised well. The problem is <b>inside the closed boxes</
 <h2 id="rh">6.2 RH, ppm and condensation</h2>
 <table>
 <tr><th style="width:17%">Term</th><th>Meaning</th><th>Why it matters here</th></tr>
-<tr><td><b>ppm</b></td><td>Parts per million of H₂O₂ vapour. 1 ppm ≈ 1.39 mg/m³ at 25 °C</td><td>Strength of the gas. Capped at 1000 ppm</td></tr>
+<tr><td><b>ppm</b></td><td>Parts per million of H₂O₂ vapour. 1 ppm ≈ 1.39 mg/m³ at 25 °C<sup><a class="cite" href="#ref6">[6]</a></sup></td><td>Strength of the gas. Capped at 1000 ppm</td></tr>
 <tr><td><b>RH</b></td><td>Relative humidity: how full the air is of water vapour (100 % = saturated)</td><td>35 % solution is mostly water, so every drop raises RH. Capped at 65 %</td></tr>
-<tr><td><b>Saturation</b></td><td>Air can hold only so much water + peroxide vapour at a given temperature. Peroxide uses up that room far faster than water</td><td>Reached in ~10 min here, at ~235 ppm</td></tr>
-<tr><td><b>Condensation</b></td><td>Vapour turning into a liquid film on surfaces</td><td>A thin film sterilises well; too much means puddles, corrosion, wet electronics, longer aeration</td></tr>
+<tr><td><b>Saturation</b></td><td>Air can hold only so much water + peroxide vapour at a given temperature. Peroxide uses up that room far faster than water<sup><a class="cite" href="#ref2">[2]</a></sup><sup><a class="cite" href="#ref5">[5]</a></sup></td><td>Reached in ~10 min here, at ~235 ppm</td></tr>
+<tr><td><b>Condensation</b></td><td>Vapour turning into a liquid film on surfaces</td><td>A thin, sub-visible film sterilises well<sup><a class="cite" href="#ref7">[7]</a></sup>; too much means puddles, corrosion, wet electronics, longer aeration</td></tr>
 <tr><td><b>Dose</b></td><td>ppm × minutes, summed</td><td>What we map to find dead zones</td></tr>
 </table>
-<em class="cap">Table 11 — Terms. Temperature is the big lever: colder surfaces condense sooner, warmer air holds more.</em>
+<em class="cap">Table 11 — Terms. Temperature is the big lever: colder surfaces condense sooner, warmer air holds more<sup><a class="cite" href="#ref3">[3]</a></sup><sup><a class="cite" href="#ref4">[4]</a></sup>.</em>
 
 <h2 id="isflo">6.3 The IS FLO cycle</h2>
 <div class="timeline"><div style="width:33.3%;background:#1f5fa8">Conditioning · 0.7 mL/min · 50 min</div><div style="width:66.7%;background:#5b8fcc">Dwell · 0.5 mL/min · 100 min</div></div>
@@ -354,7 +358,26 @@ The open cabinet is sterilised well. The problem is <b>inside the closed boxes</
 <tr><td>Chamber temperature</td><td>&gt; 18 °C</td></tr>
 <tr><td>Ports</td><td>Inlet low, outlet high</td></tr>
 </table>
-<em class="cap">Table 12 — From "Puroxia – Operational Checklist and Instructions", Profiles for re-VHP → IS FLO.</em>
+<em class="cap">Table 12 — From "Puroxia – Operational Checklist and Instructions", Profiles for re-VHP → IS FLO<sup><a class="cite" href="#ref1">[1]</a></sup>.</em>
+
+<h2 id="behaves">6.4 What the model must capture</h2>
+<p>Kill happens at <b>surfaces</b>, driven by H₂O₂ and water depositing as a sub-visible film. So the real output of the model is surface exposure, not just gas ppm. This table is the physics checklist the model was built from.</p>
+<table>
+<tr><th style="width:15%">Topic</th><th>What matters</th><th style="width:27%">What the model does</th><th style="width:10%">Source</th></tr>
+<tr><td>Units</td><td>1 ppm H₂O₂ = 1.39 mg/m³ at 25 °C, so 1000 ppm ≈ 1.39 mg/L. Exposure limit 1 ppm TWA; IDLH 75 ppm.</td><td>Solve in kg/m³, report in ppm. Aeration ends at the profile's safe level of 1 ppm.</td><td><sup><a class="cite" href="#ref6">[6]</a></sup></td></tr>
+<tr><td>Relative saturation (RS)</td><td>RH counts only water. RS counts H₂O₂ and water together; condensation starts at 100 % RS, even below 100 % RH.</td><td>Tracks both vapours and computes RS in every cell.</td><td><sup><a class="cite" href="#ref2">[2]</a></sup><sup><a class="cite" href="#ref5">[5]</a></sup></td></tr>
+<tr><td>H₂O₂ lowers the water the air can hold</td><td>At 25 °C and 57.7 % RH, adding 400 ppm H₂O₂ raises RS from 57.7 % to 91.5 % and the dew point from 16.1 °C to 24.0 °C. At 20 °C, 300 ppm saturates at 60 % RH and 600 ppm at 39 % RH.</td><td>At IS FLO's 40–65 % RH, saturation comes at a few hundred ppm, so 1000 ppm is never reached as gas. <b>Confirmed by M1: plateau ~235 ppm.</b></td><td><sup><a class="cite" href="#ref3">[3]</a></sup></td></tr>
+<tr><td>Dehumidification</td><td>A lower starting RH leaves more room for H₂O₂ before condensation.</td><td>Starts at 40 % RH (IS FLO target).</td><td><sup><a class="cite" href="#ref4">[4]</a></sup></td></tr>
+<tr><td>Temperature</td><td>Warmer air holds more of both vapours. The coldest surface condenses first.</td><td>Isothermal 25 °C first pass (assumption A7).</td><td><sup><a class="cite" href="#ref3">[3]</a></sup><sup><a class="cite" href="#ref4">[4]</a></sup></td></tr>
+<tr><td>Condensation and kill</td><td>Higher H₂O₂ and higher humidity both speed spore kill. Sub-visible condensation was needed for short kill times; visible condensation added nothing.</td><td>Scores places by dose and tracks the deposited film, not gas ppm alone.</td><td><sup><a class="cite" href="#ref7">[7]</a></sup></td></tr>
+<tr><td>Materials</td><td>Polymers absorb H₂O₂ and release it during aeration (about an hour). Anodised aluminium raised spore resistance.</td><td>Powder coat is a polymer: a slow-absorbing wall is a later sensitivity case.</td><td><sup><a class="cite" href="#ref8">[8]</a></sup><sup><a class="cite" href="#ref9">[9]</a></sup></td></tr>
+<tr><td>Wall decomposition</td><td>Indoor VHP CFD models add a wall deposition and decomposition term fitted to measurements.</td><td>First-order wall sink, 0.5 mm/s, to be calibrated from real ppm curves.</td><td><sup><a class="cite" href="#ref10">[10]</a></sup></td></tr>
+<tr><td>Kill thresholds</td><td>A 6-log reduction is expected; standard BI is 10⁶ <i>G. stearothermophilus</i>. No single ppm threshold exists, because D-values depend on concentration and condensation.</td><td>Dead zones are defined relatively (dose vs the chamber median), then to be confirmed with BIs.</td><td><sup><a class="cite" href="#ref9">[9]</a></sup><sup><a class="cite" href="#ref11">[11]</a></sup></td></tr>
+<tr><td>Example D-values</td><td>Steam plus H₂O₂: 0.48 min at 2500 ppm, 0.22 min at 7500 ppm (a different process, for scale only).</td><td>Not used for prediction until calibrated with BIs.</td><td><sup><a class="cite" href="#ref12">[12]</a></sup></td></tr>
+<tr><td>Sensor lag</td><td>The Vaisala HPP270 probe responds with τ₆₃ = 70 s.</td><td>Simulated ppm should be lagged by the same before comparing with probe data.</td><td><sup><a class="cite" href="#ref4">[4]</a></sup></td></tr>
+<tr><td>Density</td><td>H₂O₂ (34 g/mol) is heavier than air (29 g/mol), but at a few hundred ppm the density change (~0.01 %) is ~40× smaller than a 1 °C temperature difference.</td><td>VHP is carried by the air as a passive scalar.</td><td>—</td></tr>
+</table>
+<em class="cap">Table 12a — VHP physics and how the model handles each point. Carried over from the simulation plan.</em>
 
 <!-- ===================================================== -->
 <h1 id="trust">7. Assumptions and trust <a class="top" href="#summary">↑ top</a></h1>
@@ -365,7 +388,7 @@ The open cabinet is sterilised well. The problem is <b>inside the closed boxes</
 <tr><td>A2</td><td>Fans at rated 458 m³/h, no pressure-drop curve</td><td>Half the flow gives a smaller fan benefit, same direction</td><td><span class="pill p-g">Low</span></td></tr>
 <tr><td>A3</td><td>Imagers/PCs are hollow with two 20 × 100 mm vents (solid in CAD)</td><td>Tighter boxes behave like the RX drawers; more open boxes do better</td><td><span class="pill p-r">Largest</span></td></tr>
 <tr><td>A4</td><td>RX drawers' only opening is the 125 × 25 mm side slot</td><td>As reliable as the CAD</td><td><span class="pill p-g">Low</span></td></tr>
-<tr><td>A5</td><td>Wall decomposition 0.5 mm/s (a guess)</td><td>Shifts absolute ppm everywhere in the same direction</td><td><span class="pill p-g">Low</span></td></tr>
+<tr><td>A5</td><td>Wall decomposition 0.5 mm/s (a guess; the method follows indoor VHP CFD models<sup><a class="cite" href="#ref10">[10]</a></sup>)</td><td>Shifts absolute ppm everywhere in the same direction</td><td><span class="pill p-g">Low</span></td></tr>
 <tr><td>A6</td><td>Condensed liquid does not re-evaporate during the cycle</td><td>Fine for dwell; understates vapour during aeration</td><td><span class="pill p-g">Low</span></td></tr>
 <tr><td>A7</td><td>Uniform 25 °C, no heat from electronics</td><td>Warm boxes would condense less locally</td><td><span class="pill p-y">Medium</span></td></tr>
 </table>
@@ -439,6 +462,24 @@ python scripts/m1/analyse.py             # figures + analysis.json</pre>
 <tr><td>Relative saturation</td><td>How full the air is of water + peroxide together; above 1 it condenses</td></tr>
 <tr><td>CFD / OpenFOAM</td><td>Computational fluid dynamics / the open-source software used for the airflow</td></tr>
 </table>
+
+<!-- ===================================================== -->
+<h1 id="refs">13. References <a class="top" href="#summary">↑ top</a></h1>
+<ol class="refs">
+<li id="ref1">Puroxia — Operational Checklist and Instructions, section "Profiles for re-VHP" → IS FLO (internal document).</li>
+<li id="ref2">Vaisala. vH₂O₂ vapor concentration and condensation point (blog, Feb 2022). <a href="https://vaisala.com/en/blog/2022-02/vh2o2-vapor-concentration-condensation-point" target="_blank" rel="noopener">link</a></li>
+<li id="ref3">Vaisala. Understanding dew point in vaporized hydrogen peroxide applications (application note). <a href="https://www.vaisala.com/en/application-note/understanding-dew-point-vaporized-hydrogen-peroxide-applications" target="_blank" rel="noopener">link</a></li>
+<li id="ref4">Vaisala. Humidity, condensation point and maximum achievable vH₂O₂ (blog, Jan 2022). <a href="https://www.vaisala.com/en/blog/2022-01/humidity-condensation-point-and-maximum-achievable-vh2o2" target="_blank" rel="noopener">link</a></li>
+<li id="ref5">Vaisala. Hydrogen peroxide vapor relative saturation in H₂O₂ bio-decontamination (white paper). <a href="https://www.vaisala.com/sites/default/files/2018-11/Hydrogen-Peroxide-Vapor-Relative-Saturation-H2O2-Biodecontamination_0.pdf" target="_blank" rel="noopener">link</a></li>
+<li id="ref6">NIOSH Pocket Guide to Chemical Hazards: Hydrogen peroxide. <a href="https://www.cdc.gov/niosh/npg/npgd0335.html" target="_blank" rel="noopener">link</a></li>
+<li id="ref7">Unger-Bimczok B. et al. (2008). J Pharm Innov 3:123–133. <a href="https://link.springer.com/content/pdf/10.1007/s12247-008-9027-1.pdf" target="_blank" rel="noopener">link</a></li>
+<li id="ref8">Radl S. et al. (2011). Quantifying absorption effects during hydrogen peroxide decontamination. J Pharm Innov 6:202–216. <a href="https://link.springer.com/article/10.1007/s12247-011-9114-6" target="_blank" rel="noopener">link</a></li>
+<li id="ref9">Mesa Labs. Spore News reference review: VH₂O₂ modern day field guide. <a href="https://mesalabs.com/hubfs/21-Spore%20News%20Reference%20Review%20VH2O2%20Modern%20Day%20Field%20Guide.pdf" target="_blank" rel="noopener">link</a></li>
+<li id="ref10">Tanaka et al. (2014). Wall surface decomposition model for hydrogen peroxide CFD. J Environ Eng AIJ 79(702). <a href="https://www.jstage.jst.go.jp/article/aije/79/702/79_671/_article/-char/en" target="_blank" rel="noopener">link</a></li>
+<li id="ref11">ISO 22441:2022. Sterilization of health care products — Low temperature vaporized hydrogen peroxide. <a href="https://www.iso.org/standard/73214.html" target="_blank" rel="noopener">link</a></li>
+<li id="ref12">Pflug I.J. et al. (2008). PDA J Pharm Sci Technol 62(2):85–96. <a href="https://journal.pda.org/content/62/2/85.full.pdf" target="_blank" rel="noopener">link</a></li>
+</ol>
+<p class="hint">Sources carried over from the simulation plan. Vaisala [2]–[5] are the basis for the relative-saturation and condensation model; [7]–[12] for the kill, material and wall-loss assumptions.</p>
 </main></div>
 <script>
 // Table 7 with inline meters
