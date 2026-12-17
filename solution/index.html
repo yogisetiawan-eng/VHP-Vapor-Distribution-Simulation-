@@ -68,6 +68,12 @@
  ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 48px;border-bottom:1px solid #eef1f4}
  ol.steps li:before{content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;border-radius:50%;
    background:#1f5fa8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+ table.par{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+ table.par th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);
+   font-weight:600;padding:0 10px 8px 0;border-bottom:1px solid #e3e8ee}
+ table.par td{padding:9px 10px 9px 0;border-bottom:1px solid #f0f3f6;vertical-align:top}
+ table.par td.g{font-weight:600;background:#f6f8fa;font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;
+   color:var(--ink2)}
  .flag{border-left:4px solid var(--bad);background:#fff6f6;padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0}
  .flag.warn{border-left-color:#f2a600;background:#fffaf0}
  footer{margin-top:40px;padding:26px 0 50px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
@@ -84,11 +90,11 @@
 <header>
  <div class="wrap">
   <div class="kicker">VHP cabinet study · Milestone 2, revised · 17 December 2026</div>
-  <h1>Two fans on the floor, and one feed hose into each imager.</h1>
-  <p>Twelve simulated cycles. No setpoint moves the vapour anywhere new, and the cabinet still does not need
-     modifying. Two fans fix the open chamber and the bottom shelves. The imagers need one more thing: a hose
-     that carries rich vapour from low in the cabinet and lets it go inside the box. Everything lifts out after
-     the cycle.</p>
+  <h1>Pipe the vapour to the top of the cabinet.<br>Two fans do the rest.</h1>
+  <p>Fifteen simulated cycles. The vapour arrives at the floor and never climbs, which is why the imagers at the
+     top were starving and why no fan up there could fix it. Push a tube onto the Puroxia inlet nozzle and let
+     the feed out at 1.6 m instead, and the cabinet turns over: nothing outside the sealed drawers drops below
+     100 ppm, and the chamber runs richer than it does today. One passive part plus the two floor fans.</p>
   <div class="crumbs"><a href="../">Study home</a> · <a href="../viewer/">Milestone 1 3D viewer</a> ·
     <a href="https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn">Full Milestone 2 report</a></div>
  </div>
@@ -97,23 +103,24 @@
 <section class="wrap">
  <h2>What the fix buys you</h2>
  <div class="grid3">
-  <div class="stat"><div class="big" style="color:var(--after)">0.33 <span class="arrow">→</span> 1.34</div>
-    <div class="lbl">inside the left imager, as a fraction of open-chamber dose</div></div>
-  <div class="stat"><div class="big" style="color:var(--after)">0.60 <span class="arrow">→</span> 0.99</div>
-    <div class="lbl">inside the right imager</div></div>
-  <div class="stat"><div class="big" style="color:var(--after)">0.12 <span class="arrow">→</span> 0.44</div>
-    <div class="lbl">worst remaining box outside the sealed RX drawers</div></div>
+  <div class="stat"><div class="big" style="color:var(--after)">26 <span class="arrow">→</span> 98 ppm</div>
+    <div class="lbl">worst box outside the sealed RX drawers</div></div>
+  <div class="stat"><div class="big" style="color:var(--after)">131 <span class="arrow">→</span> 254 ppm</div>
+    <div class="lbl">inside the right imager · left imager 72 → 179</div></div>
+  <div class="stat"><div class="big" style="color:var(--after)">216 <span class="arrow">→</span> 263 ppm</div>
+    <div class="lbl">the open chamber itself, which also goes up</div></div>
  </div>
  <p class="muted" style="font-size:15px">All figures are at 15 minutes into the IS FLO cycle, the point by which
-   the pattern is fixed. “Dose” means H₂O₂ concentration inside a box divided by the concentration in the open
-   chamber around it, so 1.00 is parity with the open air. Every figure on this page is measured in the air
-   inside the box, not on its surface.</p>
+   the pattern is fixed. Figures are H₂O₂ concentration in ppm, measured in the air inside each box, not on its
+   surface, and both the before and after views use the same ppm scale so they can be read against each other
+   directly. “Before” is the cabinet as it runs today, with its built-in fans only.</p>
 </section>
 
 <section class="wrap">
  <h2>Before and after, in the cabinet</h2>
  <p class="lead">Drag to rotate, scroll to zoom. Both views move together, so you are always comparing the same
-    angle. Red means the air there is falling behind the rest of the chamber; green means it is keeping up.</p>
+    angle. Both panels use the same absolute ppm scale: red is under 100 ppm, amber around 100, yellow 150,
+    green 200 and above.</p>
 
  <div class="tools">
   <div class="seg" id="mode">
@@ -132,103 +139,151 @@
   <div class="pan">
     <div class="cap"><span class="dot" style="background:var(--before)"></span> Now — built-in fans only</div>
     <div class="cv" id="cvA"></div>
-    <div class="foot" id="ftA">Open-chamber level 216 ppm · 13% of the open air below half dose</div>
+    <div class="foot" id="ftA">Open chamber 216 ppm · richest at the floor, 500+ ppm, lean above 1.2 m</div>
   </div>
   <div class="pan">
-    <div class="cap"><span class="dot" style="background:var(--after)"></span> With two floor fans and two feed hoses</div>
+    <div class="cap"><span class="dot" style="background:var(--after)"></span> With the inlet pipe and two floor fans</div>
     <div class="cv" id="cvB"></div>
-    <div class="foot" id="ftB">Open-chamber level 142 ppm · 4% of the open air below half dose</div>
+    <div class="foot" id="ftB">Open chamber 263 ppm · richest at the top, 455 ppm, instead of at the floor</div>
   </div>
  </div>
 
  <div class="tools" style="justify-content:space-between">
-  <div class="scale"><span>Dose</span><div class="bar" id="dbar"></div>
-    <span>0 &nbsp;·&nbsp; 0.5 &nbsp;·&nbsp; 1.0 &nbsp;·&nbsp; 2.0 and over</span></div>
+  <div class="scale"><span>H₂O₂</span><div class="bar" id="dbar"></div>
+    <span>0 ppm → 400 ppm and over</span></div>
   <div class="scale"><span>Air speed</span><div class="bar" id="sbar"></div><span>still → 1.5 m/s and over</span></div>
  </div>
  <p class="muted" style="font-size:15px">The amber arrows mark the two floor fans and the direction they blow; the amber
-   pipes are the two feed hoses. Tick <i>Colour box interiors by dose</i> to see what each sub-instrument box
-   actually gets, with the imagers labelled — that is the number the slice plane can hide. Both views are each
-   scaled against their own open chamber, which is what coverage means; the absolute concentrations are in the
-   captions and are lower with the fans running.</p>
+   tube is the guide pipe. Tick <i>Colour box interiors by dose</i> to see what each sub-instrument box actually
+   gets in ppm, with the imagers labelled — that is the number the slice plane can hide.</p>
 </section>
 
 <section class="wrap">
  <h2>What to put in, and where</h2>
- <h3>Part one — the two floor fans (unchanged from the earlier recommendation)</h3>
+ <h3>Part one — pipe the vapour to the top of the cabinet</h3>
+ <ol class="steps">
+  <li><b>One hose from the Puroxia inlet nozzle up to the top left of the chamber.</b> The inlet port is
+      52 × 52 mm, so use <b>50 mm or larger</b> hose; about 1.8 m with the bends. The Puroxia blower already
+      pushes the whole 10 m³/h through it, so <b>no extra fan is needed on the pipe</b>.</li>
+  <li><b>Discharge at about 1626 mm above the floor</b>, on the left side, roughly 290 mm back from the front
+      panel, pointing into the chamber. That is the gap just below the HEPA ceiling and beside the imagers.</li>
+  <li><b>Nothing else about the Puroxia changes.</b> Same nozzle, same blower, same profile — the vapour simply
+      arrives at the top of the cabinet instead of at the bottom.</li>
+ </ol>
+ <h3>Part two — the two floor fans (unchanged from the earlier recommendation)</h3>
  <ol class="steps">
   <li><b>Two fans, roughly 150 mm, about 300 m³/h each</b>, on the chamber floor, one in each front corner,
       both blowing straight up. In the simulation they sit 250–350 mm above the floor, which is where a fan on
       its own feet ends up.</li>
   <li><b>Built-in top fans stay at 100%.</b> Half speed gained nothing and cost several boxes.</li>
   <li><b>Leave the IS FLO profile alone.</b> Injection rate, RH target and dwell all stay exactly as they are.</li>
- </ol>
- <h3>Part two — one feed hose per imager (new)</h3>
- <ol class="steps">
-  <li><b>A small inline duct fan and about 1.5 m of 50–60 mm flexible hose, per imager.</b> Each hose needs to
-      carry roughly 25 m³/h; a 60 mm inline fan does this comfortably.</li>
-  <li><b>Pickup low in the side channel.</b> The 65 mm gap between the shelving frame and each side wall is
-      clear from 120 mm up to the roof. Clip the open end of the left hose at about <b>780 mm</b> and the right
-      at about <b>550 mm</b> above the floor. The right one sits lower on purpose: the Puroxia inlet is at the
-      bottom left, so the right channel is leaner at the same height.</li>
-  <li><b>Run it up that side channel, across the top gap above the imagers, and down the rear gap.</b> All three
-      are existing free space; nothing is forced.</li>
-  <li><b>In through the imager's existing rear slot</b> — the ~270 × 80 mm opening in the back of each imager
-      housing — and let the hose end sit roughly half-way into the box. Tape round the hose where it crosses the
-      slot so the air cannot turn straight back out; the rest of the slot stays open as the return path.</li>
   <li><b>Everything lifts out after the cycle.</b> Nothing drilled, cut, wired or permanently fixed.</li>
  </ol>
- <h3>Why a hose and not a bigger fan</h3>
- <p>Three fan placements were simulated before this: in front of the imager's rear opening, mounted in the
-    opening, and at the front face. All three stop at about <b>0.6</b>. Two measurements explain it. First, a
-    free fan at an opening mostly recirculates the box's own air — of the 51 m³/h one fan moved, only 5.5 m³/h
-    was fresh. Second, and more fundamental, the air available up there is poor: with the floor fans running the
-    cabinet reads 2.3 of chamber dose at 400–600 mm, 1.58 at 600–800 mm, and only <b>0.79–0.86 above 1200 mm</b>,
-    where the imagers live. Vapour is injected low and the top never gets rich. A fan near the imagers cannot
-    beat 0.8 however big it is; a hose from 550–780 mm can, because it carries better air up.</p>
+ <h3>Why the pipe works where fans did not</h3>
+ <p>With the floor fans running, the cabinet read 2.3 of chamber dose at 400–600 mm, 1.58 at 600–800 mm and only
+    <b>0.79–0.86 above 1200 mm</b>, where the imagers live. Vapour was injected at the bottom front and the top
+    never got rich; a fan near the imagers can only stir lean air, which is why three different fan placements
+    and a set of feed hoses all stalled near 0.6 of chamber dose. Moving the <i>feed point</i> instead inverts
+    the cabinet: it now reads 221–232 ppm at the floor and <b>334–455 ppm above 1200 mm</b>, and the top boxes
+    fill from air that is richer than the chamber average rather than poorer. The floor fans then carry that air
+    back down, which is why both parts are needed — the pipe alone left the bottom blocks at 12–75 ppm.</p>
  <h3>Why two floor fans and not one</h3>
  <p>A fan treats the region its jet reaches and starves the region it draws from. One fan at mid-height fixed
     the middle shelves but dropped the bottom block from 0.96 to 0.43. The same fan moved low fixed the bottom
     and left the opposite corner at 0.09. Two fans in opposite corners cover both.</p>
 </section>
 
+
+<section class="wrap">
+ <h2>The parameters to run it with</h2>
+ <p>Everything below is what the recommended case was simulated with. The only lines that differ from how the
+    cabinet runs today are marked <b>new</b>.</p>
+ <div class="card" style="padding:14px 18px"><table class="par">
+  <tr><th>Parameter</th><th>Value</th><th>Note</th></tr>
+
+  <tr><td class="g" colspan="3">Chamber and starting state</td></tr>
+  <tr><td>Chamber air temperature</td><td>≥ 25 °C</td><td>Simulated isothermal at 25 °C. Below ~18 °C the cycle
+      should not start; below 25 °C condensation begins earlier and coverage drops.</td></tr>
+  <tr><td>Starting relative humidity</td><td>40% RH</td><td>The IS FLO conditioning target. Starting drier wastes
+      the conditioning phase; starting wetter brings the 65% cut-out forward.</td></tr>
+  <tr><td>Wall temperature</td><td>same as air</td><td>Any surface colder than the air condenses first and becomes
+      a sink. Powder-coated aluminium throughout, as modelled.</td></tr>
+
+  <tr><td class="g" colspan="3">Puroxia IS FLO cycle — unchanged</td></tr>
+  <tr><td>H₂O₂ solution</td><td>35%</td><td>As specified.</td></tr>
+  <tr><td>Vaporiser temperature</td><td>125 °C</td><td>As specified.</td></tr>
+  <tr><td>Conditioning</td><td>0.7 mL/min for 3000 s</td><td>Do not raise it. At 1.2 mL/min every box was
+      identical to two decimal places and the condensate was 2.4×.</td></tr>
+  <tr><td>Dwell</td><td>0.5 mL/min for 6000 s</td><td>The distribution pattern is set within the first 15 minutes
+      and does not change over the remaining 135.</td></tr>
+  <tr><td>Target RH / max RH</td><td>40% / 65%</td><td>Unchanged — but see the sensor warning below.</td></tr>
+  <tr><td>Max / safe concentration</td><td>1000 ppm / 1 ppm</td><td>Unchanged.</td></tr>
+  <tr><td>Blower speed</td><td>1 (≈ 10 m³/h)</td><td>The whole feed passes through the inlet pipe; no change.</td></tr>
+
+  <tr><td class="g" colspan="3">Inlet guide pipe — <b>new</b></td></tr>
+  <tr><td>Bore</td><td>≥ 50 mm ID</td><td>The inlet port is 52 × 52 mm. Smaller throttles the 10 m³/h feed.</td></tr>
+  <tr><td>Length</td><td>≈ 1.8 m with bends</td><td>From the inlet nozzle, up the left side gap, to the top.</td></tr>
+  <tr><td>Pickup</td><td>Puroxia inlet nozzle<br>x 121 mm from left wall, z 140 mm</td><td>Sealed onto the existing
+      nozzle. Nothing else connects to it.</td></tr>
+  <tr><td>Discharge</td><td><b>z 1626 mm</b>, left side,<br>≈ 290 mm back from the front panel</td><td>Pointing into
+      the chamber, in the clear gap below the HEPA ceiling beside the imagers.</td></tr>
+  <tr><td>Fan on the pipe</td><td>none</td><td>The Puroxia blower already drives it.</td></tr>
+
+  <tr><td class="g" colspan="3">Added floor fans — <b>new</b></td></tr>
+  <tr><td>Fan 1</td><td>≈ 150 mm, ≈ 300 m³/h<br>blowing straight up</td><td>Front left: centre 124 mm from the left
+      wall, 159 mm from the front panel, hub ≈ 300 mm above the floor.</td></tr>
+  <tr><td>Fan 2</td><td>≈ 150 mm, ≈ 300 m³/h<br>blowing straight up</td><td>Front right: centre 744 mm from the left
+      wall (194 mm from the right wall), 159 mm from the front panel, same height.</td></tr>
+  <tr><td>Jet velocity simulated</td><td>4 m/s over a 150 × 150 mm face</td><td>Equivalent to ≈ 325 m³/h each. A
+      smaller fan at higher speed behaves the same; a slower one does not.</td></tr>
+
+  <tr><td class="g" colspan="3">Built-in cabinet fans</td></tr>
+  <tr><td>Top recirculation fans</td><td><b>100%</b> (4 × 150 mm,<br>≈ 458 m³/h total)</td><td>Keep at full speed. At
+      50% the right imager fell from 0.64 to 0.39 of chamber dose and nothing improved. Do not reverse them —
+      pulling instead of pushing made every top box worse.</td></tr>
+ </table></div>
+</section>
+
 <section class="wrap">
  <h2>Every box, before and after</h2>
  <div class="key">
    <span><i class="sw" style="background:var(--before)"></i> Now</span>
-   <span><i class="sw" style="background:var(--after)"></i> With floor fans and feed hoses</span>
-   <span class="muted">| grey line = parity with the open chamber</span>
+   <span><i class="sw" style="background:var(--after)"></i> With the inlet pipe and two floor fans</span>
+   <span class="muted">| grey line = 132 ppm, half the open-chamber level</span>
  </div>
  <div class="card" style="padding:14px 18px"><table class="bars" id="bars">
-   <tr><th class="nm">Box</th><th>Dose relative to the open chamber at 15 minutes</th></tr>
+   <tr><th class="nm">Box</th><th>Mean H₂O₂ inside the box at 15 minutes, ppm</th></tr>
  </table></div>
- <p class="muted" style="font-size:15px">Both imagers cross from clear dead zones to parity or better, and the
-   PCs come with them because they share the same upper compartment air. The mid-shelf block and the second
-   media warmer give a little back (0.86 → 0.72 and 0.91 → 0.64 against the floor-fan-only case) as the hoses
-   move vapour upward; both stay well above half dose. Only the sealed RX drawers remain untreated.</p>
+ <p class="muted" style="font-size:15px">Eleven of the thirteen boxes end higher in absolute ppm than they start,
+   and every box outside the sealed RX drawers reaches at least 98 ppm. The two that give ground — the mid-shelf block
+   (185 → 165 ppm) and bottom block 238 (229 → 150 ppm) — were already the best-treated volumes in the cabinet,
+   and both stay above the 132 ppm half-chamber line. The worst box in the cabinet, excluding the RX drawers,
+   goes from 26 ppm to 98 ppm, which is the number that matters for a validation run.</p>
 </section>
 
 <section class="wrap">
- <h2>The one thing this does not fix</h2>
+ <h2>The two things to watch</h2>
  <div class="flag">
   <p style="margin-top:0"><b>The two RX drawer compartments have no air path at all.</b> Re-checking the cabinet
      CAD at 5 mm resolution, the RX Supply compartment (99 litres) and the RX Waste compartment (78 litres) are
-     closed volumes — together about 20% of the cabinet's air. No fan and no setpoint can ventilate a sealed
-     space, and the simulation shows them receiving essentially nothing in every case.</p>
-  <p><b>One cycle settles it.</b> Put a hydrogen peroxide chemical indicator strip inside
+     closed volumes — together about 20% of the cabinet's air. No fan, no pipe and no setpoint can ventilate a
+     sealed space, and the simulation shows them receiving essentially nothing in every case.</p>
+  <p style="margin-bottom:0"><b>One cycle settles it.</b> Put a hydrogen peroxide chemical indicator strip inside
      each RX drawer, close the cabinet and run a normal IS FLO cycle. If the strips change colour, the
      compartments breathe through gaps the CAD leaves out — drawer slides, cable entries, panel seams — and they
      can be modelled and treated properly. If they do not, the only options left are venting them or taking the
-     drawer contents out for the cycle. A hose could feed them the same way it feeds the imagers, but only if
-     there is a slot to put it through; in the CAD there is not.</p>
-  <p style="margin-bottom:0"><b>And two boxes stay modest.</b> Dislodger 1 at 0.44 and Dislodger 2 at 0.53 are the
-     lowest of the rest. They are above the half-dose line and improved on every earlier case, but they are not
-     at parity, and no placement tried so far brings them there without costing somewhere else.</p>
+     drawer contents out for the cycle.</p>
+ </div>
  <div class="flag warn">
-  <p style="margin:0"><b>One trade-off to check against your acceptance criterion.</b> Stirring the chamber harder
-     improves coverage but lowers peak concentration: 216 ppm with no added fans, 168 ppm with the two floor fans,
-     <b>142 ppm</b> with the hoses as well, because more vapour meets more wall. If validation needs an absolute
-     ppm floor as well as uniformity, that needs weighing against the coverage gain.</p>
+  <p style="margin-top:0"><b>The Puroxia sensor will read high.</b> The sensor sits at the top right, 1522 mm up —
+     right in the enriched zone the pipe creates. In the simulation it reads <b>455 ppm</b> while the chamber
+     averages 210 ppm, where today it reads 229 ppm against a 184 ppm average. So the cycle will see roughly
+     1.7–2.2× the chamber mean instead of about 1.1×, and its relative saturation at the probe reaches 0.9.</p>
+  <p style="margin-bottom:0">Practically: <b>the 1000 ppm and 65% RH cut-outs may trip earlier than they do now.</b>
+     If a cycle starts tripping with the pipe fitted, reduce the conditioning injection rate rather than removing
+     the pipe — the distribution is the pipe's doing and survives a lower rate, whereas removing the pipe puts the
+     imagers straight back to 72 ppm. If the sensor is movable, a position lower in the cabinet would read closer
+     to the chamber average.</p>
  </div>
 </section>
 
@@ -242,19 +297,31 @@
     shift over the remaining 135.</p>
   <p><b>Slower fans are worse.</b> At 50% the right imager fell from 0.64 to 0.39 and the right PC from 0.97 to
     0.78, with no gain anywhere.</p>
-  <p style="margin-bottom:0"><b>Floor fans alone do not reach the imagers.</b> Left imager 0.33 before, 0.33 after;
-    right 0.60 before, 0.52 after. The two fans fix the open chamber and the bottom shelves and leave the top
-    boxes exactly where they were. That is what made the hose necessary.</p>
+  <p><b>Floor fans alone do not reach the imagers.</b> Left imager 72 ppm before, 55 ppm after; right 131 ppm
+    before, 87 ppm after. The two fans fix the open chamber and the bottom shelves and leave the top boxes where
+    they were.</p>
+  <p><b>Fans at the imager openings stall at about 0.6.</b> Three placements were simulated — in front of the rear
+    opening, mounted in the opening, and at the front face. All three land near 0.6 of chamber dose, because a
+    free fan at an opening mostly recirculates the box's own air: of the 51 m³/h one fan moved, only 5.5 m³/h
+    was fresh.</p>
+  <p><b>Feed hoses into the imagers work, but are not practical.</b> A sealed 50–60 mm hose per imager, picked up
+    low in the side channel and taped into the rear slot, lifted the left imager to 1.34 and the right to 0.99 of
+    chamber dose. It needs two inline fans, two taped joints inside the instrument housings and a refit every
+    cycle; the single inlet pipe reaches the same boxes from outside the cabinet.</p>
+  <p style="margin-bottom:0"><b>Reversing the built-in top fans does not help.</b> Pulling instead of pushing left
+    the left imager at 0.41 and the right at 0.26 — worse than doing nothing — and cut the open chamber to
+    131 ppm.</p>
  </div>
  <p>The reason the first three fail is the same: who receives vapour is a property of the airflow, and none of
-    those settings changes the airflow. The fourth fails for a different reason, and it is the one that took
-    longest to find — the imagers are not starved because their openings are small, but because everything
-    around them is already lean.</p>
+    those settings changes the airflow. The rest fail for a different reason, and it is the one that took longest
+    to find — the imagers are not starved because their openings are small, but because everything around them is
+    already lean. Nothing inside the cabinet fixes that; only changing where the vapour enters does.</p>
 </section>
 
 <footer class="wrap">
- Built from the Milestone 2 OpenFOAM runs — the same simulation data as the report, not an illustration.
- Revised 17 December after the imagers were found to be still under-treated by the floor fans alone.
+ Built from the OpenFOAM runs themselves — the same simulation data as the reports, not an illustration.
+ Revised 17 December: the feed hoses were replaced by a single inlet guide pipe, which reaches the same boxes
+ from outside the cabinet.
  <a href="https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn">Milestone 2 report</a> ·
  <a href="../docs/04-milestone-2.md">Chapter 4</a> ·
  <a href="../JOURNAL.md">Journal</a> ·
@@ -272,6 +339,7 @@ function lut(stops,vmax,n=256){const out=new Uint8Array(n*3);const cs=stops.map(
   const t=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0]||1)));const c=a[1].clone().lerp(b[1],t);
   out[i*3]=c.r*255;out[i*3+1]=c.g*255;out[i*3+2]=c.b*255}return out}
 function cssGrad(stops,vmax){return 'linear-gradient(90deg,'+stops.map(s=>`${s[1]} ${s[0]/vmax*100}%`).join(',')+')'}
+const PPMMAX=400;
 const DOSE_LUT=lut(DOSE_STOPS,2), SPD_LUT=lut(SPD_STOPS,1);
 $('dbar').style.background=cssGrad(DOSE_STOPS,2); $('sbar').style.background=cssGrad(SPD_STOPS,1);
 
@@ -284,9 +352,9 @@ const BOXES={'RX Supply drawer':[16,408,-384,179,713,1212],'RX Waste drawer':[16
 const BOXKEY={RX_supply:'RX Supply drawer',RX_waste:'RX Waste drawer',imager_L:'Imager left',
  imager_R:'Imager right',pc_L:'PC left',pc_R:'PC right',dislodger_1:'Dislodger 1',dislodger_2:'Dislodger 2',
  mediawarmer_1:'Media warmer 1',mediawarmer_2:'Media warmer 2'};
+// the guide pipe: from the Puroxia inlet nozzle up to the upper left wall
 const HOSES=[
- [[-440,0,780],[-440,0,1640],[-230,0,1640],[-230,355,1640],[-230,355,1530],[-230,50,1530]],
- [[ 440,0,550],[ 440,0,1640],[ 230,0,1640],[ 230,355,1640],[ 230,355,1530],[ 230,50,1530]]];
+ [[-348,-375,140],[-440,-330,180],[-440,-94,360],[-440,-94,1626],[-400,-94,1626]]];
 const FANS=[[-420,-300,250,-270,-150,350],[200,-300,250,350,-150,350]];
 
 function mkLabel(txt,x,y,z){const c=document.createElement('canvas');const g=c.getContext('2d');
@@ -352,10 +420,9 @@ class Panel{
       t.renderOrder=10; this.scene.add(t);
       const j=new THREE.Mesh(new THREE.SphereGeometry(28,12,10),mat); j.position.copy(b); this.scene.add(j);}
     const p0=path[0];
-    const c=new THREE.Mesh(new THREE.CylinderGeometry(42,42,70,16),
-      new THREE.MeshLambertMaterial({color:0x111827}));
-    c.position.set(p0[0],p0[1],p0[2]-60); this.scene.add(c);
-    this.scene.add(mkLabel(i?'hose 2 pickup, 550 mm':'hose 1 pickup, 780 mm',p0[0],p0[1],p0[2]-180));});
+    this.scene.add(mkLabel('Puroxia inlet',p0[0],p0[1],p0[2]-150));
+    const pe=path[path.length-1];
+    this.scene.add(mkLabel('pipe outlet, 1626 mm',pe[0]+140,pe[1],pe[2]+120));});
   this.plane=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
     new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:true}));
   this.scene.add(this.plane);
@@ -383,12 +450,13 @@ class Panel{
   for(const bx of (m.boxes||[])){
     const nm=BOXKEY[bx.name]; if(!nm||!this.fills[nm]) continue;
     this.dose[nm]=bx.dose;
-    const li=Math.min(255,Math.max(0,Math.round(bx.dose/2*255)))*3;
+    const ppm=bx.dose*m.open_median_ppm;
+    const li=Math.min(255,Math.max(0,Math.round(ppm/PPMMAX*255)))*3;
     this.fills[nm].material.color.setRGB(DOSE_LUT[li]/255,DOSE_LUT[li+1]/255,DOSE_LUT[li+2]/255);
     if(nm.startsWith('Imager')){
       const b=BOXES[nm];
-      this.scene.add(mkValue(nm.replace('Imager, ','imager ')+'  '+bx.dose.toFixed(2),
-        (b[0]+b[1])/2,(b[2]+b[3])/2,b[5]+70));}}
+      this.scene.add(mkValue(nm.replace('Imager ','imager ')+'  '+Math.round(ppm)+' ppm',
+        (b[0]+b[1])/2,(b[2]+b[3])/2,b[5]+(nm.endsWith('left')?60:200)));}}
   this.update();
  }
  setCab(mesh){ this.cab=mesh; this.scene.add(mesh); mesh.visible=$('tcab').checked }
@@ -406,7 +474,8 @@ class Panel{
   for(let b=0;b<h;b++)for(let a=0;a<w;a++){
     const v=this.vol[a+nx*(idx+ny*b)], q=(b*w+a)*4;
     if(v===255){px[q]=96;px[q+1]=104;px[q+2]=114;px[q+3]=255;continue}
-    const li=Math.min(255,Math.round(v/250*255));
+    const ppm=v/125*this.m.open_median_ppm;
+    const li=Math.min(255,Math.max(0,Math.round(ppm/PPMMAX*255)));
     px[q]=DOSE_LUT[li*3];px[q+1]=DOSE_LUT[li*3+1];px[q+2]=DOSE_LUT[li*3+2];px[q+3]=238}
   const tex=new THREE.DataTexture(px,w,h,THREE.RGBAFormat); tex.magFilter=THREE.NearestFilter; tex.needsUpdate=true;
   if(this.plane.material.map)this.plane.material.map.dispose();
@@ -420,7 +489,7 @@ class Panel{
  }
  render(){this.ren.render(this.scene,this.cam)}
 }
-const A=new Panel($('cvA'),'A1',false), B=new Panel($('cvB'),'DUCT',true);
+const A=new Panel($('cvA'),'A1',false), B=new Panel($('cvB'),'PIPE',true);
 let SYNC=false;
 function sync(src){SYNC=true;const o=(src===A?B:A);
   o.cam.position.copy(src.cam.position);o.cam.quaternion.copy(src.cam.quaternion);
@@ -448,19 +517,20 @@ addEventListener('resize',()=>{A.resize();B.resize()});
 (function loop(){requestAnimationFrame(loop);A.render();B.render()})();
 
 // ---------- bar comparison ----------
-const DATA=[["Bottom block 239",0.32,2.15],["Bottom block 238",1.06,1.92],["Imager, left",0.33,1.34],
- ["PC, left",0.46,1.30],["Imager, right",0.60,0.99],["PC, right",0.92,0.98],["Media warmer 1",0.43,0.81],
- ["Mid shelf block",0.86,0.72],["Media warmer 2",0.24,0.64],["RX Waste drawer",0.01,0.63],
- ["Dislodger 2",0.43,0.53],["Dislodger 1",0.12,0.44],["RX Supply drawer",0.00,0.02]];
-const VMAX=2.2;
+const DATA=[["PC, right",199,391],["PC, left",100,269],["Imager, right",131,254],
+ ["Media warmer 2",53,217],["Media warmer 1",93,202],["Imager, left",72,179],
+ ["Mid shelf block",185,165],["Bottom block 238",229,150],["Dislodger 2",93,131],
+ ["Bottom block 239",69,121],["Dislodger 1",26,98],["RX Waste drawer",1,39],
+ ["RX Supply drawer",0,1]];
+const VMAX=420, REF=132;
 const tb=$('bars');
 for(const [nm,a,b] of DATA){
  const tr=document.createElement('tr');
  const pc=v=>Math.max(0.6,v/VMAX*100);
  tr.innerHTML=`<td class="nm">${nm}</td><td><div class="track">
-   <div class="ref" style="left:${100/VMAX}%"></div>
-   <div class="bb now" style="width:${pc(a)}%"></div><div class="v" style="left:calc(${pc(a)}% + 6px);top:0">${a.toFixed(2)}</div>
-   <div class="bb fix" style="width:${pc(b)}%"></div><div class="v" style="left:calc(${pc(b)}% + 6px);top:15px">${b.toFixed(2)}</div>
+   <div class="ref" style="left:${REF/VMAX*100}%"></div>
+   <div class="bb now" style="width:${pc(a)}%"></div><div class="v" style="left:calc(${pc(a)}% + 6px);top:0">${a}</div>
+   <div class="bb fix" style="width:${pc(b)}%"></div><div class="v" style="left:calc(${pc(b)}% + 6px);top:15px">${b}</div>
  </div></td>`;
  tb.appendChild(tr);
 }

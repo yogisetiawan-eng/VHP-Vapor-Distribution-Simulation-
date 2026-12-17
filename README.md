@@ -1,6 +1,6 @@
 # VHP chamber study: can the vapour reach everywhere?
 
-**👉 The fix, explained visually: [yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)** — before/after in 3D, where the fans go, and what it does not fix.
+**👉 The fix, explained visually: [yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)** — before/after in 3D, where the pipe and fans go, the parameters to run it with, and what it does not fix.
 
 **🌐 Read it as a web page: [yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/journal/)** (with an interactive 3D dead-zone viewer)
 
@@ -23,9 +23,11 @@ A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the 
 
 ![Relative dose per box](images/m2_boxes.png)
 
-**Revised the same day:** the two floor fans leave the imagers where they were (0.33 and 0.52 of chamber dose). Adding one feed hose per imager — a small inline fan, pickup low in the side channel, discharging inside the box through its existing rear slot — brings them to **1.34 and 0.99**, and every box outside the sealed RX drawers above half dose. See [chapter 5](docs/05-imager-feed.md).
+**Revised twice the same day.** The two floor fans leave the imagers exactly where they were (72 → 55 ppm and 131 → 87 ppm). Sealed feed hoses into the imagers fix that but are impractical. What finally works is **moving the feed point**: a ≥ 50 mm guide pipe from the Puroxia inlet nozzle up to z 1626 mm, so the vapour enters at the top of the cabinet instead of the bottom front. The cabinet inverts — 221–232 ppm at the floor, 334–455 ppm above 1.2 m — and with the two floor fans still carrying it back down, **every box outside the sealed RX drawers reaches at least 98 ppm**, against 26 ppm today, while the open chamber goes *up* from 216 to 263 ppm. No extra fan on the pipe; the Puroxia blower drives it. See [chapter 6](docs/06-inlet-pipe.md).
 
-Full detail: [chapter 4](docs/04-milestone-2.md) · [chapter 5](docs/05-imager-feed.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn) · [visual walkthrough](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)
+> ⚠️ The Puroxia probe sits at z 1522 mm, inside the zone the pipe enriches: it reads 455 ppm against a 210 ppm chamber mean (today 229 against 184). The 1000 ppm and 65% RH cut-outs may trip earlier. If they do, lower the conditioning rate rather than removing the pipe.
+
+Full detail: [chapter 4](docs/04-milestone-2.md) · [chapter 5](docs/05-imager-feed.md) · [chapter 6](docs/06-inlet-pipe.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn) · [visual walkthrough](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)
 
 ---
 
@@ -55,6 +57,7 @@ Full detail: [chapter 4](docs/04-milestone-2.md) · [chapter 5](docs/05-imager-f
 | 3 | [**Everything else useful**](docs/03-reference.md) | How VHP works (RH, ppm, condensation), IS FLO parameters, assumptions, open questions, how to reproduce |
 | 4 | [**Milestone 2: what actually fixes it**](docs/04-milestone-2.md) | The eight cases, why setpoints cannot help, the sealed RX compartments, and the recommendation |
 | 5 | [**Solving the imagers**](docs/05-imager-feed.md) | Why no fan placement reaches them, the height profile that explains it, and the feed hose that does |
+| 6 | [**The inlet guide pipe**](docs/06-inlet-pipe.md) | Moving the feed point to the top of the cabinet: the recommended fix, in absolute ppm, with the full parameter list |
 | 📓 | [**Journal log**](JOURNAL.md) | Dated entries: what was done, decided and learned |
 
 ---
@@ -85,6 +88,7 @@ docs/
   03-reference.md
   04-milestone-2.md
   05-imager-feed.md
+  06-inlet-pipe.md
 solution/            ← visual walkthrough of the recommended fix (before/after 3D)
 images/              ← figures used in the docs
 scripts/geometry/    ← CAD → simplified obstacle geometry

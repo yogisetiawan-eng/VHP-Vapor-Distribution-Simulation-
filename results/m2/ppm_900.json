@@ -1,0 +1,38 @@
+{
+  "note": "Mean H2O2 concentration in ppm inside each enclosure at t = 900 s of the IS FLO cycle. A1 = cabinet as built (built-in fans only). FAN2 = two added floor fans. DUCT = FAN2 + one sealed feed hose per imager. PIPE = FAN2 + inlet guide pipe discharging at z 1626 mm (recommended). PIPE0 = inlet pipe with no floor fans (dt=5 screening run). RX rows assume a 125 x 25 mm slot that the CAD does not contain.",
+  "snapshot_s": 900,
+  "ppm": {
+    "RX_supply":        {"A1": 0,   "FAN2": 3,   "DUCT": 2,   "PIPE": 1,   "PIPE0": 40},
+    "RX_waste":         {"A1": 1,   "FAN2": 93,  "DUCT": 89,  "PIPE": 39,  "PIPE0": 0},
+    "dislodger_1":      {"A1": 26,  "FAN2": 36,  "DUCT": 63,  "PIPE": 98,  "PIPE0": 99},
+    "bot_block_239":    {"A1": 69,  "FAN2": 292, "DUCT": 305, "PIPE": 121, "PIPE0": 12},
+    "dislodger_2":      {"A1": 93,  "FAN2": 82,  "DUCT": 75,  "PIPE": 131, "PIPE0": 120},
+    "bot_block_238":    {"A1": 229, "FAN2": 275, "DUCT": 272, "PIPE": 150, "PIPE0": 75},
+    "mid_block":        {"A1": 185, "FAN2": 148, "DUCT": 102, "PIPE": 165, "PIPE0": 200},
+    "imager_L":         {"A1": 72,  "FAN2": 55,  "DUCT": 190, "PIPE": 179, "PIPE0": 198},
+    "mediawarmer_1":    {"A1": 93,  "FAN2": 134, "DUCT": 115, "PIPE": 202, "PIPE0": 202},
+    "mediawarmer_2":    {"A1": 53,  "FAN2": 153, "DUCT": 91,  "PIPE": 217, "PIPE0": 183},
+    "imager_R":         {"A1": 131, "FAN2": 87,  "DUCT": 140, "PIPE": 254, "PIPE0": 259},
+    "pc_L":             {"A1": 100, "FAN2": 89,  "DUCT": 185, "PIPE": 269, "PIPE0": 259},
+    "pc_R":             {"A1": 199, "FAN2": 137, "DUCT": 139, "PIPE": 391, "PIPE0": 416}
+  },
+  "chamber": {
+    "open_median_ppm":   {"A1": 216, "FAN2": 168, "DUCT": 142, "PIPE": 263, "PIPE0": 300},
+    "mean_ppm":          {"A1": 184, "FAN2": 172, "DUCT": 165, "PIPE": 210},
+    "frac_below_half":   {"A1": 0.132, "FAN2": 0.029, "DUCT": 0.042, "PIPE": 0.056},
+    "worst_box_excl_RX": {"A1": 26, "FAN2": 36, "DUCT": 63, "PIPE": 98}
+  },
+  "height_profile_PIPE": {
+    "0-200":    {"dose": 0.84, "ppm": 221},
+    "200-400":  {"dose": 0.88, "ppm": 232},
+    "400-600":  {"dose": 0.73, "ppm": 191},
+    "600-800":  {"dose": 0.86, "ppm": 225},
+    "800-1000": {"dose": 1.14, "ppm": 299},
+    "1000-1200":{"dose": 0.96, "ppm": 251},
+    "1200-1400":{"dose": 1.27, "ppm": 334},
+    "1400-1600":{"dose": 1.50, "ppm": 393},
+    "1600-1800":{"dose": 1.73, "ppm": 455}
+  },
+  "puroxia_sensor_ppm": {"A1": 229, "FAN2": 155, "DUCT": 144, "PIPE": 455},
+  "puroxia_sensor_ratio_to_chamber_mean": {"A1": 1.24, "FAN2": 0.90, "DUCT": 0.87, "PIPE": 2.17}
+}

@@ -6,6 +6,18 @@ A dated log of what was done, decided and learned. Newest at the top.
 
 ---
 
+### 2026-12-17 · The fix that is actually practical: move the feed point
+- Yose on the feed hoses: *"I think those are not practical"* — and asked for a better way, plus the parameters stated clearly.
+- **Insight:** the hoses worked not because of anything about imagers, but because they fetched air from 550–780 mm, where dose is 1.6–2.3, instead of from above 1200 mm, where it is 0.79–0.86. The cabinet is stratified in *dose*, because the vapour enters at the bottom front.
+- **Case PIPE:** keep the two floor fans; move the Puroxia inlet to the top. A ≥ 50 mm hose on the existing nozzle, up the left side gap, discharging at z 1626 mm. Passive — the blower already drives it.
+- **Found:** the stratification inverts. 221–232 ppm at the floor, 299 ppm at 800–1000, 334 ppm at 1200–1400, 455 ppm at 1600–1732. The spread also narrows: 0.73–1.73 of chamber dose against 0.79–2.32 with the fans alone.
+- **Found:** worst box outside the RX drawers 26 → **98 ppm**; imager left 72 → **179**, imager right 131 → **254**, PC left 100 → 269, PC right 199 → 391.
+- **Found:** this is the only case where the open chamber ends up *richer* than today — 216 → **263 ppm** — instead of poorer. Every earlier fix bought uniformity by trading peak concentration away (216 → 168 → 142).
+- **Found (PIPE0):** the pipe alone, without the floor fans, starves the bottom instead — bottom block 239 at 12 ppm, RX Waste at 0. Both parts are needed.
+- **Found (REV):** reversing the built-in top fans is worse than doing nothing (imagers 0.41 / 0.26).
+- **Caveat:** the Puroxia probe at z 1522 mm sits in the enriched zone and reads 455 ppm against a 210 ppm chamber mean, ratio 2.17 (today 1.24). The 1000 ppm and 65% RH cut-outs may trip earlier; the answer is a lower conditioning rate, not removing the pipe, since injection rate does not change distribution at all.
+- Walkthrough rewritten around this case, now in absolute ppm throughout, with a full parameter table. Details: [chapter 6](docs/06-inlet-pipe.md).
+
 ### 2026-12-17 · The imagers needed more than the floor fans
 - Yose pointed at the walkthrough: the imagers still looked untreated, and asked whether they are really hollow. Both were right.
 - **Confirmed:** each imager is a thin-walled shell holding 77–78 L of air, with 366–380 cm² of opening — far more than the vents originally assumed, mostly one ~230 cm² slot in the rear face.

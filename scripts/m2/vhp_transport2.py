@@ -40,7 +40,12 @@ for name,(sf,nf) in bnd.items():
     if v is None: v=np.zeros(nf)
     elif np.ndim(v)==0 or len(v)==1: v=np.full(nf,float(np.ravel(v)[0]))
     pf[name]=(fc,v)
-Qp=-pf['puroxiaIn'][1].sum(); Qf=-pf['hepa'][1].sum()
+Qp=-pf['puroxiaIn'][1].sum()
+# the recirculation loop may run either way: whichever of hepa/fanReturn has net inflow is the supply
+_Qh=-pf['hepa'][1].sum(); _Qr=-pf['fanReturn'][1].sum()
+SUP,RET=('hepa','fanReturn') if _Qh>=_Qr else ('fanReturn','hepa')
+Qf=max(_Qh,_Qr)
+print('recirculation supply patch',SUP,'return patch',RET,flush=True)
 print('Q puroxia in',Qp,'out',pf['puroxiaOut'][1].sum(),'hepa in',Qf,'fanReturn out',pf['fanReturn'][1].sum(),flush=True)
 def build(sp_):
     nutf=0.5*(nut[own[:nI]]+nut[nei])
@@ -83,7 +88,7 @@ for k,p in probes.items():
 # ---------- state ----------
 Ch=np.zeros(nC); Cw=np.full(nC,0.40*RHOW)
 CT=np.zeros(nC); maxRS=np.zeros(nC); t250=np.full(nC,np.nan); cond=np.zeros(nC); condt=np.zeros(nC)
-fin,_=pf['puroxiaIn'][0],None; fo,vo=pf['puroxiaOut']; fr,vr=pf['fanReturn']; fh,vh=pf['hepa']; fi,vi=pf['puroxiaIn']
+fin,_=pf['puroxiaIn'][0],None; fo,vo=pf['puroxiaOut']; fr,vr=pf[RET]; fh,vh=pf[SUP]; fi,vi=pf['puroxiaIn']
 inj_on=True; hist=[]; snaps={}
 HCOLS=None
 nsteps=int(round(TEND/dt))
