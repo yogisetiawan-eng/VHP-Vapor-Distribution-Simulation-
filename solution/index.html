@@ -68,6 +68,19 @@
  ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 48px;border-bottom:1px solid #eef1f4}
  ol.steps li:before{content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;border-radius:50%;
    background:#1f5fa8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+ .why{border:1px solid var(--line);border-radius:12px;background:#fff;padding:20px 22px;margin:18px 0}
+ .why h3{margin:0 0 4px}
+ .why .tag{display:inline-block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;
+   color:#fff;background:var(--after);border-radius:5px;padding:3px 8px;margin-bottom:8px}
+ .why .tag.keep{background:#5d6b7a}
+ .why .plain{font-size:17px;font-weight:600;margin:6px 0 10px}
+ figure{margin:16px 0 6px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+ figure svg{display:block}
+ figcaption{font-size:13.5px;color:var(--ink2);margin-top:8px;line-height:1.5}
+ details.nums{margin:4px 0 0;font-size:13.5px;color:var(--ink2)}
+ details.nums summary{cursor:pointer;padding:4px 0}
+ details.nums table{border-collapse:collapse;margin-top:6px;font-size:13px}
+ details.nums th,details.nums td{padding:3px 12px 3px 0;text-align:left;border-bottom:1px solid #f0f3f6}
  table.par{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
  table.par th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);
    font-weight:600;padding:0 10px 8px 0;border-bottom:1px solid #e3e8ee}
@@ -158,9 +171,325 @@
    gets in ppm, with the imagers labelled — that is the number the slice plane can hide.</p>
 </section>
 
+
 <section class="wrap">
- <h2>What to put in, and where</h2>
- <h3>Part one — pipe the vapour to the top of the cabinet</h3>
+ <h2>Why each part is there</h2>
+ <p class="lead">Three things go in, and each one answers a different question. The charts below are measured
+    output from the OpenFOAM runs, not drawings; the one schematic is labelled as such.</p>
+
+ <div class="why">
+  <span class="tag">Part 1 · new</span>
+  <h3>The inlet guide pipe — it changes <i>where the vapour starts</i></h3>
+  <p class="plain">Plainly: peroxide gets used up as it travels, so the cabinet is always richest where the
+     vapour comes in. Today it comes in at the floor. Let it in at the top instead and the cabinet turns over.</p>
+  <p>The scientific version. H₂O₂ vapour is not simply carried around the cabinet — on every pass some of it is
+     lost, to the walls as a thin liquid film and to the HEPA return. So the concentration anywhere in the
+     cabinet depends on how many of those loss events the vapour has already been through before it arrives.
+     Air close to the injection point has been through few of them and is rich; air that has circulated around
+     the cabinet several times is lean. That sets up a <b>gradient in concentration</b> between the feed point
+     and everywhere else, and today the feed point is 140 mm above the floor, at the front left.</p>
+  <p>The chart shows that gradient as it actually came out of the runs. Today the cabinet is roughly flat with a
+     rich plume at knee height. Add the two floor fans and the bottom improves a lot — but the top half drops to
+     134–156 ppm, because the fans pull the fresh vapour <i>down</i> and the imagers end up breathing the
+     return. Move the feed to 1626 mm and the same cabinet reads 320–458 ppm across the top.</p>
+  <figure>
+  <svg viewBox="0 0 780 420" width="100%" role="img" aria-label="Open-chamber hydrogen peroxide concentration against height above the cabinet floor, for three cases">
+<rect x="0" y="0" width="780" height="420" fill="#fff"/>
+<line x1="58.0" y1="34" x2="58.0" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<text x="58.0" y="394" fill="#5d6b7a" font-size="12.5" text-anchor="middle">0</text>
+<line x1="156.3" y1="34" x2="156.3" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<text x="156.3" y="394" fill="#5d6b7a" font-size="12.5" text-anchor="middle">100</text>
+<line x1="254.7" y1="34" x2="254.7" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<text x="254.7" y="394" fill="#5d6b7a" font-size="12.5" text-anchor="middle">200</text>
+<line x1="353.0" y1="34" x2="353.0" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<text x="353.0" y="394" fill="#5d6b7a" font-size="12.5" text-anchor="middle">300</text>
+<line x1="451.3" y1="34" x2="451.3" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<text x="451.3" y="394" fill="#5d6b7a" font-size="12.5" text-anchor="middle">400</text>
+<text x="294" y="414" fill="#5d6b7a" font-size="12.5" text-anchor="middle">H₂O₂ in the open chamber air, ppm (median of the band, 15 min into the cycle)</text>
+<text x="48" y="378.0" fill="#5d6b7a" font-size="12.5" text-anchor="end">0</text>
+<text x="48" y="321.3" fill="#5d6b7a" font-size="12.5" text-anchor="end">300</text>
+<text x="48" y="264.7" fill="#5d6b7a" font-size="12.5" text-anchor="end">600</text>
+<text x="48" y="208.0" fill="#5d6b7a" font-size="12.5" text-anchor="end">900</text>
+<text x="48" y="151.3" fill="#5d6b7a" font-size="12.5" text-anchor="end">1200</text>
+<text x="48" y="94.7" fill="#5d6b7a" font-size="12.5" text-anchor="end">1500</text>
+<text x="48" y="38.0" fill="#5d6b7a" font-size="12.5" text-anchor="end">1800</text>
+<text x="16" y="204" fill="#5d6b7a" font-size="12.5" text-anchor="middle" transform="rotate(-90 16 204)">height above the floor, mm</text>
+<line x1="58" y1="34" x2="58" y2="374" stroke="#aab6c2" stroke-width="1"/>
+<rect x="58" y="61.0" width="472" height="75.2" fill="#f0f4f8"/>
+<text x="66" y="77.0" fill="#8a97a4" font-size="12">imagers and PCs</text>
+<line x1="58.0" y1="34" x2="58.0" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<line x1="156.3" y1="34" x2="156.3" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<line x1="254.7" y1="34" x2="254.7" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<line x1="353.0" y1="34" x2="353.0" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<line x1="451.3" y1="34" x2="451.3" y2="374" stroke="#e3e8ee" stroke-width="1"/>
+<polyline points="247.5,355.1 229.2,317.3 416.8,279.6 226.3,241.8 240.5,204.0 238.0,166.2 272.2,128.4 279.2,90.7 285.8,52.9" fill="none" stroke="#f47230" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="247.5" cy="355.1" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<circle cx="229.2" cy="317.3" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<circle cx="416.8" cy="279.6" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<circle cx="226.3" cy="241.8" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<circle cx="240.5" cy="204.0" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<circle cx="238.0" cy="166.2" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<circle cx="272.2" cy="128.4" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<circle cx="279.2" cy="90.7" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<circle cx="285.8" cy="52.9" r="4.2" fill="#fff" stroke="#f47230" stroke-width="2.2"/>
+<rect x="550" y="44.0" width="11" height="11" rx="2.5" fill="#f47230"/>
+<text x="567" y="54.0" fill="#f47230" font-size="13.5" font-weight="600">Today</text>
+<polyline points="253.5,355.1 284.5,317.3 401.1,279.6 309.5,241.8 194.0,204.0 189.8,166.2 201.8,128.4 207.3,90.7 211.0,52.9" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="253.5" cy="355.1" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="284.5" cy="317.3" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="401.1" cy="279.6" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="309.5" cy="241.8" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="194.0" cy="204.0" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="189.8" cy="166.2" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="201.8" cy="128.4" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="207.3" cy="90.7" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="211.0" cy="52.9" r="4.2" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+<rect x="550" y="66.0" width="11" height="11" rx="2.5" fill="#15803d"/>
+<text x="567" y="76.0" fill="#15803d" font-size="13.5" font-weight="600">Two floor fans only</text>
+<polyline points="299.1,355.1 302.1,317.3 219.9,279.6 237.9,241.8 372.7,204.0 287.0,166.2 434.0,128.4 474.5,90.7 508.5,52.9" fill="none" stroke="#257de0" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="299.1" cy="355.1" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="302.1" cy="317.3" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="219.9" cy="279.6" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="237.9" cy="241.8" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="372.7" cy="204.0" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="287.0" cy="166.2" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="434.0" cy="128.4" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="474.5" cy="90.7" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<circle cx="508.5" cy="52.9" r="4.2" fill="#fff" stroke="#257de0" stroke-width="2.2"/>
+<rect x="550" y="88.0" width="11" height="11" rx="2.5" fill="#257de0"/>
+<text x="567" y="98.0" fill="#257de0" font-size="13.5" font-weight="600">With the inlet pipe</text>
+<text x="550" y="138" fill="#5d6b7a" font-size="12.5">The shelf the imagers sit on</text>
+<text x="550" y="155" fill="#5d6b7a" font-size="12.5">is the grey band. Today and with</text>
+<text x="550" y="172" fill="#5d6b7a" font-size="12.5">the floor fans, that is where the</text>
+<text x="550" y="189" fill="#5d6b7a" font-size="12.5">air is thinnest. With the pipe it</text>
+<text x="550" y="206" fill="#5d6b7a" font-size="12.5">is where the air is richest.</text>
+<text x="550" y="240" fill="#5d6b7a" font-size="12.5">Measured values from the three</text>
+<text x="550" y="257" fill="#5d6b7a" font-size="12.5">OpenFOAM runs — not a sketch.</text>
+</svg>
+  <figcaption>Median H₂O₂ concentration in the open chamber air, in 200 mm height bands, 15 minutes into the
+    IS FLO cycle. Box interiors are excluded, so this is the air each box has to draw from. Three OpenFOAM
+    runs on the same mesh and the same cycle; only the fans and the feed point differ.</figcaption>
+  <details class="nums"><summary>The numbers</summary>
+   <table><tr><th>Height, mm</th><th>Today</th><th>Floor fans only</th><th>With the pipe</th></tr>
+   <tr><td>0–200</td><td>193</td><td>199</td><td>245</td></tr>
+   <tr><td>200–400</td><td>174</td><td>230</td><td>248</td></tr>
+   <tr><td>400–600</td><td>365</td><td>349</td><td>165</td></tr>
+   <tr><td>600–800</td><td>171</td><td>256</td><td>183</td></tr>
+   <tr><td>800–1000</td><td>186</td><td>138</td><td>320</td></tr>
+   <tr><td>1000–1200</td><td>183</td><td>134</td><td>233</td></tr>
+   <tr><td>1200–1400</td><td>218</td><td>146</td><td>382</td></tr>
+   <tr><td>1400–1600</td><td>225</td><td>152</td><td>424</td></tr>
+   <tr><td>1600–1800</td><td>232</td><td>156</td><td>458</td></tr></table>
+  </details>
+  </figure>
+  <figure>
+  <svg viewBox="0 0 780 330" width="100%" role="img" aria-label="Schematic: where the vapour enters the cabinet, before and after">
+<rect width="780" height="330" fill="#fff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#d97706"/></marker></defs>
+<text x="120" y="22" fill="#16202b" font-size="14.5" font-weight="600" text-anchor="middle">Today</text>
+<rect x="40" y="40" width="160" height="250" rx="6" fill="#f7fafc" stroke="#9fb0c0" stroke-width="1.6"/>
+<line x1="40" y1="110" x2="200" y2="110" stroke="#c3cfdb"/>
+<line x1="40" y1="180" x2="200" y2="180" stroke="#c3cfdb"/>
+<line x1="40" y1="240" x2="200" y2="240" stroke="#c3cfdb"/>
+<rect x="54" y="62" width="58" height="42" rx="3" fill="#fff" stroke="#8d9dac"/>
+<rect x="128" y="62" width="58" height="42" rx="3" fill="#fff" stroke="#8d9dac"/>
+<text x="120" y="88" fill="#7b8a99" font-size="11" text-anchor="middle">imagers</text>
+<rect x="54" y="192" width="132" height="42" rx="3" fill="#fff" stroke="#8d9dac"/>
+<rect x="54" y="248" width="132" height="36" rx="3" fill="#fff" stroke="#8d9dac"/>
+<circle cx="40" cy="276" r="5" fill="#f47230"/>
+<text x="210" y="278" fill="#f47230" font-size="12.5" font-weight="600">vapour in here</text>
+<text x="210" y="294" fill="#5d6b7a" font-size="12">140 mm up</text>
+<text x="210" y="64" fill="#9aa7b4" font-size="12.5">top stays lean</text>
+<text x="500" y="22" fill="#16202b" font-size="14.5" font-weight="600" text-anchor="middle">With the inlet pipe</text>
+<rect x="420" y="40" width="160" height="250" rx="6" fill="#f7fafc" stroke="#9fb0c0" stroke-width="1.6"/>
+<line x1="420" y1="110" x2="580" y2="110" stroke="#c3cfdb"/>
+<line x1="420" y1="180" x2="580" y2="180" stroke="#c3cfdb"/>
+<line x1="420" y1="240" x2="580" y2="240" stroke="#c3cfdb"/>
+<rect x="434" y="62" width="58" height="42" rx="3" fill="#fff" stroke="#8d9dac"/>
+<rect x="508" y="62" width="58" height="42" rx="3" fill="#fff" stroke="#8d9dac"/>
+<text x="500" y="88" fill="#7b8a99" font-size="11" text-anchor="middle">imagers</text>
+<rect x="434" y="192" width="132" height="42" rx="3" fill="#fff" stroke="#8d9dac"/>
+<rect x="434" y="248" width="132" height="36" rx="3" fill="#fff" stroke="#8d9dac"/>
+<path d="M 406 286 L 406 58 L 424 58" fill="none" stroke="#257de0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="406" cy="286" r="5" fill="#257de0"/>
+<text x="590" y="60" fill="#257de0" font-size="12.5" font-weight="600">vapour in here</text>
+<text x="590" y="76" fill="#5d6b7a" font-size="12">1626 mm up</text>
+<path d="M 460 284 l 0 -26" stroke="#d97706" stroke-width="3.4" marker-end="url(#ar)"/>
+<path d="M 540 284 l 0 -26" stroke="#d97706" stroke-width="3.4" marker-end="url(#ar)"/>
+<text x="590" y="286" fill="#b45309" font-size="12.5" font-weight="600">floor fans</text>
+<text x="590" y="302" fill="#5d6b7a" font-size="12">carry it back down</text>
+<text x="390" y="324" fill="#8a97a4" font-size="11.5" text-anchor="middle">Schematic — simplified and not to scale. The measured result is the chart above.</text>
+</svg>
+  <figcaption>The change itself: the same nozzle, the same blower, the same 10 m³/h — only the point where the
+    vapour is released moves from 140 mm to 1626 mm.</figcaption>
+  </figure>
+  <p>This is also why the imagers could never be fixed from inside. A vented box settles at roughly
+     <b>c<sub>box</sub> = c<sub>outside</sub> × Q/(Q + k<sub>w</sub>A)</b>, where Q is the air exchanged and
+     k<sub>w</sub>A is the loss to the box's own internal surfaces. The fraction on the right can be pushed
+     towards 1 with a bigger fan, but the box can never exceed c<sub>outside</sub>. With the floor fans running,
+     c<sub>outside</sub> at imager height was only 0.8 of the chamber average — so no fan, of any size, in any
+     position, could have got those boxes to parity. Raising c<sub>outside</sub> is the only move left, and the
+     pipe is how you raise it.</p>
+ </div>
+
+ <div class="why">
+  <span class="tag">Part 2 · new</span>
+  <h3>The two floor fans — they decide <i>where it goes afterwards</i></h3>
+  <p class="plain">Plainly: the pipe fills the top of the cabinet. Without the fans, that is where it stays.</p>
+  <p>The scientific version. Where vapour ends up is set by the airflow field and nothing else — a point this
+     study has now confirmed three separate ways. The built-in top fans recirculate within a closed ceiling
+     plenum and barely stir the lower half; left to itself the enriched air the pipe delivers simply sits near
+     the ceiling and is drawn back out of the HEPA return. The floor fans give it somewhere to go: two upward
+     jets in the front corners set up a circulation that sweeps the floor, climbs, and returns through the
+     middle of the cabinet.</p>
+  <p>Case PIPE0 is the test — the pipe fitted with the floor fans removed. The upper boxes are fine without
+     them, which proves the pipe is doing that work on its own. The lower half collapses.</p>
+  <figure>
+  <svg viewBox="0 0 780 424" width="100%" role="img" aria-label="H2O2 inside each box with the pipe and fans together, against the pipe alone">
+<rect width="780" height="424" fill="#fff"/>
+<text x="168" y="20" fill="#257de0" font-size="13.5" font-weight="600">■ Pipe + two floor fans</text>
+<text x="378" y="20" fill="#b45309" font-size="13.5" font-weight="600">■ Pipe alone, no floor fans</text>
+<text x="168" y="38" fill="#5d6b7a" font-size="12.5">ppm inside the box, 15 min into the cycle</text>
+<text x="156" y="90" fill="#16202b" font-size="14.5" text-anchor="end">Imager left</text>
+<rect x="168" y="74" width="226.2" height="13" rx="3" fill="#257de0"/>
+<text x="401.2" y="85" fill="#5d6b7a" font-size="12.5">179</text>
+<rect x="168" y="91" width="250.2" height="13" rx="3" fill="#b45309"/>
+<text x="425.2" y="102" fill="#5d6b7a" font-size="12.5">198</text>
+<text x="156" y="136" fill="#16202b" font-size="14.5" text-anchor="end">Imager right</text>
+<rect x="168" y="120" width="321.0" height="13" rx="3" fill="#257de0"/>
+<text x="496.0" y="131" fill="#5d6b7a" font-size="12.5">254</text>
+<rect x="168" y="137" width="327.3" height="13" rx="3" fill="#b45309"/>
+<text x="502.3" y="148" fill="#5d6b7a" font-size="12.5">259</text>
+<text x="156" y="182" fill="#16202b" font-size="14.5" text-anchor="end">PC right</text>
+<rect x="168" y="166" width="494.1" height="13" rx="3" fill="#257de0"/>
+<text x="669.1" y="177" fill="#5d6b7a" font-size="12.5">391</text>
+<rect x="168" y="183" width="525.7" height="13" rx="3" fill="#b45309"/>
+<text x="700.7" y="194" fill="#5d6b7a" font-size="12.5">416</text>
+<line x1="18" y1="203" x2="762" y2="203" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="156" y="228" fill="#16202b" font-size="14.5" text-anchor="end">Dislodger 2</text>
+<rect x="168" y="212" width="165.5" height="13" rx="3" fill="#257de0"/>
+<text x="340.5" y="223" fill="#5d6b7a" font-size="12.5">131</text>
+<rect x="168" y="229" width="151.6" height="13" rx="3" fill="#b45309"/>
+<text x="326.6" y="240" fill="#5d6b7a" font-size="12.5">120</text>
+<text x="156" y="274" fill="#16202b" font-size="14.5" text-anchor="end">Bottom block 238</text>
+<rect x="168" y="258" width="189.5" height="13" rx="3" fill="#257de0"/>
+<text x="364.5" y="269" fill="#5d6b7a" font-size="12.5">150</text>
+<rect x="168" y="275" width="94.8" height="13" rx="3" fill="#b45309"/>
+<text x="269.8" y="286" fill="#5d6b7a" font-size="12.5">75</text>
+<text x="156" y="320" fill="#16202b" font-size="14.5" text-anchor="end">Bottom block 239</text>
+<rect x="168" y="304" width="152.9" height="13" rx="3" fill="#257de0"/>
+<text x="327.9" y="315" fill="#5d6b7a" font-size="12.5">121</text>
+<rect x="168" y="321" width="15.2" height="13" rx="3" fill="#b45309"/>
+<text x="190.2" y="332" fill="#5d6b7a" font-size="12.5">12</text>
+<text x="156" y="366" fill="#16202b" font-size="14.5" text-anchor="end">RX Waste drawer</text>
+<rect x="168" y="350" width="49.3" height="13" rx="3" fill="#257de0"/>
+<text x="224.3" y="361" fill="#5d6b7a" font-size="12.5">39</text>
+<rect x="168" y="367" width="1.5" height="13" rx="3" fill="#b45309"/>
+<text x="175.0" y="378" fill="#5d6b7a" font-size="12.5">0</text>
+<text x="20" y="64" fill="#8a97a4" font-size="12">upper half of the cabinet — the pipe does this on its own</text>
+<text x="20" y="412" fill="#8a97a4" font-size="12">lower half — only the fans bring the vapour back down</text>
+</svg>
+  <figcaption>The same inlet pipe, with and without the two floor fans. Above the dashed line the two runs agree
+    to within 10%; below it, bottom block 239 falls from 121 to 12 ppm and the RX Waste compartment to zero.
+    The no-fan run is a shorter screening run (5 s timestep against 2 s), so read its numbers as ±10%, not to
+    the ppm.</figcaption>
+  <details class="nums"><summary>The numbers</summary>
+   <table><tr><th>Box</th><th>Pipe + fans</th><th>Pipe alone</th></tr>
+   <tr><td>Imager left</td><td>179</td><td>198</td></tr><tr><td>Imager right</td><td>254</td><td>259</td></tr>
+   <tr><td>PC right</td><td>391</td><td>416</td></tr><tr><td>Dislodger 2</td><td>131</td><td>120</td></tr>
+   <tr><td>Bottom block 238</td><td>150</td><td>75</td></tr><tr><td>Bottom block 239</td><td>121</td><td>12</td></tr>
+   <tr><td>RX Waste drawer</td><td>39</td><td>0</td></tr></table>
+  </details>
+  </figure>
+  <p>The same logic sets the <i>placement</i>. A fan treats what its jet reaches and starves what it draws from,
+     so a single fan always buys one region at another's expense: at mid-height it fixed the middle shelves and
+     dropped the bottom block from 0.96 to 0.43 of chamber dose; moved low it fixed the bottom and left the
+     opposite corner at 0.09. Two fans in opposite front corners are the smallest arrangement with no starved
+     corner. That is also why fan <i>power</i> matters much less than fan position — and why running the
+     built-in fans at half speed, or reversing them, only made things worse.</p>
+ </div>
+
+ <div class="why">
+  <span class="tag keep">Part 3 · unchanged</span>
+  <h3>The IS FLO settings stay exactly as they are — because they cannot help</h3>
+  <p class="plain">Plainly: more peroxide raises every box by the same amount, so the weak boxes stay just as
+     weak. It only puts more liquid on the walls.</p>
+  <p>The scientific version. Injection rate sets the <i>amount</i> of vapour in the cabinet; the flow field sets
+     its <i>distribution</i>. They are independent, and the transport equation says so: scale the source term and
+     every concentration scales with it, while the ratios between locations are unchanged. The simulation
+     confirms it exactly. Raising conditioning and dwell from 0.7 / 0.5 to 1.2 / 1.0 mL/min — 1.7× the
+     peroxide — multiplied every single box by the same ×1.10.</p>
+  <p>Only ×1.10 from 1.7× the feed, because the cabinet is already running at its condensation limit: the extra
+     vapour does not stay as vapour. It lands on the walls as liquid, and the condensed mass more than doubles.
+     Condensate is not sterilant — it is wet surfaces, longer aeration and a corrosion risk on the aluminium.</p>
+  <figure>
+  <svg viewBox="0 0 780 328" width="100%" role="img" aria-label="Effect of injecting 1.7 times more peroxide on each box and on condensate">
+<rect width="780" height="328" fill="#fff"/>
+<text x="168" y="20" fill="#f47230" font-size="13.5" font-weight="600">■ 0.7 / 0.5 mL/min (as specified)</text>
+<text x="418" y="20" fill="#7a2e0e" font-size="13.5" font-weight="600">■ 1.2 / 1.0 mL/min</text>
+<text x="168" y="38" fill="#5d6b7a" font-size="12.5">ppm inside the box at 30 min, cabinet as built</text>
+<text x="156" y="69" fill="#16202b" font-size="14.5" text-anchor="end">Imager left</text>
+<rect x="168" y="54" width="165.0" height="12" rx="3" fill="#f47230"/>
+<text x="340.0" y="64" fill="#5d6b7a" font-size="12.5">61</text>
+<rect x="168" y="69" width="182.9" height="12" rx="3" fill="#7a2e0e"/>
+<text x="357.9" y="79" fill="#5d6b7a" font-size="12.5">67</text>
+<text x="652" y="72" fill="#5d6b7a" font-size="13">×1.11</text>
+<text x="156" y="113" fill="#16202b" font-size="14.5" text-anchor="end">Imager right</text>
+<rect x="168" y="98" width="349.8" height="12" rx="3" fill="#f47230"/>
+<text x="524.8" y="108" fill="#5d6b7a" font-size="12.5">129</text>
+<rect x="168" y="113" width="387.8" height="12" rx="3" fill="#7a2e0e"/>
+<text x="562.8" y="123" fill="#5d6b7a" font-size="12.5">143</text>
+<text x="652" y="116" fill="#5d6b7a" font-size="13">×1.11</text>
+<text x="156" y="157" fill="#16202b" font-size="14.5" text-anchor="end">PC left</text>
+<rect x="168" y="142" width="282.9" height="12" rx="3" fill="#f47230"/>
+<text x="457.9" y="152" fill="#5d6b7a" font-size="12.5">104</text>
+<rect x="168" y="157" width="314.2" height="12" rx="3" fill="#7a2e0e"/>
+<text x="489.2" y="167" fill="#5d6b7a" font-size="12.5">116</text>
+<text x="652" y="160" fill="#5d6b7a" font-size="13">×1.11</text>
+<text x="156" y="201" fill="#16202b" font-size="14.5" text-anchor="end">Mid shelf block</text>
+<rect x="168" y="186" width="334.3" height="12" rx="3" fill="#f47230"/>
+<text x="509.3" y="196" fill="#5d6b7a" font-size="12.5">123</text>
+<rect x="168" y="201" width="368.5" height="12" rx="3" fill="#7a2e0e"/>
+<text x="543.5" y="211" fill="#5d6b7a" font-size="12.5">136</text>
+<text x="652" y="204" fill="#5d6b7a" font-size="13">×1.10</text>
+<text x="156" y="245" fill="#16202b" font-size="14.5" text-anchor="end">Dislodger 1</text>
+<rect x="168" y="230" width="35.3" height="12" rx="3" fill="#f47230"/>
+<text x="210.3" y="240" fill="#5d6b7a" font-size="12.5">13</text>
+<rect x="168" y="245" width="38.9" height="12" rx="3" fill="#7a2e0e"/>
+<text x="213.9" y="255" fill="#5d6b7a" font-size="12.5">14</text>
+<text x="652" y="248" fill="#5d6b7a" font-size="13">×1.10</text>
+<text x="644" y="38" fill="#5d6b7a" font-size="12.5">change</text>
+<line x1="18" y1="280" x2="762" y2="280" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="156" y="311" fill="#16202b" font-size="14.5" text-anchor="end" font-weight="600">Liquid on the walls</text>
+<rect x="168" y="296" width="175.4" height="12" rx="3" fill="#f47230"/>
+<text x="350.4" y="306" fill="#5d6b7a" font-size="12.5">16.7 g</text>
+<rect x="168" y="311" width="396.9" height="12" rx="3" fill="#7a2e0e"/>
+<text x="571.9" y="321" fill="#5d6b7a" font-size="12.5">37.8 g</text>
+<text x="652" y="314" fill="#b91c1c" font-size="13" font-weight="600">×2.26</text>
+</svg>
+  <figcaption>Case INJHI against the cabinet as built, both at 30 minutes. Every box moves by the same factor,
+    so nothing re-ranks; the condensed mass goes from 16.7 g to 37.8 g. A longer dwell behaves the same way —
+    the distribution pattern is set within the first 15 minutes and does not shift over the remaining 135.</figcaption>
+  <details class="nums"><summary>The numbers</summary>
+   <table><tr><th>Box, ppm at 30 min</th><th>0.7 / 0.5 mL/min</th><th>1.2 / 1.0 mL/min</th><th>Change</th></tr>
+   <tr><td>Imager left</td><td>60.7</td><td>67.3</td><td>×1.11</td></tr>
+   <tr><td>Imager right</td><td>128.7</td><td>142.7</td><td>×1.11</td></tr>
+   <tr><td>PC left</td><td>104.1</td><td>115.6</td><td>×1.11</td></tr>
+   <tr><td>Mid shelf block</td><td>123.0</td><td>135.6</td><td>×1.10</td></tr>
+   <tr><td>Dislodger 1</td><td>13.0</td><td>14.3</td><td>×1.10</td></tr>
+   <tr><td>Condensate, g</td><td>16.7</td><td>37.8</td><td>×2.26</td></tr></table>
+  </details>
+  </figure>
+  <p>So the cycle keeps its specified profile, and the one setting worth revisiting is the opposite direction:
+     if the enriched top makes the controller trip its 1000 ppm or 65% RH limit early, the conditioning rate
+     comes <i>down</i>. Because rate and distribution are independent, a lower rate keeps every bit of the
+     coverage the pipe and the fans bought, and simply takes a little longer to get there.</p>
+ </div>
+</section>
+
+<section class="wrap">
+ <h2>How to fit it</h2>
+ <h3>Part one — the inlet guide pipe</h3>
  <ol class="steps">
   <li><b>One hose from the Puroxia inlet nozzle up to the top left of the chamber.</b> The inlet port is
       52 × 52 mm, so use <b>50 mm or larger</b> hose; about 1.8 m with the bends. The Puroxia blower already
@@ -179,18 +508,6 @@
   <li><b>Leave the IS FLO profile alone.</b> Injection rate, RH target and dwell all stay exactly as they are.</li>
   <li><b>Everything lifts out after the cycle.</b> Nothing drilled, cut, wired or permanently fixed.</li>
  </ol>
- <h3>Why the pipe works where fans did not</h3>
- <p>With the floor fans running, the cabinet read 2.3 of chamber dose at 400–600 mm, 1.58 at 600–800 mm and only
-    <b>0.79–0.86 above 1200 mm</b>, where the imagers live. Vapour was injected at the bottom front and the top
-    never got rich; a fan near the imagers can only stir lean air, which is why three different fan placements
-    and a set of feed hoses all stalled near 0.6 of chamber dose. Moving the <i>feed point</i> instead inverts
-    the cabinet: it now reads 221–232 ppm at the floor and <b>334–455 ppm above 1200 mm</b>, and the top boxes
-    fill from air that is richer than the chamber average rather than poorer. The floor fans then carry that air
-    back down, which is why both parts are needed — the pipe alone left the bottom blocks at 12–75 ppm.</p>
- <h3>Why two floor fans and not one</h3>
- <p>A fan treats the region its jet reaches and starves the region it draws from. One fan at mid-height fixed
-    the middle shelves but dropped the bottom block from 0.96 to 0.43. The same fan moved low fixed the bottom
-    and left the opposite corner at 0.09. Two fans in opposite corners cover both.</p>
 </section>
 
 

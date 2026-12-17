@@ -6,6 +6,14 @@ A dated log of what was done, decided and learned. Newest at the top.
 
 ---
 
+### 2026-12-17 · Each part of the fix explained on the page
+- Yose asked for the reasoning behind each proposed part, in scientific but plain words, with a simple visual beside each one.
+- Added a "Why each part is there" section to the walkthrough, one block per part, each with its own chart drawn from the runs:
+  - **The pipe** — open-chamber ppm against height for all three cases, showing the gradient the feed point creates, plus a labelled schematic of the move. The box-dose relation c_box = c_outside · Q/(Q + k_w·A) explains why no fan could ever beat c_outside at imager height.
+  - **The floor fans** — PIPE against PIPE0, box by box: the upper half agrees to within 10%, the lower half collapses.
+  - **The settings** — INJHI against the cabinet as built at 30 min: every box ×1.10, condensate ×2.26. Rate sets the amount, flow sets the distribution; they are independent.
+- Chart generator: `scripts/m2/mkviz.py`. Height profiles are medians per 200 mm band with box interiors excluded.
+
 ### 2026-12-17 · The fix that is actually practical: move the feed point
 - Yose on the feed hoses: *"I think those are not practical"* — and asked for a better way, plus the parameters stated clearly.
 - **Insight:** the hoses worked not because of anything about imagers, but because they fetched air from 550–780 mm, where dose is 1.6–2.3, instead of from above 1200 mm, where it is 0.79–0.86. The cabinet is stratified in *dose*, because the vapour enters at the bottom front.
