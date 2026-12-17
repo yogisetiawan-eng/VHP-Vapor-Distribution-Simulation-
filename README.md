@@ -10,7 +10,7 @@ A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the 
 
 ---
 
-## The answer (Milestone 2, 17 Dec 2026)
+## The answer (Milestone 2, revised 17 Dec 2026)
 
 | | What fixes it |
 |---|---|
@@ -23,7 +23,9 @@ A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the 
 
 ![Relative dose per box](images/m2_boxes.png)
 
-Full detail: [chapter 4](docs/04-milestone-2.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn) · [visual walkthrough](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)
+**Revised the same day:** the two floor fans leave the imagers where they were (0.33 and 0.52 of chamber dose). Adding one feed hose per imager — a small inline fan, pickup low in the side channel, discharging inside the box through its existing rear slot — brings them to **1.34 and 0.99**, and every box outside the sealed RX drawers above half dose. See [chapter 5](docs/05-imager-feed.md).
+
+Full detail: [chapter 4](docs/04-milestone-2.md) · [chapter 5](docs/05-imager-feed.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn) · [visual walkthrough](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)
 
 ---
 
@@ -52,6 +54,7 @@ Full detail: [chapter 4](docs/04-milestone-2.md) · [Milestone 2 report](https:/
 | 2 | [**Simulation approach and results**](docs/02-approach-and-results.md) | How the model works, step by step, and everything Milestone 1 showed |
 | 3 | [**Everything else useful**](docs/03-reference.md) | How VHP works (RH, ppm, condensation), IS FLO parameters, assumptions, open questions, how to reproduce |
 | 4 | [**Milestone 2: what actually fixes it**](docs/04-milestone-2.md) | The eight cases, why setpoints cannot help, the sealed RX compartments, and the recommendation |
+| 5 | [**Solving the imagers**](docs/05-imager-feed.md) | Why no fan placement reaches them, the height profile that explains it, and the feed hose that does |
 | 📓 | [**Journal log**](JOURNAL.md) | Dated entries: what was done, decided and learned |
 
 ---
@@ -81,6 +84,7 @@ docs/
   02-approach-and-results.md
   03-reference.md
   04-milestone-2.md
+  05-imager-feed.md
 solution/            ← visual walkthrough of the recommended fix (before/after 3D)
 images/              ← figures used in the docs
 scripts/geometry/    ← CAD → simplified obstacle geometry

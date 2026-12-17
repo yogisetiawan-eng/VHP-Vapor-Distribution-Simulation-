@@ -9,7 +9,7 @@ from foamio import read_field
 case,tdir,res,web = sys.argv[1:5]
 snap = sys.argv[5] if len(sys.argv)>5 else 'ppm_900'
 os.makedirs(web,exist_ok=True)
-fl=np.load('/home/user/vhp/out/fluid.npy'); N=np.array(fl.shape)
+fl=np.load(os.environ.get('FLUID','/home/user/vhp/out/fluid.npy')); N=np.array(fl.shape)
 lo=np.array([-0.469,-0.384,0.0]); L=np.array([0.938,0.768,1.732]); d=L/N
 gidx=np.nonzero(fl.transpose(2,1,0).ravel())[0]
 gi=np.stack([gidx%N[0],(gidx//N[0])%N[1],gidx//(N[0]*N[1])],1)
@@ -67,7 +67,13 @@ for k in range(len(P)):
     q=q[::2]; op.append(q); osp.append(np.linalg.norm(vel(q),axis=1)); offs.append(offs[-1]+len(q))
 pts=(np.concatenate(op)*1000).astype(np.int16); spd=np.concatenate(osp).astype(np.float32)
 open(web+'/stream.bin','wb').write(spd.tobytes()+pts.tobytes())
-json.dump(dict(grid=M.tolist(),cell_mm=(d*f*1000).round(3).tolist(),lo_mm=(lo*1000).tolist(),
+boxes=[]
+for k,b in meta['encl'].items():
+    bb=np.array(b)*1e-3
+    m=np.all((xc>=bb[[0,2,4]])&(xc<=bb[[1,3,5]]),1)
+    boxes.append(dict(name=k,bbox_mm=[float(x) for x in b],dose=round(float(rel[m].mean()),3),
+                      vol_L=round(float(m.sum()*np.prod(d)*1e3),1)))
+json.dump(dict(boxes=boxes,grid=M.tolist(),cell_mm=(d*f*1000).round(3).tolist(),lo_mm=(lo*1000).tolist(),
     open_median_ppm=med,snapshot=snap,stream_offsets=offs,stream_npts=int(len(pts)),
     speed_p95=float(np.percentile(speed,95)),speed_max=float(speed.max())),open(web+'/meta.json','w'))
 print(case,'median',round(med,1),'ppm  lines',len(offs)-1,'pts',len(pts),'speed p95',round(float(np.percentile(speed,95)),3))

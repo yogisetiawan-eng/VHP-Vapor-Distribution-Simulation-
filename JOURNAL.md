@@ -6,6 +6,19 @@ A dated log of what was done, decided and learned. Newest at the top.
 
 ---
 
+### 2026-12-17 · The imagers needed more than the floor fans
+- Yose pointed at the walkthrough: the imagers still looked untreated, and asked whether they are really hollow. Both were right.
+- **Confirmed:** each imager is a thin-walled shell holding 77–78 L of air, with 366–380 cm² of opening — far more than the vents originally assumed, mostly one ~230 cm² slot in the rear face.
+- **Found:** the two floor fans do nothing for them. Left imager 0.33 before and after; right 0.60 to 0.52.
+- **Found:** a dedicated fan in or behind the rear slot plateaus at about 0.6 whatever the placement, because a free fan at an opening mostly recirculates the box's own air — of 51 m³/h moved, only 5.5 m³/h was fresh.
+- **Found:** the deeper reason. Dose by height with the floor fans running is 2.32 at 400–600 mm, 1.58 at 600–800 mm, and only 0.79–0.86 above 1200 mm. Vapour is injected low and the top of the cabinet never gets rich, so nothing placed near the imagers can beat ~0.8.
+- **Found:** the rear channel the imagers vent into is itself near-dead, open from z 1259 to 1657 mm and capped at both ends.
+- **Fix:** one feed hose per imager — small inline fan, pickup low in the side channel (780 mm left, 550 mm right), up the side gap, across the top, in through the existing rear slot, discharging half-way inside. About 25 m³/h delivered.
+- **Result:** imager left 0.33 → 1.34, imager right 0.60 → 0.99, PC left 0.46 → 1.30, worst remaining box outside the RX drawers 0.12 → 0.44. Everything outside the sealed drawers is now above half dose.
+- **Trade-off:** the open chamber falls further, 216 → 142 ppm, because more mixing means more wall contact.
+- **Still open:** the RX drawers (a hose needs a slot, and the CAD has none) and the two dislodgers at 0.44 and 0.53.
+- Details: [chapter 5](docs/05-imager-feed.md). Updated [solution page](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/).
+
 ### 2026-12-17 · Milestone 2 complete: two added fans are the fix
 - Tested six changes against the Milestone 1 baselines, parameter changes first, on Yose's constraint that the cabinet and sub-modules already exist.
 - **Found:** no setpoint change moves vapour anywhere new. Injection at 1.2/1.0 mL/min against 0.7/0.5 left the distribution identical to two decimals, raised the open-chamber level 11% and the condensate 2.4x.
