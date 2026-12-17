@@ -1,5 +1,7 @@
 # VHP chamber study: can the vapour reach everywhere?
 
+**👉 The fix, explained visually: [yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)** — before/after in 3D, where the fans go, and what it does not fix.
+
 **🌐 Read it as a web page: [yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/journal/)** (with an interactive 3D dead-zone viewer)
 
 A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the instrument cabinet, using the Puroxia **IS FLO** cycle.
@@ -21,7 +23,7 @@ A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the 
 
 ![Relative dose per box](images/m2_boxes.png)
 
-Full detail: [chapter 4](docs/04-milestone-2.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn)
+Full detail: [chapter 4](docs/04-milestone-2.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn) · [visual walkthrough](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)
 
 ---
 
@@ -79,6 +81,7 @@ docs/
   02-approach-and-results.md
   03-reference.md
   04-milestone-2.md
+solution/            ← visual walkthrough of the recommended fix (before/after 3D)
 images/              ← figures used in the docs
 scripts/geometry/    ← CAD → simplified obstacle geometry
 scripts/m1/          ← mesh, case setup, transport solver, analysis

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The fix: two fans on the chamber floor — VHP cabinet study</title>
+<style>
+ :root{
+  --ink:#191919; --ink2:#5b6b7b; --line:#dfe5ea; --surface:#ffffff; --wash:#f4f7fa;
+  --before:#f47230; --after:#257de0; --bad:#dc2626; --ok:#15803d;
+ }
+ *{box-sizing:border-box}
+ html,body{margin:0;background:var(--wash);color:var(--ink);
+   font-family:Calibri,"Segoe UI",Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%}
+ .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+ header{background:linear-gradient(170deg,#102a43,#1f5fa8);color:#fff;padding:52px 0 42px}
+ header .kicker{text-transform:uppercase;letter-spacing:.09em;font-size:13px;opacity:.8;margin-bottom:10px}
+ header h1{margin:0 0 14px;font-size:40px;line-height:1.14;font-weight:700}
+ header p{margin:0;font-size:20px;max-width:760px;opacity:.95}
+ header .crumbs{margin-top:22px;font-size:14.5px;opacity:.85}
+ header .crumbs a{color:#cfe3ff}
+ section{padding:40px 0 10px}
+ h2{font-size:27px;margin:0 0 6px;line-height:1.2}
+ h3{font-size:19px;margin:26px 0 4px}
+ p{margin:10px 0}
+ .lead{font-size:19px;color:#30424f;max-width:800px}
+ .muted{color:var(--ink2)}
+ .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+ .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+ .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+ .stat .big{font-size:33px;font-weight:700;line-height:1.1}
+ .stat .lbl{font-size:14px;color:var(--ink2);margin-top:4px}
+ .arrow{color:var(--ink2);font-weight:400;font-size:22px}
+ /* viewer */
+ .panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+ .pan{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+ .pan .cap{padding:9px 14px;border-bottom:1px solid var(--line);font-weight:700;display:flex;align-items:center;gap:8px}
+ .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+ .pan .cv{height:430px;background:#f4f7fa;touch-action:none}
+ .pan .foot{padding:7px 14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+ .tools{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;background:var(--surface);
+   border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+ .seg{display:flex}
+ .seg button{border:1px solid #1f5fa8;background:#fff;color:#1f5fa8;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}
+ .seg button+button{border-left:0}
+ .seg button:first-child{border-radius:7px 0 0 7px}.seg button:last-child{border-radius:0 7px 7px 0}
+ .seg button.on{background:#1f5fa8;color:#fff}
+ .tools label{display:flex;align-items:center;gap:7px;font-size:15px;cursor:pointer}
+ .tools input[type=range]{width:150px}
+ .scale{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink2)}
+ .scale .bar{width:190px;height:11px;border-radius:3px}
+ /* bars */
+ table.bars{width:100%;border-collapse:collapse;margin-top:10px}
+ table.bars th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);
+   font-weight:600;padding:0 8px 8px 0;border-bottom:1px solid var(--line)}
+ table.bars td{padding:7px 8px 7px 0;border-bottom:1px solid #f0f3f6;vertical-align:middle}
+ table.bars td.nm{width:190px;font-size:15.5px}
+ .track{position:relative;height:30px}
+ .track .ref{position:absolute;top:-4px;bottom:-4px;width:1px;background:#b9c4cf}
+ .track .bb{position:absolute;height:11px;border-radius:0 3px 3px 0}
+ .track .bb.now{top:1px;background:var(--before)}
+ .track .bb.fix{top:16px;background:var(--after)}
+ .track .v{position:absolute;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+ .key{display:flex;gap:18px;font-size:14.5px;margin:4px 0 2px}
+ .key span{display:flex;align-items:center;gap:7px}
+ .sw{width:13px;height:13px;border-radius:3px;display:inline-block}
+ ol.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+ ol.steps li{counter-increment:s;position:relative;padding:12px 0 12px 48px;border-bottom:1px solid #eef1f4}
+ ol.steps li:before{content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;border-radius:50%;
+   background:#1f5fa8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+ .flag{border-left:4px solid var(--bad);background:#fff6f6;padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+ .flag.warn{border-left-color:#f2a600;background:#fffaf0}
+ footer{margin-top:40px;padding:26px 0 50px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
+ footer a{color:#1f5fa8}
+ a{color:#1f5fa8}
+ @media (max-width:860px){
+   .panels{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}
+   header h1{font-size:30px}.pan .cv{height:330px}table.bars td.nm{width:120px;font-size:14px}
+ }
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <div class="kicker">VHP cabinet study · Milestone 2 · 17 December 2026</div>
+  <h1>Stand two fans on the chamber floor.<br>Change nothing else.</h1>
+  <p>Eight simulated cycles say the same thing: no setpoint moves the vapour anywhere new, and the cabinet
+     does not need modifying. Two ordinary fans, placed inside before the cycle and taken out after, do the work.</p>
+  <div class="crumbs"><a href="../">Study home</a> · <a href="../viewer/">Milestone 1 3D viewer</a> ·
+    <a href="https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn">Full Milestone 2 report</a></div>
+ </div>
+</header>
+
+<section class="wrap">
+ <h2>What the fix buys you</h2>
+ <div class="grid3">
+  <div class="stat"><div class="big" style="color:var(--after)">19% <span class="arrow">→</span> 8%</div>
+    <div class="lbl">of the open chamber getting less than half the normal dose</div></div>
+  <div class="stat"><div class="big" style="color:var(--after)">0.09 <span class="arrow">→</span> 0.17</div>
+    <div class="lbl">worst sub-instrument box, as a fraction of chamber dose (RX drawers aside)</div></div>
+  <div class="stat"><div class="big" style="color:var(--after)">0.09 <span class="arrow">→</span> 1.72</div>
+    <div class="lbl">bottom shelf block, the worst dead zone outside the drawers</div></div>
+ </div>
+ <p class="muted" style="font-size:15px">All figures are at 15 minutes into the IS FLO cycle, the point by which
+   the pattern is fixed. “Dose” means H₂O₂ concentration inside a box divided by the concentration in the open
+   chamber around it, so 1.00 is parity with the open air.</p>
+</section>
+
+<section class="wrap">
+ <h2>Before and after, in the cabinet</h2>
+ <p class="lead">Drag to rotate, scroll to zoom. Both views move together, so you are always comparing the same
+    angle. Red means the air there is falling behind the rest of the chamber; green means it is keeping up.</p>
+
+ <div class="tools">
+  <div class="seg" id="mode">
+    <button data-m="B" class="on">Airflow + dose</button>
+    <button data-m="F">Airflow only</button>
+    <button data-m="D">Dose only</button>
+  </div>
+  <label>Slice depth <input id="sy" type="range" min="0" max="1" step="0.01" value="0.66"><span id="syv" class="muted"></span></label>
+  <label><input id="tcab" type="checkbox" checked> Show cabinet</label>
+  <label><input id="tbox" type="checkbox" checked> Show boxes</label>
+  <button id="reset" style="border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer">Reset view</button>
+ </div>
+
+ <div class="panels">
+  <div class="pan">
+    <div class="cap"><span class="dot" style="background:var(--before)"></span> Now — built-in fans only</div>
+    <div class="cv" id="cvA"></div>
+    <div class="foot" id="ftA">Open-chamber level 206 ppm · 19% of the open air below half dose</div>
+  </div>
+  <div class="pan">
+    <div class="cap"><span class="dot" style="background:var(--after)"></span> With two floor fans</div>
+    <div class="cv" id="cvB"></div>
+    <div class="foot" id="ftB">Open-chamber level 156 ppm · 8% of the open air below half dose</div>
+  </div>
+ </div>
+
+ <div class="tools" style="justify-content:space-between">
+  <div class="scale"><span>Dose</span><div class="bar" id="dbar"></div>
+    <span>0 &nbsp;·&nbsp; 0.5 &nbsp;·&nbsp; 1.0 &nbsp;·&nbsp; 2.0 and over</span></div>
+  <div class="scale"><span>Air speed</span><div class="bar" id="sbar"></div><span>still → 1.5 m/s and over</span></div>
+ </div>
+ <p class="muted" style="font-size:15px">The amber arrows mark the two added fans and the direction they blow. Both views are each
+   scaled against their own open chamber, which is what coverage means; the absolute concentrations are in the
+   captions and are lower with the fans running.</p>
+</section>
+
+<section class="wrap">
+ <h2>Where the fans go</h2>
+ <ol class="steps">
+  <li><b>Two fans, roughly 150 mm, about 300 m³/h each.</b> Ordinary axial fans are fine; nothing needs to be
+      VHP-rated beyond surviving the cycle.</li>
+  <li><b>On the chamber floor, one in each front corner</b> — left and right, near the front, both blowing
+      straight up. In the simulation they sit at about 250–350 mm above the floor, which is where a fan on a
+      small stand or on its own feet ends up.</li>
+  <li><b>Built-in top fans stay at 100%.</b> Half speed gained nothing and cost several boxes.</li>
+  <li><b>Leave the IS FLO profile alone.</b> Injection rate, RH target and dwell all stay exactly as they are.</li>
+  <li><b>Take the fans out after the cycle.</b> Nothing is drilled, cut or wired, so the cabinet and the
+      sub-modules are untouched.</li>
+ </ol>
+ <h3>Why two and not one</h3>
+ <p>A fan treats the region its jet reaches and starves the region it draws from. One fan at mid-height fixed the
+    middle shelves but dropped the bottom block from 0.96 to 0.43. The same fan moved low fixed the bottom —
+    1.91 — and left the opposite corner at 0.09. Two fans in opposite corners cover both, which is why that case
+    was simulated rather than assumed.</p>
+</section>
+
+<section class="wrap">
+ <h2>Every box, before and after</h2>
+ <div class="key">
+   <span><i class="sw" style="background:var(--before)"></i> Now</span>
+   <span><i class="sw" style="background:var(--after)"></i> With two floor fans</span>
+   <span class="muted">| grey line = parity with the open chamber</span>
+ </div>
+ <div class="card" style="padding:14px 18px"><table class="bars" id="bars">
+   <tr><th class="nm">Box</th><th>Dose relative to the open chamber at 15 minutes</th></tr>
+ </table></div>
+ <p class="muted" style="font-size:15px">Two bottom blocks go from nearly untreated to better than the open
+   chamber, because the fans push the heavy vapour that collects near the floor up through them. Nothing gets
+   meaningfully worse.</p>
+</section>
+
+<section class="wrap">
+ <h2>The one thing this does not fix</h2>
+ <div class="flag">
+  <p style="margin-top:0"><b>The two RX drawer compartments have no air path at all.</b> Re-checking the cabinet
+     CAD at 5 mm resolution, the RX Supply compartment (99 litres) and the RX Waste compartment (78 litres) are
+     closed volumes — together about 20% of the cabinet's air. No fan and no setpoint can ventilate a sealed
+     space, and the simulation shows them receiving essentially nothing in every case.</p>
+  <p style="margin-bottom:0"><b>One cycle settles it.</b> Put a hydrogen peroxide chemical indicator strip inside
+     each RX drawer, close the cabinet and run a normal IS FLO cycle. If the strips change colour, the
+     compartments breathe through gaps the CAD leaves out — drawer slides, cable entries, panel seams — and they
+     can be modelled and treated properly. If they do not, the only options left are venting them or taking the
+     drawer contents out for the cycle.</p>
+ </div>
+ <div class="flag warn">
+  <p style="margin:0"><b>One trade-off to check against your acceptance criterion.</b> Stirring the chamber harder
+     improves coverage but lowers peak concentration, from 206 ppm to 156 ppm in the open chamber, because more
+     vapour meets more wall. If validation needs an absolute ppm floor as well as uniformity, that needs weighing.</p>
+ </div>
+</section>
+
+<section class="wrap">
+ <h2>What was ruled out, and why</h2>
+ <div class="card">
+  <p style="margin-top:0"><b>More peroxide does nothing.</b> Raising injection from 0.7 / 0.5 to 1.2 / 1.0 mL/min
+    left every box identical to two decimal places, and made 2.4 times the condensate. The chamber already runs
+    at its condensation limit, so extra vapour goes to the walls as liquid, not into the boxes.</p>
+  <p><b>A longer cycle does nothing.</b> The distribution pattern is set within the first 15 minutes and does not
+    shift over the remaining 135.</p>
+  <p style="margin-bottom:0"><b>Slower fans are worse.</b> At 50% the right imager fell from 0.64 to 0.39 and the
+    right PC from 0.97 to 0.78, with no gain anywhere.</p>
+ </div>
+ <p>The reason all three fail is the same: who receives vapour is a property of the airflow, and none of those
+    settings changes the airflow. Only moving air differently moves the dose.</p>
+</section>
+
+<footer class="wrap">
+ Built from the Milestone 2 OpenFOAM runs — the same simulation data as the report, not an illustration.
+ <a href="https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn">Milestone 2 report</a> ·
+ <a href="../docs/04-milestone-2.md">Chapter 4</a> ·
+ <a href="../JOURNAL.md">Journal</a> ·
+ <a href="../viewer/">Milestone 1 3D viewer</a>
+</footer>
+
+<script src="../lib/three-r128/three.min.js"></script>
+<script src="../lib/three-r128/OrbitControls.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const DOSE_STOPS=[[0,'#7f1d1d'],[0.25,'#dc2626'],[0.5,'#f59e0b'],[0.75,'#facc15'],[1.0,'#84cc16'],[1.5,'#15803d'],[2.0,'#0f5132']];
+const SPD_STOPS=[[0,'#dbeafe'],[0.35,'#84b9f3'],[0.7,'#2370cd'],[1,'#0e3d7e']];
+function lut(stops,vmax,n=256){const out=new Uint8Array(n*3);const cs=stops.map(s=>[s[0],new THREE.Color(s[1])]);
+ for(let i=0;i<n;i++){const v=i/(n-1)*vmax;let k=1;while(k<cs.length-1&&v>cs[k][0])k++;const a=cs[k-1],b=cs[k];
+  const t=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0]||1)));const c=a[1].clone().lerp(b[1],t);
+  out[i*3]=c.r*255;out[i*3+1]=c.g*255;out[i*3+2]=c.b*255}return out}
+function cssGrad(stops,vmax){return 'linear-gradient(90deg,'+stops.map(s=>`${s[1]} ${s[0]/vmax*100}%`).join(',')+')'}
+const DOSE_LUT=lut(DOSE_STOPS,2), SPD_LUT=lut(SPD_STOPS,1);
+$('dbar').style.background=cssGrad(DOSE_STOPS,2); $('sbar').style.background=cssGrad(SPD_STOPS,1);
+
+const BOXES={'RX Supply drawer':[16,408,-384,179,713,1212],'RX Waste drawer':[16,408,-384,-11,66,656],
+ 'Imager left':[-400,-5,-249,325,1253,1620],'Imager right':[7,400,-249,324,1253,1620],
+ 'PC left':[-335,-45,-368,-273,1253,1553],'PC right':[44,334,-368,-273,1253,1553],
+ 'Dislodger 1':[216,386,85,320,66,180],'Dislodger 2':[27,197,85,320,66,180],
+ 'Media warmer 1':[42,197,31,216,289,346],'Media warmer 2':[217,372,31,216,289,346]};
+// fan zones as simulated (mm)
+const FANS=[[-420,-300,250,-270,-150,350],[200,-300,250,350,-150,350]];
+
+function mkLabel(txt,x,y,z){const c=document.createElement('canvas');const g=c.getContext('2d');
+ const size=30;g.font=`bold ${size}px Calibri,Segoe UI,Arial`;c.width=g.measureText(txt).width+16;c.height=size+14;
+ const h=c.getContext('2d');h.font=`bold ${size}px Calibri,Segoe UI,Arial`;
+ h.fillStyle='rgba(255,255,255,.9)';h.fillRect(0,0,c.width,c.height);
+ h.fillStyle='#8a5a00';h.fillText(txt,8,size+2);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+ sp.scale.set(c.width*1.5,c.height*1.5,1);sp.position.set(x,y,z);sp.renderOrder=12;return sp}
+let MODE=(new URLSearchParams(location.search).get('mode')||'B').toUpperCase();
+class Panel{
+ constructor(el,caseName,withFans){
+  this.case=caseName; this.withFans=withFans; this.el=el;
+  this.scene=new THREE.Scene(); this.scene.background=new THREE.Color('#f4f7fa');
+  this.cam=new THREE.PerspectiveCamera(35,1,10,20000); this.cam.up.set(0,0,1); this.cam.position.set(-1950,-2500,1620);
+  this.ren=new THREE.WebGLRenderer({antialias:true});
+  this.ren.setPixelRatio(Math.min(devicePixelRatio,2)); el.appendChild(this.ren.domElement);
+  this.ctl=new THREE.OrbitControls(this.cam,this.ren.domElement); this.ctl.target.set(60,0,880); this.ctl.update();
+  this.ctl.addEventListener('change',()=>{if(!SYNC)sync(this)});
+  this.scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.95));
+  const dl=new THREE.DirectionalLight(0xffffff,.5); dl.position.set(-1,-2,3); this.scene.add(dl);
+  const ob=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(938,768,1732)),
+      new THREE.LineBasicMaterial({color:0x5b6b7b})); ob.position.set(0,0,866); this.scene.add(ob);
+  this.boxG=new THREE.Group(); this.scene.add(this.boxG);
+  for(const b of Object.values(BOXES)){
+    const g=new THREE.BoxGeometry(b[1]-b[0],b[3]-b[2],b[5]-b[4]);
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x1f2d3d}));
+    e.position.set((b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2); this.boxG.add(e);}
+  // Puroxia ports
+  const ball=(x,y,z,c)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(26,20,14),new THREE.MeshLambertMaterial({color:c}));
+    m.position.set(x,y,z); this.scene.add(m)};
+  ball(-348,-375,140,0x1f5fa8); ball(364,-375,1522,0x9333ea);
+  if(withFans) FANS.forEach((f,i)=>{
+    const cx=(f[0]+f[3])/2, cy=(f[1]+f[4])/2, cz=(f[2]+f[5])/2;
+    const cyl=new THREE.Mesh(new THREE.CylinderGeometry(78,78,96,24),
+      new THREE.MeshLambertMaterial({color:0x111827})); cyl.rotation.x=Math.PI/2;
+    cyl.position.set(cx,cy,cz-55); cyl.renderOrder=8; this.scene.add(cyl);
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(26,26,230,16),
+      new THREE.MeshBasicMaterial({color:0xf2a600})); sh.position.set(cx,cy,cz+105); this.scene.add(sh);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(66,140,22),
+      new THREE.MeshBasicMaterial({color:0xf2a600})); tip.position.set(cx,cy,cz+280); this.scene.add(tip);
+    this.scene.add(mkLabel(i?'added fan 2':'added fan 1',cx,cy,cz+420));});
+  this.plane=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+    new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:true}));
+  this.scene.add(this.plane);
+  this.resize();
+ }
+ resize(){const w=this.el.clientWidth,h=this.el.clientHeight;if(!w||!h)return;
+   this.ren.setSize(w,h);this.cam.aspect=w/h;this.cam.updateProjectionMatrix()}
+ async load(){
+  const m=await (await fetch(`data/${this.case}/meta.json`)).json();
+  const [vol,st]=await Promise.all(['vol.bin','stream.bin'].map(f=>fetch(`data/${this.case}/${f}`).then(r=>r.arrayBuffer())));
+  this.m=m; this.vol=new Uint8Array(vol);
+  const n=m.stream_npts; const S=new Float32Array(st,0,n), P=new Int16Array(st,n*4,n*3);
+  const o=m.stream_offsets, pos=[], col=[];
+  for(let l=0;l<o.length-1;l++){ if(l%2) continue;
+   for(let i=o[l];i<o[l+1]-1;i++) for(const k of [i,i+1]){
+     pos.push(P[k*3],P[k*3+1],P[k*3+2]);
+     const s=Math.min(1,Math.sqrt(S[k]/1.5)); const j=Math.round(s*255)*3;
+     col.push(SPD_LUT[j]/255,SPD_LUT[j+1]/255,SPD_LUT[j+2]/255);}}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  this.lines=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.85}));
+  this.scene.add(this.lines);
+  this.update();
+ }
+ setCab(mesh){ this.cab=mesh; this.scene.add(mesh); mesh.visible=$('tcab').checked }
+ update(){
+  if(!this.m)return;
+  if(this.lines) this.lines.visible=(MODE!=='D');
+  this.boxG.visible=$('tbox').checked;
+  const show=(MODE!=='F'); this.plane.visible=show; if(!show)return;
+  const m=this.m,[nx,ny,nz]=m.grid,cs=m.cell_mm,lo=m.lo_mm;
+  const f=+$('sy').value, idx=Math.min(ny-1,Math.floor(f*ny));
+  const w=nx,h=nz, px=new Uint8Array(w*h*4);
+  for(let b=0;b<h;b++)for(let a=0;a<w;a++){
+    const v=this.vol[a+nx*(idx+ny*b)], q=(b*w+a)*4;
+    if(v===255){px[q]=96;px[q+1]=104;px[q+2]=114;px[q+3]=255;continue}
+    const li=Math.min(255,Math.round(v/250*255));
+    px[q]=DOSE_LUT[li*3];px[q+1]=DOSE_LUT[li*3+1];px[q+2]=DOSE_LUT[li*3+2];px[q+3]=238}
+  const tex=new THREE.DataTexture(px,w,h,THREE.RGBAFormat); tex.magFilter=THREE.NearestFilter; tex.needsUpdate=true;
+  if(this.plane.material.map)this.plane.material.map.dispose();
+  this.plane.material.map=tex; this.plane.material.needsUpdate=true;
+  const X=nx*cs[0],Z=nz*cs[2];
+  this.plane.scale.set(X,Z,1);
+  this.plane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,-1,0)));
+  this.plane.position.set(lo[0]+X/2, lo[1]+(idx+.5)*cs[1], lo[2]+Z/2);
+  $('syv').textContent=`· ${Math.round(lo[1]+(idx+.5)*cs[1]+384)} mm from the front`;
+ }
+ render(){this.ren.render(this.scene,this.cam)}
+}
+const A=new Panel($('cvA'),'A1',false), B=new Panel($('cvB'),'FAN2',true);
+let SYNC=false;
+function sync(src){SYNC=true;const o=(src===A?B:A);
+  o.cam.position.copy(src.cam.position);o.cam.quaternion.copy(src.cam.quaternion);
+  o.ctl.target.copy(src.ctl.target);o.ctl.update();SYNC=false}
+fetch('../viewer/cabinet.bin').then(r=>r.arrayBuffer()).then(buf=>{
+  const hd=new Uint32Array(buf,0,2),nv=hd[0],nf=hd[1];
+  const v16=new Int16Array(buf,8,nv*3), fi=new Uint32Array(buf,8+nv*6,nf*3);
+  for(const p of [A,B]){
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(v16),3));
+    g.setIndex(new THREE.BufferAttribute(fi.slice(),1)); g.computeVertexNormals();
+    const mesh=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xb8c2cc,transparent:true,
+      opacity:.16,depthWrite:false,side:THREE.DoubleSide})); mesh.renderOrder=5; p.setCab(mesh);}
+}).catch(()=>{});
+Promise.all([A.load(),B.load()]);
+document.querySelectorAll('#mode button').forEach(b=>{b.classList.toggle('on',b.dataset.m===MODE);b.onclick=()=>{
+  document.querySelectorAll('#mode button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); MODE=b.dataset.m; A.update(); B.update()}});
+$('sy').oninput=()=>{A.update();B.update()};
+$('tcab').onchange=()=>{for(const p of [A,B]) if(p.cab) p.cab.visible=$('tcab').checked};
+$('tbox').onchange=()=>{A.update();B.update()};
+$('reset').onclick=()=>{A.cam.position.set(-1950,-2500,1620);A.ctl.target.set(60,0,880);A.ctl.update();sync(A)};
+addEventListener('resize',()=>{A.resize();B.resize()});
+(function loop(){requestAnimationFrame(loop);A.render();B.render()})();
+
+// ---------- bar comparison ----------
+const DATA=[["Bottom block 238",0.96,1.76],["Bottom block 239",0.09,1.72],["Media warmer 2",0.19,0.88],
+ ["Mid shelf block",0.83,0.88],["PC, right",0.97,0.88],["Media warmer 1",0.29,0.69],["PC, left",0.48,0.57],
+ ["Imager, right",0.64,0.56],["Dislodger 2",0.42,0.48],["Imager, left",0.36,0.36],["Dislodger 1",0.09,0.17],
+ ["RX Waste drawer",0.00,0.60],["RX Supply drawer",0.00,0.02]];
+const VMAX=2.0;
+const tb=$('bars');
+for(const [nm,a,b] of DATA){
+ const tr=document.createElement('tr');
+ const pc=v=>Math.max(0.6,v/VMAX*100);
+ tr.innerHTML=`<td class="nm">${nm}</td><td><div class="track">
+   <div class="ref" style="left:${100/VMAX}%"></div>
+   <div class="bb now" style="width:${pc(a)}%"></div><div class="v" style="left:calc(${pc(a)}% + 6px);top:0">${a.toFixed(2)}</div>
+   <div class="bb fix" style="width:${pc(b)}%"></div><div class="v" style="left:calc(${pc(b)}% + 6px);top:15px">${b.toFixed(2)}</div>
+ </div></td>`;
+ tb.appendChild(tr);
+}
+const note=document.createElement('tr');
+note.innerHTML=`<td class="nm muted" style="font-size:13.5px">RX drawers</td>
+ <td class="muted" style="font-size:13.5px">Both RX rows assume an opening the CAD does not contain — see below.</td>`;
+tb.appendChild(note);
+</script>
+</body>
+</html>

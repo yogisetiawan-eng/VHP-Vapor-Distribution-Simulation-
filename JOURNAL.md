@@ -16,7 +16,7 @@ A dated log of what was done, decided and learned. Newest at the top.
 - **Correction to Milestone 1:** the imagers and PCs do have real openings; at 10 mm the grid closed them, so the assumed vents were justified. The RX compartments' assumed 125 x 25 mm slot has no counterpart in the CAD.
 - **Open:** a hydrogen peroxide indicator strip inside each RX drawer, run through one normal cycle, settles whether those compartments leak in reality.
 - **Trade-off:** stirring harder lowers peak concentration, 206 to 156 ppm at the open-chamber median, because more vapour meets more wall.
-- Report: [Milestone 2](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn). Details: [chapter 4](docs/04-milestone-2.md).
+- Report: [Milestone 2](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn). Details: [chapter 4](docs/04-milestone-2.md). Visual walkthrough: [solution page](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/).
 
 ### 2026-12-16 · Journal published
 - This repository created to keep the study in one readable place.
