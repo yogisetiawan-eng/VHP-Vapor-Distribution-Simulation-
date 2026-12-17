@@ -14,20 +14,23 @@ A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the 
 
 | | What fixes it |
 |---|---|
-| 🌀 | **Two ordinary fans standing in the bottom corners, blowing up.** The only change tested that improves coverage: the badly treated share of the open chamber falls from 19% to 8%, and the worst box outside the RX drawers goes from 0.09 to 0.17 of chamber dose. |
-| 🎛️ | **No setpoint helps.** Injecting 1.7× more peroxide left the distribution identical and made 2.4× the condensate. Distribution is a property of the airflow alone. |
-| 📍 | **Placement beats power.** One fan treats what its jet reaches and starves what it draws from; mid-height fixes the middle and kills the bottom, low fixes the bottom. Two fans cover both. |
-| 🚪 | **The RX drawer compartments are sealed.** At 5 mm the CAD gives their 99 L and 78 L — 20% of the cabinet's air — no opening at all. No airflow change can treat a sealed volume. |
-| 🧪 | **One cycle settles it:** an H₂O₂ indicator strip inside each RX drawer says whether they leak in reality. |
-| ⚖️ | **Trade-off:** stirring harder lowers peak concentration, 206 → 156 ppm, because more vapour meets more wall. |
+| 🔀 | **Swap the two Puroxia hoses.** Feed the cabinet at the top-right port and return from the bottom-left one. No new part, and it flattens the cabinet more than anything else tested. |
+| 🌀 | **Three added fans.** Two ordinary fans standing in the bottom corners blowing up, which carry the lower half once the feed moves to the top, and one 60 mm fan behind the left imager, without which that housing holds 192 ppm instead of 460. |
+| 💨 | **Open the blower and the injection together.** 10 → 60 m³/h and 0.7 / 0.5 → 1.7 / 1.4 mL/min. The blower is what makes the extra peroxide possible: at 10 m³/h the feed supersaturates at the nozzle and condenses there. |
+| 🎛️ | **No setpoint changes the distribution.** 1.7× the peroxide at the original blower multiplied every single box by ×1.10 and made 2.3× the condensate. Rate sets the level, airflow sets who gets it. |
+| 🎯 | **Result: 11 of 13 enclosures over 300 ppm.** Open chamber 216 → 567 ppm, worst non-RX enclosure 26 → 350 ppm. |
+| 🚪 | **The RX drawer compartments are sealed and cannot get there.** At 5 mm the CAD gives their 99 L and 78 L — 20% of the cabinet's air — no opening at all. Reaching 300 ppm inside them would need 6100 and 2000 ppm outside. |
+| 🧪 | **One cycle settles that:** an H₂O₂ indicator strip inside each RX drawer says whether they leak in reality. |
 
 ![Relative dose per box](images/m2_boxes.png)
 
-**Revised three times the same day.** The two floor fans leave the imagers exactly where they were (72 → 55 ppm and 131 → 87 ppm). Sealed feed hoses into the imagers fix that but are impractical. What works is **moving the feed point**, and the cheapest way to move it needs no new part at all: **swap the two Puroxia hoses.** The cabinet already has a port at the top — it is the return port. Put the supply hose on the upper port (top right, 1522 mm) and the return hose on the lower one (bottom left, 140 mm), keep the two floor fans, and the cabinet runs **203–305 ppm from floor to ceiling**, the flattest of every case tested: **every box outside the sealed RX drawers reaches at least 106 ppm**, against 26 ppm today, only **2.0%** of the open chamber stays under half dose, and the open chamber itself goes *up* from 216 to 264 ppm. A guide pipe does the same job ([chapter 6](docs/06-inlet-pipe.md)) but leaves the cabinet top-heavy (165–458 ppm), puts the Puroxia probe inside the enriched zone where it reads 453 ppm against a 210 ppm chamber mean, and adds 1.8 m of unheated tube to the vapour path. With the hoses swapped the probe follows the return to the bottom and reads 193 against a 200 ppm mean, so the cut-outs behave as they do today. See [chapter 7](docs/07-swap-the-ports.md).
+**Revised four times the same day.** The two floor fans leave the imagers exactly where they were (72 → 55 ppm and 131 → 87 ppm). Sealed feed hoses into the imagers fix that but are impractical, and an inlet guide pipe ([chapter 6](docs/06-inlet-pipe.md)) leaves the cabinet top-heavy. What works for *where* the vapour goes is to **swap the two Puroxia hoses** — supply onto the upper port (top right, 1522 mm), return onto the lower one (bottom left, 140 mm) — which needs no new part at all and gives the flattest cabinet of every case tested ([chapter 7](docs/07-swap-the-ports.md)).
 
-> ⚠️ Two caveats. The left imager reaches only 106 ppm, because the supply port is on the right — it is the one box outside the RX drawers still under the half-chamber line, where the guide pipe reached 179 ppm. And IS FLO is specified with the inlet low, so the swap is a deviation Puroxia should sign off, and the supply hose must stay heated over its longer run.
+Yose then set a floor: **300 ppm everywhere**. The swap alone does not reach it, because it changes the distribution and not the level. The level is set by the wall sink — 27.5 m² of reactive surface consuming about 50 m³/h of vapour — and raising injection had failed earlier only because the Puroxia carries its whole feed in 10 m³/h of air, so the entering stream supersaturates at the nozzle. **Open the blower to 60 m³/h and the injection to 1.7 / 1.4 mL/min together**, add **one 60 mm fan behind the left imager**, and with the swap and the two floor fans the cabinet reaches an open-chamber median of **567 ppm** (216 today), a worst non-RX enclosure of **350 ppm** (26 today), and **11 of its 13 enclosures over 300 ppm**. See [chapter 8](docs/08-three-hundred-ppm.md).
 
-Full detail: [chapter 4](docs/04-milestone-2.md) · [chapter 5](docs/05-imager-feed.md) · [chapter 6](docs/06-inlet-pipe.md) · [chapter 7](docs/07-swap-the-ports.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn) · [visual walkthrough](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)
+> ⚠️ Three caveats. **The two RX drawers cannot reach 300 ppm** — sealed, at inside/outside ratios of 0.06 and 0.17, they would need 6100 and 2000 ppm in the open chamber; the options are emptying them, ducting into them or venting them, all cabinet changes. **Condensation margin is thinner**: 12.4 g of film in 15 minutes against 7.8 g today, which 30 °C cuts back to 8.7 g while raising the level further. And **IS FLO is specified with the inlet low**, so the swap is a deviation Puroxia should sign off, with the supply hose kept heated over its longer run.
+
+Full detail: [chapter 4](docs/04-milestone-2.md) · [chapter 5](docs/05-imager-feed.md) · [chapter 6](docs/06-inlet-pipe.md) · [chapter 7](docs/07-swap-the-ports.md) · [chapter 8](docs/08-three-hundred-ppm.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn) · [visual walkthrough](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/solution/)
 
 ---
 
@@ -58,7 +61,8 @@ Full detail: [chapter 4](docs/04-milestone-2.md) · [chapter 5](docs/05-imager-f
 | 4 | [**Milestone 2: what actually fixes it**](docs/04-milestone-2.md) | The eight cases, why setpoints cannot help, the sealed RX compartments, and the recommendation |
 | 5 | [**Solving the imagers**](docs/05-imager-feed.md) | Why no fan placement reaches them, the height profile that explains it, and the feed hose that does |
 | 6 | [**The inlet guide pipe**](docs/06-inlet-pipe.md) | Moving the feed point to the top of the cabinet, in absolute ppm, with the full parameter list |
-| 7 | [**Swap the two hoses**](docs/07-swap-the-ports.md) | The same move with no new part — the recommended configuration, and what it gives up |
+| 7 | [**Swap the two hoses**](docs/07-swap-the-ports.md) | The same move with no new part — and what it gives up |
+| 8 | [**Reaching 300 ppm everywhere**](docs/08-three-hundred-ppm.md) | The blower, the injection rate and the imager fan: the recommended configuration, and the two places that cannot get there |
 | 📓 | [**Journal log**](JOURNAL.md) | Dated entries: what was done, decided and learned |
 
 ---
@@ -91,6 +95,7 @@ docs/
   05-imager-feed.md
   06-inlet-pipe.md
   07-swap-the-ports.md
+  08-three-hundred-ppm.md
 solution/            ← visual walkthrough of the recommended fix (before/after 3D)
 images/              ← figures used in the docs
 scripts/geometry/    ← CAD → simplified obstacle geometry

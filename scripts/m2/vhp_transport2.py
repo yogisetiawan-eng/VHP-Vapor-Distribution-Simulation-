@@ -21,12 +21,19 @@ gi=np.stack([gidx%N[0],(gidx//N[0])%N[1],gidx//(N[0]*N[1])],1)
 lo=np.array([-0.469,-0.384,0.0]); dxyz=np.array([0.938,0.768,1.732])/np.array(N)
 xc=lo+(gi+0.5)*dxyz
 h=dxyz.mean(); A=h*h; V=np.prod(dxyz)
-# ---------- physical constants (25 C) ----------
+# ---------- physical constants (reference 25 C) ----------
+TC=float(E('TC',25.0))        # chamber air temperature, degC
+WFRAC=float(E('WFRAC',0.35))  # mass fraction H2O2 in the injected solution
 PPM=1.39e-6           # kg/m3 per ppm H2O2
-RHOW=0.02304          # kg/m3 saturated water vapour at 25 C
-PEFF=120.0            # Pa, effective H2O2 saturation term fitted to Vaisala 25 C point
+_T=TC+273.15; _T0=298.15; _R=8.314
+# saturated water vapour density, Clausius-Clapeyron from the 25 C value (dHvap 44 kJ/mol),
+# times T0/T for the ideal-gas density conversion
+RHOW=0.02304*np.exp(-44000/_R*(1/_T-1/_T0))*(_T0/_T)
+# effective H2O2 saturation partial pressure, same form with dHvap 51.6 kJ/mol
+PEFF=120.0*np.exp(-51600/_R*(1/_T-1/_T0))
+if TC!=25.0 or WFRAC!=0.35: print(f'T={TC} C  RHOW={RHOW:.5f} kg/m3  PEFF={PEFF:.1f} Pa  wfrac={WFRAC}',flush=True)
 Dm={'h':1.5e-5,'w':2.5e-5}; Sct=0.7
-rho_liq=1.13e3; wfrac=0.35   # kg/L basis below
+rho_liq=1.13e3; wfrac=WFRAC   # kg/L basis below
 def inj_rate(t):
     if t<TCOND: q=QCOND
     elif t<9000: q=QDWELL

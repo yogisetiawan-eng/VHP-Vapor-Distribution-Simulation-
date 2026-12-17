@@ -1,0 +1,17 @@
+FoamFile { version 2.0; format ascii; class dictionary; object fvOptions; }
+addedFan
+{
+    type            vectorFixedValueConstraint;
+    active          yes;
+    selectionMode   cellZone;
+    cellZone        fanzone;
+    fieldValues     { U (0 0 4.0); }
+}
+imagerFan
+{
+    type            vectorFixedValueConstraint;
+    active          yes;
+    selectionMode   cellZone;
+    cellZone        imgzone;
+    fieldValues     { U (0 -3.0 0); }
+}

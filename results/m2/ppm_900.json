@@ -1,210 +1,371 @@
 {
-  "note": "Mean H2O2 concentration in ppm inside each enclosure at t = 900 s of the IS FLO cycle. A1 = cabinet as built (built-in fans only). FAN2 = two added floor fans. DUCT = FAN2 + one sealed feed hose per imager. PIPE = FAN2 + inlet guide pipe discharging at z 1626 mm . PIPE0 = inlet pipe with no floor fans (dt=5 screening run). RX rows assume a 125 x 25 mm slot that the CAD does not contain. SWAP = Puroxia IN and OUT ports exchanged (IN top right z 1522, OUT bottom left z 140) with the two floor fans; this is the recommended configuration.",
-  "snapshot_s": 900,
-  "ppm": {
-    "RX_supply": {
-      "A1": 0,
-      "FAN2": 3,
-      "DUCT": 2,
-      "PIPE": 1,
-      "PIPE0": 40,
-      "SWAP": 2
-    },
-    "RX_waste": {
-      "A1": 1,
-      "FAN2": 93,
-      "DUCT": 89,
-      "PIPE": 39,
-      "PIPE0": 0,
-      "SWAP": 39
-    },
-    "dislodger_1": {
-      "A1": 26,
-      "FAN2": 36,
-      "DUCT": 63,
-      "PIPE": 98,
-      "PIPE0": 99,
-      "SWAP": 158
-    },
-    "bot_block_239": {
-      "A1": 69,
-      "FAN2": 292,
-      "DUCT": 305,
-      "PIPE": 121,
-      "PIPE0": 12,
-      "SWAP": 173
-    },
-    "dislodger_2": {
-      "A1": 93,
-      "FAN2": 82,
-      "DUCT": 75,
-      "PIPE": 131,
-      "PIPE0": 120,
-      "SWAP": 177
-    },
-    "bot_block_238": {
-      "A1": 229,
-      "FAN2": 275,
-      "DUCT": 272,
-      "PIPE": 150,
-      "PIPE0": 75,
-      "SWAP": 207
-    },
-    "mid_block": {
-      "A1": 185,
-      "FAN2": 148,
-      "DUCT": 102,
-      "PIPE": 165,
-      "PIPE0": 200,
-      "SWAP": 161
-    },
-    "imager_L": {
-      "A1": 72,
-      "FAN2": 55,
-      "DUCT": 190,
-      "PIPE": 179,
-      "PIPE0": 198,
-      "SWAP": 106
-    },
-    "mediawarmer_1": {
-      "A1": 93,
-      "FAN2": 134,
-      "DUCT": 115,
-      "PIPE": 202,
-      "PIPE0": 202,
-      "SWAP": 254
-    },
-    "mediawarmer_2": {
-      "A1": 53,
-      "FAN2": 153,
-      "DUCT": 91,
-      "PIPE": 217,
-      "PIPE0": 183,
-      "SWAP": 306
-    },
-    "imager_R": {
-      "A1": 131,
-      "FAN2": 87,
-      "DUCT": 140,
-      "PIPE": 254,
-      "PIPE0": 259,
-      "SWAP": 249
-    },
-    "pc_L": {
-      "A1": 100,
-      "FAN2": 89,
-      "DUCT": 185,
-      "PIPE": 269,
-      "PIPE0": 259,
-      "SWAP": 274
-    },
-    "pc_R": {
-      "A1": 199,
-      "FAN2": 137,
-      "DUCT": 139,
-      "PIPE": 391,
-      "PIPE0": 416,
-      "SWAP": 279
-    }
+ "note": "Mean H2O2 concentration in ppm inside each enclosure at t = 900 s of the IS FLO cycle. A1 = cabinet as built (built-in fans only). FAN2 = two added floor fans. DUCT = FAN2 + one sealed feed hose per imager. PIPE = FAN2 + inlet guide pipe discharging at z 1626 mm . PIPE0 = inlet pipe with no floor fans (dt=5 screening run). RX rows assume a 125 x 25 mm slot that the CAD does not contain. SWAP = Puroxia IN and OUT ports exchanged (IN top right z 1522, OUT bottom left z 140) with the two floor fans; this is the recommended configuration. SWAPL = swap with the supply moved to the top left wall (diagnostic). S300 = swapped ports + floor fans with the blower at 40 m3/h and 1.2/1.0 mL/min. FINAL = S300 + a 60 mm fan behind the left imager. MAX25 = swapped ports + two floor fans + left-imager fan, blower 60 m3/h, 1.7/1.4 mL/min, 25 C - the recommended configuration. MAX30 = the same at 30 C. MAXNF = MAX25 without the left-imager fan.",
+ "snapshot_s": 900,
+ "ppm": {
+  "RX_supply": {
+   "A1": 0,
+   "FAN2": 3,
+   "DUCT": 2,
+   "PIPE": 1,
+   "PIPE0": 40,
+   "SWAP": 2,
+   "SWAPL": 6,
+   "S300": 21,
+   "FINAL": 9,
+   "MAXNF": 57,
+   "MAX25": 31,
+   "MAX30": 34
   },
-  "chamber": {
-    "open_median_ppm": {
-      "A1": 216,
-      "FAN2": 168,
-      "DUCT": 142,
-      "PIPE": 263,
-      "PIPE0": 300,
-      "SWAP": 264
-    },
-    "mean_ppm": {
-      "A1": 184,
-      "FAN2": 172,
-      "DUCT": 165,
-      "PIPE": 210,
-      "SWAP": 200
-    },
-    "frac_below_half": {
-      "A1": 0.132,
-      "FAN2": 0.029,
-      "DUCT": 0.042,
-      "PIPE": 0.056,
-      "SWAP": 0.02
-    },
-    "worst_box_excl_RX": {
-      "A1": 26,
-      "FAN2": 36,
-      "DUCT": 63,
-      "PIPE": 98,
-      "SWAP": 106
-    }
+  "RX_waste": {
+   "A1": 1,
+   "FAN2": 93,
+   "DUCT": 89,
+   "PIPE": 39,
+   "PIPE0": 0,
+   "SWAP": 39,
+   "SWAPL": 39,
+   "S300": 79,
+   "FINAL": 94,
+   "MAXNF": 110,
+   "MAX25": 109,
+   "MAX30": 122
   },
-  "height_profile_PIPE": {
-    "0-200": {
-      "dose": 0.84,
-      "ppm": 221
-    },
-    "200-400": {
-      "dose": 0.88,
-      "ppm": 232
-    },
-    "400-600": {
-      "dose": 0.73,
-      "ppm": 191
-    },
-    "600-800": {
-      "dose": 0.86,
-      "ppm": 225
-    },
-    "800-1000": {
-      "dose": 1.14,
-      "ppm": 299
-    },
-    "1000-1200": {
-      "dose": 0.96,
-      "ppm": 251
-    },
-    "1200-1400": {
-      "dose": 1.27,
-      "ppm": 334
-    },
-    "1400-1600": {
-      "dose": 1.5,
-      "ppm": 393
-    },
-    "1600-1800": {
-      "dose": 1.73,
-      "ppm": 455
-    }
+  "dislodger_1": {
+   "A1": 26,
+   "FAN2": 36,
+   "DUCT": 63,
+   "PIPE": 98,
+   "PIPE0": 99,
+   "SWAP": 158,
+   "SWAPL": 196,
+   "S300": 230,
+   "FINAL": 286,
+   "MAXNF": 365,
+   "MAX25": 350,
+   "MAX30": 386
   },
-  "puroxia_sensor_ppm": {
-    "A1": 229,
-    "FAN2": 155,
-    "DUCT": 144,
-    "PIPE": 455,
-    "SWAP": 193
+  "bot_block_239": {
+   "A1": 69,
+   "FAN2": 292,
+   "DUCT": 305,
+   "PIPE": 121,
+   "PIPE0": 12,
+   "SWAP": 173,
+   "SWAPL": 157,
+   "S300": 237,
+   "FINAL": 295,
+   "MAXNF": 345,
+   "MAX25": 394,
+   "MAX30": 439
   },
-  "puroxia_sensor_ratio_to_chamber_mean": {
-    "A1": 1.24,
-    "FAN2": 0.9,
-    "DUCT": 0.87,
-    "PIPE": 2.17,
-    "SWAP": 0.97
+  "dislodger_2": {
+   "A1": 93,
+   "FAN2": 82,
+   "DUCT": 75,
+   "PIPE": 131,
+   "PIPE0": 120,
+   "SWAP": 177,
+   "SWAPL": 160,
+   "S300": 417,
+   "FINAL": 302,
+   "MAXNF": 405,
+   "MAX25": 466,
+   "MAX30": 511
   },
-  "height_profile_SWAP": {
-    "0-200": 299,
-    "200-400": 286,
-    "400-600": 203,
-    "600-800": 214,
-    "800-1000": 264,
-    "1000-1200": 216,
-    "1200-1400": 284,
-    "1400-1600": 303,
-    "1600-1800": 305
+  "bot_block_238": {
+   "A1": 229,
+   "FAN2": 275,
+   "DUCT": 272,
+   "PIPE": 150,
+   "PIPE0": 75,
+   "SWAP": 207,
+   "SWAPL": 199,
+   "S300": 307,
+   "FINAL": 344,
+   "MAXNF": 393,
+   "MAX25": 438,
+   "MAX30": 489
+  },
+  "mid_block": {
+   "A1": 185,
+   "FAN2": 148,
+   "DUCT": 102,
+   "PIPE": 165,
+   "PIPE0": 200,
+   "SWAP": 161,
+   "SWAPL": 187,
+   "S300": 293,
+   "FINAL": 308,
+   "MAXNF": 394,
+   "MAX25": 364,
+   "MAX30": 405
+  },
+  "imager_L": {
+   "A1": 72,
+   "FAN2": 55,
+   "DUCT": 190,
+   "PIPE": 179,
+   "PIPE0": 198,
+   "SWAP": 106,
+   "SWAPL": 147,
+   "S300": 193,
+   "FINAL": 221,
+   "MAXNF": 192,
+   "MAX25": 460,
+   "MAX30": 512
+  },
+  "mediawarmer_1": {
+   "A1": 93,
+   "FAN2": 134,
+   "DUCT": 115,
+   "PIPE": 202,
+   "PIPE0": 202,
+   "SWAP": 254,
+   "SWAPL": 217,
+   "S300": 432,
+   "FINAL": 381,
+   "MAXNF": 591,
+   "MAX25": 552,
+   "MAX30": 612
+  },
+  "mediawarmer_2": {
+   "A1": 53,
+   "FAN2": 153,
+   "DUCT": 91,
+   "PIPE": 217,
+   "PIPE0": 183,
+   "SWAP": 306,
+   "SWAPL": 278,
+   "S300": 472,
+   "FINAL": 440,
+   "MAXNF": 585,
+   "MAX25": 513,
+   "MAX30": 568
+  },
+  "imager_R": {
+   "A1": 131,
+   "FAN2": 87,
+   "DUCT": 140,
+   "PIPE": 254,
+   "PIPE0": 259,
+   "SWAP": 249,
+   "SWAPL": 227,
+   "S300": 505,
+   "FINAL": 487,
+   "MAXNF": 631,
+   "MAX25": 601,
+   "MAX30": 650
+  },
+  "pc_L": {
+   "A1": 100,
+   "FAN2": 89,
+   "DUCT": 185,
+   "PIPE": 269,
+   "PIPE0": 259,
+   "SWAP": 274,
+   "SWAPL": 368,
+   "S300": 522,
+   "FINAL": 375,
+   "MAXNF": 664,
+   "MAX25": 600,
+   "MAX30": 653
+  },
+  "pc_R": {
+   "A1": 199,
+   "FAN2": 137,
+   "DUCT": 139,
+   "PIPE": 391,
+   "PIPE0": 416,
+   "SWAP": 279,
+   "SWAPL": 399,
+   "S300": 582,
+   "FINAL": 580,
+   "MAXNF": 716,
+   "MAX25": 708,
+   "MAX30": 791
+  }
+ },
+ "chamber": {
+  "open_median_ppm": {
+   "A1": 216,
+   "FAN2": 168,
+   "DUCT": 142,
+   "PIPE": 263,
+   "PIPE0": 300,
+   "SWAP": 264,
+   "SWAPL": 284,
+   "S300": 475,
+   "FINAL": 473,
+   "MAXNF": 576,
+   "MAX25": 567,
+   "MAX30": 628
+  },
+  "mean_ppm": {
+   "A1": 184,
+   "FAN2": 172,
+   "DUCT": 165,
+   "PIPE": 210,
+   "SWAP": 200,
+   "SWAPL": 221,
+   "S300": 351,
+   "FINAL": 351,
+   "MAXNF": 434,
+   "MAX25": 451,
+   "MAX30": 501
+  },
+  "frac_below_half": {
+   "A1": 0.132,
+   "FAN2": 0.029,
+   "DUCT": 0.042,
+   "PIPE": 0.056,
+   "SWAP": 0.02,
+   "MAX25": 0.008
+  },
+  "worst_box_excl_RX": {
+   "A1": 26,
+   "FAN2": 36,
+   "DUCT": 63,
+   "PIPE": 98,
+   "SWAP": 106,
+   "SWAPL": 147,
+   "S300": 193,
+   "FINAL": 221,
+   "MAXNF": 192,
+   "MAX25": 350,
+   "MAX30": 386
+  },
+  "frac_below_300_ppm": {
+   "A1": 0.777,
+   "SWAP": 0.656,
+   "S300": 0.074,
+   "FINAL": 0.09,
+   "MAXNF": 0.058,
+   "MAX25": 0.052,
+   "MAX30": 0.032
+  },
+  "open_10th_pct_ppm": {
+   "A1": 95,
+   "SWAP": 179,
+   "SWAPL": 174,
+   "S300": 324,
+   "FINAL": 312,
+   "MAXNF": 354,
+   "MAX25": 365,
+   "MAX30": 404
   },
   "condensate_g_at_900s": {
-    "A1": 7.8,
-    "FAN2": 9.0,
-    "PIPE": 2.3,
-    "SWAP": 5.1
+   "A1": 7.8,
+   "FAN2": 9.0,
+   "PIPE": 2.3,
+   "SWAP": 5.1,
+   "SWAPL": 1.8,
+   "S300": 9.5,
+   "FINAL": 8.8,
+   "MAXNF": 13.8,
+   "MAX25": 12.4,
+   "MAX30": 8.7
   }
+ },
+ "height_profile_PIPE": {
+  "0-200": {
+   "dose": 0.84,
+   "ppm": 221
+  },
+  "200-400": {
+   "dose": 0.88,
+   "ppm": 232
+  },
+  "400-600": {
+   "dose": 0.73,
+   "ppm": 191
+  },
+  "600-800": {
+   "dose": 0.86,
+   "ppm": 225
+  },
+  "800-1000": {
+   "dose": 1.14,
+   "ppm": 299
+  },
+  "1000-1200": {
+   "dose": 0.96,
+   "ppm": 251
+  },
+  "1200-1400": {
+   "dose": 1.27,
+   "ppm": 334
+  },
+  "1400-1600": {
+   "dose": 1.5,
+   "ppm": 393
+  },
+  "1600-1800": {
+   "dose": 1.73,
+   "ppm": 455
+  }
+ },
+ "puroxia_sensor_ppm": {
+  "A1": 229,
+  "FAN2": 155,
+  "DUCT": 144,
+  "PIPE": 455,
+  "SWAP": 193,
+  "SWAPL": 183,
+  "S300": 368,
+  "FINAL": 366,
+  "MAXNF": 520,
+  "MAX25": 518,
+  "MAX30": 576
+ },
+ "puroxia_sensor_ratio_to_chamber_mean": {
+  "A1": 1.24,
+  "FAN2": 0.9,
+  "DUCT": 0.87,
+  "PIPE": 2.17,
+  "SWAP": 0.97
+ },
+ "height_profile_SWAP": {
+  "0-200": 299,
+  "200-400": 286,
+  "400-600": 203,
+  "600-800": 214,
+  "800-1000": 264,
+  "1000-1200": 216,
+  "1200-1400": 284,
+  "1400-1600": 303,
+  "1600-1800": 305
+ },
+ "condensate_g_at_900s": {
+  "A1": 7.8,
+  "FAN2": 9.0,
+  "PIPE": 2.3,
+  "SWAP": 5.1
+ },
+ "height_profile_MAX25_open_median_ppm": {
+  "0-200": 623,
+  "200-400": 608,
+  "400-600": 527,
+  "600-800": 521,
+  "800-1000": 477,
+  "1000-1200": 388,
+  "1200-1400": 698,
+  "1400-1600": 700,
+  "1600-1800": 687
+ },
+ "inside_outside_ratio_MAX25": {
+  "RX_supply": 0.06,
+  "RX_waste": 0.17,
+  "imager_L": 0.68,
+  "imager_L_no_fan": 0.27,
+  "dislodger_1": 0.55,
+  "bot_block_239": 0.75,
+  "mid_block": 0.78,
+  "bot_block_238": 0.82,
+  "dislodger_2": 0.73,
+  "mediawarmer_1": 0.9,
+  "mediawarmer_2": 0.82,
+  "imager_R": 0.87,
+  "pc_L": 0.86,
+  "pc_R": 0.99
+ }
 }

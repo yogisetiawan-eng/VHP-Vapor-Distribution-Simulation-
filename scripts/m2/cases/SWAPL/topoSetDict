@@ -1,0 +1,19 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    
+    object topoSetDict;
+}
+
+actions (
+ { name pin;  type faceSet; action new; source boxToFace; box (-0.475 -0.120 1.600)(-0.463 -0.068 1.652); }
+ { name pin;  type faceSet; action subset; source patchToFace; patch walls; }
+ { name pout; type faceSet; action new; source boxToFace; box (-0.374 -0.390 0.114)(-0.322 -0.378 0.166); }
+ { name pout; type faceSet; action subset; source patchToFace; patch walls; }
+ { name hepa; type faceSet; action new; source boxToFace; box (-0.022 -0.360 1.728)(0.395 0.218 1.740); }
+ { name hepa; type faceSet; action subset; source patchToFace; patch walls; }
+ { name fret; type faceSet; action new; source boxToFace; box (-0.400 -0.300 1.728)(-0.060 0.300 1.740); }
+ { name fret; type faceSet; action subset; source patchToFace; patch walls; }
+);

@@ -6,6 +6,20 @@ A dated log of what was done, decided and learned. Newest at the top.
 
 ---
 
+### 2026-12-17 · 300 ppm everywhere: open the blower, raise the peroxide, add one more fan
+- Yose set a target: *"lets set the minimum ppm become 300 ppm for entire area ... be honest and say if any location is not solvable without crazy changes"*.
+- **The swap alone does not reach it.** With the ports swapped the open chamber sits at 264 ppm and most enclosures between 100 and 300. The fix for *where* the vapour goes does nothing for *how much* there is.
+- **What sets the level:** 27.5 m² of reactive surface at the assumed k_w consumes about 50 m³/h of vapour. Injection balances that sink, and 0.7 mL/min lands the cabinet near 240 ppm. Saturation is not the limit — at 25 °C / 40% RH the air holds about 711 ppm.
+- **Why raising injection failed before:** the nozzle, not the chamber. The Puroxia carries the whole feed in 10 m³/h, so at 1.2 mL/min the entering stream is already 1.3× saturated and the extra peroxide condenses at the inlet. Opening the blower to 60 m³/h dilutes it below saturation.
+- **Case MAX25 (recommended):** hoses swapped, two floor fans, **one 60 mm fan behind the left imager**, blower **60 m³/h**, injection **1.7 / 1.4 mL/min**, top fans 100%, 25 °C.
+- **Found:** open chamber median 216 → **567 ppm**, chamber mean 451, worst non-RX enclosure 26 → **350 ppm**, **11 of 13 enclosures over 300 ppm**, 5.2% of the open chamber still under 300 (concentrated at 1.0–1.2 m).
+- **Found (MAXNF):** the imager fan is not optional. Without it the left imager holds **192 ppm** instead of 460.
+- **Found (SWAPL):** moving the feed to the top-left wall does not help the left imager. Outside rose 291 → 409 ppm, inside only 106 → 147, and the ratio stayed at exactly **0.36**. The housing is exchange-limited by the ceiling flow (left half +0.30 m/s up, right half −0.30 m/s down), not by its opening — at 5 mm the left imager has a 225 cm² rear slot against the right one's 2.5 cm².
+- **Surprise:** opening the blower lifted the left imager's inside/outside ratio from 0.27 to 0.68 — more than any fan *placement* achieved in chapters 5 and 6.
+- **Cannot be reached:** RX Supply (31 ppm) and RX Waste (109 ppm). Their ratios of 0.06 and 0.17 would need 6100 and 2000 ppm outside. Empty the drawers, duct into them, or vent them — all cabinet changes. The indicator-strip test still decides.
+- **Watch:** condensate 7.8 → 12.4 g in 15 minutes (30 °C cuts it to 8.7 g and raises the level to 628 ppm); the Puroxia probe now reads 518 ppm against a 451 ppm mean, halfway to the 1000 ppm cut-out.
+- Walkthrough rebuilt around MAX25 with a per-enclosure chart against the 300 ppm line. Details: [chapter 8](docs/08-three-hundred-ppm.md).
+
 ### 2026-12-17 · Yose's question kills the pipe: swap the hoses instead
 - Yose: *"if we switch IN and Out DO WE STILL NEED THE pipe?"* Nobody had asked it. The answer is no, and the swap is better than the pipe.
 - **Case SWAP:** the two port patches exchanged — vapour IN at the top right (1522 mm), return OUT at the bottom left (140 mm) — with the two floor fans and the cycle unchanged. Flow re-solved, transport at dt = 2 s.
@@ -91,4 +105,5 @@ A dated log of what was done, decided and learned. Newest at the top.
 ---
 
 ### Next entry
-- Waiting on the RX drawer indicator-strip test. After that: model the RX compartments with their real leakage, or decide between venting them and emptying them for the cycle.
+- Waiting on the RX drawer indicator-strip test. After that: model the RX compartments with their real leakage, or decide between venting them, ducting into them and emptying them for the cycle.
+- Also open: calibrating k_w against a real cycle, which is what would turn the absolute ppm figures from relative comparisons into predictions.

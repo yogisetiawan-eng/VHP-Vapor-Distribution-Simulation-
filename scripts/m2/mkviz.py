@@ -14,20 +14,20 @@ def esc(s): return s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;'
 BANDS = [(0,200),(200,400),(400,600),(600,800),(800,1000),
          (1000,1200),(1200,1400),(1400,1600),(1600,1800)]
 PROF = {'A1':[193,174,365,171,186,183,218,225,232],
-        'FAN2':[199,230,349,256,138,134,146,152,156],
-        'SWAP':[299,286,203,214,264,216,284,303,305]}
+        'SWAP':[299,286,203,214,264,216,284,303,305],
+        'MAX25':[623,608,527,521,477,388,698,700,687]}
 
 def chart_profile():
     W,H = 780,420
     L,R,T,B = 58,250,34,46
     pw,ph = W-L-R, H-T-B
-    xmax = 480.0; zmax = 1800.0
+    xmax = 760.0; zmax = 1800.0
     X = lambda v: L + v/xmax*pw
     Y = lambda z: T + ph - z/zmax*ph
     o=[f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" aria-label="Open-chamber hydrogen peroxide concentration against height above the cabinet floor, for three cases">']
     o.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="#fff"/>')
     # x grid
-    for v in range(0,481,100):
+    for v in range(0,761,200):
         o.append(f'<line x1="{X(v):.1f}" y1="{T}" x2="{X(v):.1f}" y2="{T+ph}" stroke="{GRID}" stroke-width="1"/>')
         o.append(f'<text x="{X(v):.1f}" y="{T+ph+20}" fill="{INK2}" font-size="12.5" text-anchor="middle">{v}</text>')
     o.append(f'<text x="{L+pw/2:.0f}" y="{T+ph+40}" fill="{INK2}" font-size="12.5" text-anchor="middle">H\u2082O\u2082 in the open chamber air, ppm (median of the band, 15 min into the cycle)</text>')
@@ -40,9 +40,11 @@ def chart_profile():
     for z0,z1,lab in [(1259,1657,'imagers and PCs')]:
         o.append(f'<rect x="{L}" y="{Y(z1):.1f}" width="{pw}" height="{Y(z0)-Y(z1):.1f}" fill="#f0f4f8"/>')
         o.append(f'<text x="{L+8}" y="{Y(z1)+16:.1f}" fill="#8a97a4" font-size="12">{lab}</text>')
-    for v in range(0,481,100):
+    for v in range(0,761,200):
         o.append(f'<line x1="{X(v):.1f}" y1="{T}" x2="{X(v):.1f}" y2="{T+ph}" stroke="{GRID}" stroke-width="1"/>')
-    series=[('A1',C_NOW,'Today',0),('FAN2',C_FANS,'Two floor fans only',1),('SWAP',C_FIX,'With the hoses swapped',2)]
+    o.append(f'<line x1="{X(300):.1f}" y1="{T}" x2="{X(300):.1f}" y2="{T+ph}" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="5 4"/>')
+    o.append(f'<text x="{X(300)+6:.1f}" y="{T+ph-6:.1f}" fill="#b91c1c" font-size="12" font-weight="600">300 ppm target</text>')
+    series=[('A1',C_NOW,'Today',0),('SWAP',C_FANS,'Hoses swapped, cycle as specified',1),('MAX25',C_FIX,'Hoses swapped, faster blower, more peroxide',2)]
     for key,col,lab,si in series:
         pts=' '.join(f'{X(v):.1f},{Y((a+b)/2):.1f}' for v,(a,b) in zip(PROF[key],BANDS))
         o.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2.4" stroke-linejoin="round"/>')
@@ -53,11 +55,12 @@ def chart_profile():
         o.append(f'<rect x="{L+pw+20}" y="{T+10+si*22:.1f}" width="11" height="11" rx="2.5" fill="{col}"/>')
         o.append(f'<text x="{L+pw+37}" y="{T+20+si*22:.1f}" fill="{col}" font-size="13.5" font-weight="600">{lab}</text>')
     # annotation
-    o.append(f'<text x="{L+pw+20}" y="{T+104}" fill="{INK2}" font-size="12.5">The shelf the imagers sit on is</text>')
-    o.append(f'<text x="{L+pw+20}" y="{T+121}" fill="{INK2}" font-size="12.5">the grey band. With the floor</text>')
-    o.append(f'<text x="{L+pw+20}" y="{T+138}" fill="{INK2}" font-size="12.5">fans that is the thinnest air in</text>')
-    o.append(f'<text x="{L+pw+20}" y="{T+155}" fill="{INK2}" font-size="12.5">the cabinet. Swapped, the whole</text>')
-    o.append(f'<text x="{L+pw+20}" y="{T+172}" fill="{INK2}" font-size="12.5">cabinet sits in 203\u2013305 ppm.</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+112}" fill="{INK2}" font-size="12.5">Swapping the hoses flattens the</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+129}" fill="{INK2}" font-size="12.5">cabinet but cannot raise its level:</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+146}" fill="{INK2}" font-size="12.5">that is set by how much peroxide</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+163}" fill="{INK2}" font-size="12.5">goes in against what the walls</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+180}" fill="{INK2}" font-size="12.5">take out. The blue line is both</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+197}" fill="{INK2}" font-size="12.5">changes together.</text>')
     o.append(f'<text x="{L+pw+20}" y="{T+206}" fill="{INK2}" font-size="12.5">Measured values from the three</text>')
     o.append(f'<text x="{L+pw+20}" y="{T+223}" fill="{INK2}" font-size="12.5">OpenFOAM runs \u2014 not a sketch.</text>')
     o.append('</svg>')
@@ -169,6 +172,44 @@ def schematic():
     o.append('</svg>')
     return '\n'.join(o)
 
-out={'profile':chart_profile(),'fans':chart_fans(),'inj':chart_inj(),'schematic':schematic()}
+
+# ---------------------------------------------------------------- chart: against 300 ppm
+TGT=[('PC right',199,708,True),('Imager right',131,601,True),('PC left',100,600,True),
+     ('Media warmer 1',93,552,True),('Media warmer 2',53,513,True),('Dislodger 2',93,466,True),
+     ('Imager left',72,460,True),('Bottom block 238',229,438,True),('Bottom block 239',69,394,True),
+     ('Mid shelf block',185,364,True),('Dislodger 1',26,350,True),
+     ('RX Waste drawer',1,109,False),('RX Supply drawer',0,31,False)]
+def chart_target():
+    rows=len(TGT); rh=44; W=780; L=176; R=70; T=66; H=T+rows*rh+34
+    pw=W-L-R; xmax=760.0
+    X=lambda v: L+v/xmax*pw
+    o=[f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" aria-label="H2O2 in each enclosure against the 300 ppm target, today and with the recommended configuration">']
+    o.append(f'<rect width="{W}" height="{H}" fill="#fff"/>')
+    o.append(f'<text x="{L}" y="20" fill="{C_NOW}" font-size="13.5" font-weight="600">\u25a0 Today</text>')
+    o.append(f'<text x="{L+90}" y="20" fill="{C_FIX}" font-size="13.5" font-weight="600">\u25a0 Hoses swapped + two floor fans + left-imager fan + 60 m\u00b3/h blower + 1.7 mL/min</text>')
+    o.append(f'<text x="{L}" y="38" fill="{INK2}" font-size="12.5">ppm inside the enclosure, 15 min into the cycle, 25 \u00b0C</text>')
+    yb=T-8; ye=T+rows*rh+4
+    o.append(f'<rect x="{L}" y="{yb}" width="{X(300)-L:.1f}" height="{ye-yb}" fill="#fdf2f2"/>')
+    o.append(f'<line x1="{X(300):.1f}" y1="{yb}" x2="{X(300):.1f}" y2="{ye}" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="5 4"/>')
+    o.append(f'<text x="{X(300)+6:.1f}" y="{T-14}" fill="#b91c1c" font-size="12.5" font-weight="600">300 ppm target</text>')
+    for v in (0,200,400,600):
+        o.append(f'<text x="{X(v):.1f}" y="{ye+22}" fill="{INK2}" font-size="12" text-anchor="middle">{v}</text>')
+    for i,(nm,a,b,ok) in enumerate(TGT):
+        y=T+i*rh
+        if not ok and (i==0 or TGT[i-1][3]):
+            o.append(f'<line x1="18" y1="{y-7}" x2="{W-18}" y2="{y-7}" stroke="#cfd8e1" stroke-dasharray="3 3"/>')
+        o.append(f'<text x="{L-12}" y="{y+17}" fill="{INK}" font-size="14.5" text-anchor="end">{esc(nm)}</text>')
+        o.append(f'<rect x="{L}" y="{y+2}" width="{max(1.5,X(a)-L):.1f}" height="12" rx="3" fill="{C_NOW}"/>')
+        o.append(f'<text x="{X(a)+7:.1f}" y="{y+12}" fill="{INK2}" font-size="12.5">{a}</text>')
+        col=C_FIX if ok else '#b91c1c'
+        o.append(f'<rect x="{L}" y="{y+17}" width="{max(1.5,X(b)-L):.1f}" height="12" rx="3" fill="{col}"/>')
+        o.append(f'<text x="{X(b)+7:.1f}" y="{y+27}" fill="{INK2}" font-size="12.5">{b}</text>')
+        o.append(f'<text x="{W-R+16}" y="{y+22}" fill="{"#15803d" if ok else "#b91c1c"}" font-size="15" font-weight="700">{"\u2713" if ok else "\u2717"}</text>')
+    ysl=T+(rows-2)*rh+30
+    o.append(f'<text x="{X(360):.1f}" y="{ysl}" fill="#b91c1c" font-size="12.5">sealed \u2014 no cycle setting reaches these</text>')
+    o.append('</svg>')
+    return '\n'.join(o)
+
+out={'target':chart_target(),'profile':chart_profile(),'fans':chart_fans(),'inj':chart_inj(),'schematic':schematic()}
 json.dump(out,io.open('/home/user/vhp/viz/svg.json','w',encoding='utf-8'))
 print('ok', {k:len(v) for k,v in out.items()})
