@@ -6,6 +6,12 @@ A dated log of what was done, decided and learned. Newest at the top.
 
 ---
 
+### 2026-12-17 · Real cabinet pictures for every step
+- Yose: *"you only show the graph which not intuitive enough rather than show visualization and intuitive image and ilustration"*.
+- Every step in journal section 9 now leads with a **before/after picture of the cabinet itself**: a vertical cut through the run's H₂O₂ field 100 mm behind the centre line, same view and same 0–800 ppm scale in every figure, with a dashed contour at 300 ppm, the enclosures outlined, the ports and the vapour direction marked, and the added part drawn in place. Step 5 adds a horizontal cut at 1.40 m through both imager housings, which shows the left one filling up when its fan is added.
+- Step headlines now say what happens and to which box (e.g. *"swap the hoses: vapour now enters at the top, so the imagers and PCs meet it first"*). The bar charts stay, folded under each step as the box-by-box numbers.
+- Pictures are generated from the run fields by `scripts/m2/mkmaps.py`; the ports sit on the front face and are drawn beside the cut at their true side and height.
+
 ### 2026-12-17 · The solution presented one change at a time, and two numbers corrected
 - Yose: *"update proposed solution include visualization in journal ... make sure it easy to understand apple to apple before and after"*.
 - Ran the one case that was missing to make the chain strictly one-change-at-a-time: **SWAPB** = swapped ports + floor fans + blower 60 m³/h with the injection left at 0.7 / 0.5 mL/min. The chain is now A1 → FAN2 → SWAP → SWAPB → MAXNF → MAX25 → MAX30, each case differing from the one before it in exactly one thing.

@@ -4,6 +4,7 @@ import io, json
 SV=json.load(io.open('/home/user/vhp/viz/journal_svg.json',encoding='utf-8'))
 D=json.load(io.open('/home/user/vhp/viz/journal_numbers.json',encoding='utf-8'))
 
+def esc(t): return t.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('"','&quot;')
 def d(c,k): return D[c][k]
 def f0(x): return f'{x:.0f}'
 def arrow(a,b,unit=' ppm'): return f'{a:.0f} \u2192 <b>{b:.0f}</b>{unit}'
@@ -11,13 +12,18 @@ def arrow(a,b,unit=' ppm'): return f'{a:.0f} \u2192 <b>{b:.0f}</b>{unit}'
 def fig(key,cap):
     return f'<figure style="margin:14px 0 6px">{SV[key]}</figure>\n<em class="cap">{cap}</em>\n'
 
-def step(num,sid,title,plain,what,key,bullets,note=None,cap=''):
+def step(num,sid,title,plain,what,key,bullets,note=None,cap='',img=None,imgcap='',img2=None,imgcap2=''):
     h=[f'<h2 id="{sid}">{num} {title}</h2>']
     h.append(f'<div class="tldr"><b class="h">In plain words</b>{plain}</div>')
     h.append(f'<p><b>What changes:</b> {what}</p>')
-    h.append(fig(key,cap))
+    if img:
+        h.append(f'<img src="media/{img}" alt="{esc(imgcap)}">\n<em class="cap">{imgcap}</em>')
+    if img2:
+        h.append(f'<img src="media/{img2}" alt="{esc(imgcap2)}">\n<em class="cap">{imgcap2}</em>')
     h.append('<ul>'+''.join(f'<li>{b}</li>' for b in bullets)+'</ul>')
     if note: h.append(f'<div class="note">{note}</div>')
+    h.append('<details><summary>The same step box by box, in numbers</summary>\n'
+             +fig(key,cap)+'</details>')
     return '\n'.join(h)
 
 A1,FAN2,SWAP,SWAPB,MAXNF,MAX25,MAX30 = (D[c] for c in ('A1','FAN2','SWAP','SWAPB','MAXNF','MAX25','MAX30'))
@@ -50,7 +56,7 @@ P.append(f'''<table>
 </table>
 <em class="cap">Table 15 \u2014 The seven simulations, in ppm at 15 minutes. Each row differs from the row above it in one thing only.</em>''')
 
-P.append(step('9.2','m2-s1','Step 1 \u2014 two ordinary fans on the chamber floor',
+P.append(step('9.2','m2-s1','Step 1 \u2014 two fans on the floor: the bottom of the cabinet comes alive, the top does not',
  'The cabinet\u2019s own fans only stir the top. Two fans standing on the floor, blowing upwards, stir the bottom as well, '
  'so vapour reaches the low shelves instead of sitting in the corners.',
  'Two fans of roughly 150 mm moving about 300 m\u00b3/h each, one in each front corner of the chamber floor, '
@@ -65,9 +71,10 @@ P.append(step('9.2','m2-s1','Step 1 \u2014 two ordinary fans on the chamber floo
   'which consume peroxide.'],
  '<b>Honest reading:</b> on its own this step fixes the floor and costs the ceiling. It is in the recommendation '
  'because once the feed moves to the top (step 2) something has to carry the bottom, and this is what does it.',
- 'Fig. 7 \u2014 Step 1 in isolation: the cabinet as it runs today against the same cabinet with two floor fans added.'))
+ 'Fig. 8 \u2014 Step 1, every enclosure: the cabinet as it runs today against the same cabinet with two floor fans added.',
+ img='map_step1.png', imgcap='Fig. 7 — Step 1. Vertical cut through the cabinet 100 mm behind the centre line, 15 minutes into the cycle, straight from the run. Same view and same 0–800 ppm scale in every figure; the dashed black line is 300 ppm, so anything inside it is below target. Grey is solid; the two dark RX compartments are sealed.'))
 
-P.append(step('9.3','m2-s2','Step 2 \u2014 swap the two Puroxia hoses',
+P.append(step('9.3','m2-s2','Step 2 \u2014 swap the hoses: vapour now enters at the top, so the imagers and PCs meet it first',
  'Peroxide is used up as it travels, so the cabinet is always richest where the vapour comes in. Today it comes in '
  'at the floor. Feed it at the top instead and the rich end of the cabinet moves to where the instrument housings are.',
  'The supply hose goes onto the upper port (top right, 1522 mm above the floor) and the return hose onto the lower '
@@ -87,9 +94,10 @@ P.append(step('9.3','m2-s2','Step 2 \u2014 swap the two Puroxia hoses',
  'but it feeds high <i>and</i> extracts high, so the cabinet goes top-heavy, and 1.8 m of unheated tube would condense '
  'vapour inside itself \u2014 which the simulation, treating the pipe as lossless, does not even penalise. The swap keeps '
  'the vapour inside the Puroxia\u2019s own heated hose.',
- 'Fig. 8 \u2014 Step 2 in isolation: with the floor fans in both cases, hoses as today against hoses swapped.'))
+ 'Fig. 10 \u2014 Step 2, every enclosure: with the floor fans in both cases, hoses as today against hoses swapped.',
+ img='map_step2.png', imgcap='Fig. 9 — Step 2. Vertical cut through the cabinet 100 mm behind the centre line, 15 minutes into the cycle, straight from the run. Same view and same 0–800 ppm scale in every figure; the dashed black line is 300 ppm, so anything inside it is below target. Grey is solid; the two dark RX compartments are sealed.'))
 
-P.append(step('9.4','m2-s3','Step 3 \u2014 open the Puroxia blower',
+P.append(step('9.4','m2-s3','Step 3 \u2014 open the blower: the peroxide stops condensing at the nozzle, so more of it arrives',
  'The generator pushes all of its peroxide through a small stream of air. That stream is already as wet as it can be, '
  'so a good part of the peroxide condenses at the nozzle instead of reaching the cabinet. Give it more air to come in '
  'on and the same peroxide arrives as vapour.',
@@ -106,9 +114,10 @@ P.append(step('9.4','m2-s3','Step 3 \u2014 open the Puroxia blower',
  '<b>This step is what makes step 4 possible.</b> At 10 m\u00b3/h the air leaving the nozzle at 1.2 mL/min is already '
  'about 1.3\u00d7 saturated, so the extra peroxide lands as liquid within centimetres of the inlet \u2014 which is why '
  'raising the rate on its own had failed. At 60 m\u00b3/h the same feed enters diluted and below saturation.',
- 'Fig. 9 \u2014 Step 3 in isolation: hoses swapped and floor fans in both cases, blower 10 m\u00b3/h against 60 m\u00b3/h, same injection rate.'))
+ 'Fig. 12 \u2014 Step 3, every enclosure: hoses swapped and floor fans in both cases, blower 10 m\u00b3/h against 60 m\u00b3/h, same injection rate.',
+ img='map_step3.png', imgcap='Fig. 11 — Step 3. Vertical cut through the cabinet 100 mm behind the centre line, 15 minutes into the cycle, straight from the run. Same view and same 0–800 ppm scale in every figure; the dashed black line is 300 ppm, so anything inside it is below target. Grey is solid; the two dark RX compartments are sealed.'))
 
-P.append(step('9.5','m2-s4','Step 4 \u2014 raise the injection rate',
+P.append(step('9.5','m2-s4','Step 4 \u2014 raise the injection: the whole cabinet lifts at once, the left imager included',
  'This is the only change that raises <i>how much</i> peroxide there is. It cannot change who gets it \u2014 that is '
  'settled by the airflow \u2014 but with the blower open it lifts the whole cabinet at once.',
  'Conditioning and dwell go from 0.7 / 0.5 mL/min to <b>1.7 / 1.4 mL/min</b>. Everything else is as step 3.',
@@ -124,9 +133,10 @@ P.append(step('9.5','m2-s4','Step 4 \u2014 raise the injection rate',
  '<b>Proof that rate and distribution are independent.</b> Earlier, raising injection on its own (case INJHI, at the '
  'original blower setting) multiplied <i>every single</i> enclosure by the same \u00d71.10 and made 2.3 times the '
  'condensate. A uniform factor is exactly what a change of amount looks like; it cannot close a gap between boxes.',
- 'Fig. 10 \u2014 Step 4 in isolation: everything else as step 3, injection 0.7 / 0.5 against 1.7 / 1.4 mL/min.'))
+ 'Fig. 14 \u2014 Step 4, every enclosure: everything else as step 3, injection 0.7 / 0.5 against 1.7 / 1.4 mL/min.',
+ img='map_step4.png', imgcap='Fig. 13 — Step 4. Vertical cut through the cabinet 100 mm behind the centre line, 15 minutes into the cycle, straight from the run. Same view and same 0–800 ppm scale in every figure; the dashed black line is 300 ppm, so anything inside it is below target. Grey is solid; the two dark RX compartments are sealed.'))
 
-P.append(step('9.6','m2-s5','Step 5 \u2014 one 60 mm fan behind the left imager',
+P.append(step('9.6','m2-s5','Step 5 \u2014 one 60 mm fan behind the left imager: the last cold box goes 192 \u2192 460 ppm',
  'The supply port is on the right, and the ceiling flow runs down on the right and back up on the left. The left '
  'imager sits in that return and barely exchanges air with the room around it. One small fan pushing into the slot '
  'it already has fixes that one box.',
@@ -145,14 +155,16 @@ P.append(step('9.6','m2-s5','Step 5 \u2014 one 60 mm fan behind the left imager'
   'return the left. At 5 mm the CAD gives the <i>left</i> imager a 225 cm\u00b2 rear opening and the right one only '
   '2.5 cm\u00b2 \u2014 so opening size is not what separates them.',
   'Moving the feed to the top-left wall instead was tested (case SWAPL) and does not work: the air outside the left '
-  'imager rose from 291 to 409 ppm but the air inside only from 106 to 147, and the ratio between them stayed at '
-  'exactly 0.36.'],
+  'imager rose from 266 to 338 ppm and the air inside only from 106 to 147 \u2014 the ratio between them barely moved, '
+  '0.40 to 0.44.'],
  '<b>This is the one part that needs power inside the chamber</b> \u2014 a low-voltage lead through an existing cable '
  'entry, or a battery pack rated for the cycle. It is also the only part that is not simply set down on a shelf, '
  'which is why it was tested last and kept only after the no-fan case (MAXNF) proved it necessary.',
- 'Fig. 11 \u2014 Step 5 in isolation: everything else identical, without and with the small fan behind the left imager.'))
+ 'Fig. 17 \u2014 Step 5, every enclosure: everything else identical, without and with the small fan behind the left imager.',
+ img='map_step5.png', imgcap='Fig. 15 — Step 5. Vertical cut through the cabinet 100 mm behind the centre line, 15 minutes into the cycle, straight from the run. Same view and same 0–800 ppm scale in every figure; the dashed black line is 300 ppm, so anything inside it is below target. Grey is solid; the two dark RX compartments are sealed.',
+ img2='map_imagers.png', imgcap2='Fig. 16 — The same step seen from above, a horizontal cut at 1.40 m through both imager housings. The right one is already green; the left one is the only cold box left, and the fan is what fills it.'))
 
-P.append(step('9.7','m2-s6','Optional \u2014 warm the chamber to 30 \u00b0C',
+P.append(step('9.7','m2-s6','Optional \u2014 warm to 30 \u00b0C: more vapour in the air and less liquid on the walls',
  'Warmer air holds more of both vapours before anything condenses. The same cycle then gets further on less liquid.',
  'Chamber air and walls at 30 \u00b0C instead of 25 \u00b0C. No other change.',
  'step_MAX30',
@@ -163,11 +175,15 @@ P.append(step('9.7','m2-s6','Optional \u2014 warm the chamber to 30 \u00b0C',
   'It is optional because the 300 ppm target is already met at 25 \u00b0C. Take it if the instruments tolerate 30 \u00b0C.'],
  '<b>Caveat:</b> the wall decomposition rate may itself rise with temperature, which the model does not capture. '
  'Treat the 30 \u00b0C gain as the direction of the effect rather than its exact size.',
- 'Fig. 12 \u2014 Optional step in isolation: the recommended configuration at 25 \u00b0C against the same at 30 \u00b0C.'))
+ 'Fig. 19 \u2014 Optional step, every enclosure: the recommended configuration at 25 \u00b0C against the same at 30 \u00b0C.',
+ img='map_step6.png', imgcap='Fig. 18 — Optional step. Vertical cut through the cabinet 100 mm behind the centre line, 15 minutes into the cycle, straight from the run. Same view and same 0–800 ppm scale in every figure; the dashed black line is 300 ppm, so anything inside it is below target. Grey is solid; the two dark RX compartments are sealed.'))
 
 P.append(f'''<h2 id="m2-total">9.8 Everything together</h2>
-<p>The same comparison, today against the full recommendation, on the same scale as every panel above.</p>
-{fig('step_TOTAL','Fig. 13 \u2014 The cabinet as it runs today against the recommended configuration. Same thirteen enclosures, same scale as Figs. 7–12.')}
+<p>The same comparison, today against the full recommendation, on the same view and the same scale as every
+   figure above.</p>
+<img src="media/map_total.png" alt="The cabinet today against the recommended configuration, same cut and scale">
+<em class="cap">Fig. 20 \u2014 Today against the recommendation. Vertical cut through the cabinet 100 mm behind the centre line, 15 minutes into the cycle, straight from the run; dashed black line is 300 ppm. The two dark RX compartments are sealed in both.</em>
+{fig('step_TOTAL','Fig. 21 \u2014 Today against the recommendation, every enclosure. Same scale as Figs. 8, 10, 12, 14, 17 and 19.')}
 <table>
 <tr><th>Measure</th><th class="n">Today</th><th class="n">Recommended</th></tr>
 <tr><td>Open chamber, median ppm</td><td class="n">{A1['_open']:.0f}</td><td class="n">{MAX25['_open']:.0f}</td></tr>
