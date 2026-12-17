@@ -8,7 +8,24 @@ A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the 
 
 ---
 
-## The answer so far (Milestone 1, 15 Dec 2026)
+## The answer (Milestone 2, 17 Dec 2026)
+
+| | What fixes it |
+|---|---|
+| 🌀 | **Two ordinary fans standing in the bottom corners, blowing up.** The only change tested that improves coverage: the badly treated share of the open chamber falls from 19% to 8%, and the worst box outside the RX drawers goes from 0.09 to 0.17 of chamber dose. |
+| 🎛️ | **No setpoint helps.** Injecting 1.7× more peroxide left the distribution identical and made 2.4× the condensate. Distribution is a property of the airflow alone. |
+| 📍 | **Placement beats power.** One fan treats what its jet reaches and starves what it draws from; mid-height fixes the middle and kills the bottom, low fixes the bottom. Two fans cover both. |
+| 🚪 | **The RX drawer compartments are sealed.** At 5 mm the CAD gives their 99 L and 78 L — 20% of the cabinet's air — no opening at all. No airflow change can treat a sealed volume. |
+| 🧪 | **One cycle settles it:** an H₂O₂ indicator strip inside each RX drawer says whether they leak in reality. |
+| ⚖️ | **Trade-off:** stirring harder lowers peak concentration, 206 → 156 ppm, because more vapour meets more wall. |
+
+![Relative dose per box](images/m2_boxes.png)
+
+Full detail: [chapter 4](docs/04-milestone-2.md) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn)
+
+---
+
+## What Milestone 1 found (15 Dec 2026)
 
 | | What we found |
 |---|---|
@@ -21,7 +38,7 @@ A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the 
 
 ![Dose inside each box](images/boxes.png)
 
-**Next (Milestone 2):** test fixes, starting with opening or venting the RX drawers during the cycle.
+**Correction from Milestone 2:** the imagers and PCs do have real openings — the 10 mm grid closed them, so the assumed vents were justified and these numbers stand. The RX compartments' assumed slot, however, has no counterpart in the CAD.
 
 ---
 
@@ -31,7 +48,8 @@ A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the 
 |---|---|---|
 | 1 | [**Architecture of the study and simulation**](docs/01-architecture.md) | The cabinet, the Puroxia loop, the two scenarios, and how the simulation pipeline is built |
 | 2 | [**Simulation approach and results**](docs/02-approach-and-results.md) | How the model works, step by step, and everything Milestone 1 showed |
-| 3 | [**Everything else useful**](docs/03-reference.md) | How VHP works (RH, ppm, condensation), IS FLO parameters, assumptions, open questions, how to reproduce, Milestone 2 plan |
+| 3 | [**Everything else useful**](docs/03-reference.md) | How VHP works (RH, ppm, condensation), IS FLO parameters, assumptions, open questions, how to reproduce |
+| 4 | [**Milestone 2: what actually fixes it**](docs/04-milestone-2.md) | The eight cases, why setpoints cannot help, the sealed RX compartments, and the recommendation |
 | 📓 | [**Journal log**](JOURNAL.md) | Dated entries: what was done, decided and learned |
 
 ---
@@ -47,6 +65,7 @@ flowchart LR
     E --> F["Dose map<br/>where is it low?"]
     F --> G{"Dead zones?"}
     G -- yes --> H["Milestone 2<br/>test fixes"]
+    H --> I["Two added fans<br/>coverage 19% → 8% poorly treated"]
     H --> C
 ```
 
@@ -59,10 +78,13 @@ docs/
   01-architecture.md
   02-approach-and-results.md
   03-reference.md
+  04-milestone-2.md
 images/              ← figures used in the docs
 scripts/geometry/    ← CAD → simplified obstacle geometry
 scripts/m1/          ← mesh, case setup, transport solver, analysis
+scripts/m2/          ← parameterised solver, fan cases, sealed-pocket and flux diagnostics
 results/m1/          ← analysis.json, spot_rel.json (numbers behind the figures)
+results/m2/          ← case comparison, sealed pockets, measured box openings
 ```
 
-Full reports: [Simulation plan](https://claude.ai/artifact/76hwfstjHDXQV6MHeNuLQx) · [Milestone 1 report](https://claude.ai/artifact/4LtvMBJhzwyES13qrJGDMs)
+Full reports: [Simulation plan](https://claude.ai/artifact/76hwfstjHDXQV6MHeNuLQx) · [Milestone 1 report](https://claude.ai/artifact/4LtvMBJhzwyES13qrJGDMs) · [Milestone 2 report](https://claude.ai/artifact/NQKJxp6q7uC1cyFspr43Zn)

@@ -1,0 +1,54 @@
+{
+ "RX_supply": {
+  "interior_cells": 801263,
+  "open_area_cm2": 0.0,
+  "faces": {},
+  "connected": false
+ },
+ "RX_waste": {
+  "interior_cells": 626573,
+  "open_area_cm2": 0.0,
+  "faces": {},
+  "connected": false
+ },
+ "imager_L": {
+  "interior_cells": 639560,
+  "open_area_cm2": 225.5,
+  "faces": {
+   "y-": 0.2,
+   "y+": 225.0,
+   "z+": 0.2
+  },
+  "connected": true
+ },
+ "imager_R": {
+  "interior_cells": 625269,
+  "open_area_cm2": 2.5,
+  "faces": {
+   "x-": 1.0,
+   "x+": 0.2,
+   "y-": 0.5,
+   "y+": 0.2,
+   "z+": 0.5
+  },
+  "connected": true
+ },
+ "pc_L": {
+  "interior_cells": 62390,
+  "open_area_cm2": 0.7,
+  "faces": {
+   "x-": 0.2,
+   "x+": 0.2,
+   "z+": 0.2
+  },
+  "connected": true
+ },
+ "pc_R": {
+  "interior_cells": 62390,
+  "open_area_cm2": 0.2,
+  "faces": {
+   "y-": 0.2
+  },
+  "connected": true
+ }
+}
