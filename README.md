@@ -4,6 +4,10 @@
 
 **🌐 Read it as a web page: [yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-](https://yogisetiawan-eng.github.io/VHP-Vapor-Distribution-Simulation-/journal/)** (with an interactive 3D dead-zone viewer)
 
+**Today 0 of 13 enclosures reach 300 ppm. With the fix, 11 of 13 do** (the two left are the sealed RX drawers).
+
+![Today vs the fix: every enclosure red or green against 300 ppm](journal/media/hero_today_vs_recommended.png)
+
 A simulation journal for vaporised hydrogen peroxide (VHP) sterilisation of the instrument cabinet, using the Puroxia **IS FLO** cycle.
 
 > **The question:** when the Puroxia runs its IS FLO cycle, does the H₂O₂ vapour actually reach every surface inside the cabinet, including the inside of the closed sub-instrument boxes? If not, where are the dead zones and how do we fix them?

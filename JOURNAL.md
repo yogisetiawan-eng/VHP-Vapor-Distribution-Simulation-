@@ -6,6 +6,13 @@ A dated log of what was done, decided and learned. Newest at the top.
 
 ---
 
+### 2026-12-17 · One picture: today vs the fix
+- Yose: *"I feel no different or see clear comparisson between original or milestone 1 result to new proposal solution"*.
+- Added one hero figure at the top of journal section 9, the /solution/ page and this README: every enclosure drawn as a tile, red or green against 300 ppm, today (case A1, the Milestone 1 run with built-in fans) beside the recommendation (MAX25), both at t = 900 s.
+- **Today 0 of 13 enclosures reach 300 ppm; with the fix 11 of 13.** Checked at every saved A1 snapshot (900, 3000, 6000, 9000 s): 0 of 13 throughout, so a longer cycle does not change the verdict.
+- Generator: `scripts/m2/mkhero.py <results_dir> <geom_meta.json> <out.png>`; box membership is the same geometric test as `compare2.py`.
+- Not done: a time-lapse of the dose building up. MAX25 was saved only at 900 s; it needs a rerun with more snapshots (~50 min).
+
 ### 2026-12-17 · Real cabinet pictures for every step
 - Yose: *"you only show the graph which not intuitive enough rather than show visualization and intuitive image and ilustration"*.
 - Every step in journal section 9 now leads with a **before/after picture of the cabinet itself**: a vertical cut through the run's H₂O₂ field 100 mm behind the centre line, same view and same 0–800 ppm scale in every figure, with a dashed contour at 300 ppm, the enclosures outlined, the ports and the vapour direction marked, and the added part drawn in place. Step 5 adds a horizontal cut at 1.40 m through both imager housings, which shows the left one filling up when its fan is added.

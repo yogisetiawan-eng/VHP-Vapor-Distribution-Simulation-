@@ -30,7 +30,7 @@ A1,FAN2,SWAP,SWAPB,MAXNF,MAX25,MAX30 = (D[c] for c in ('A1','FAN2','SWAP','SWAPB
 
 P=[]
 P.append('''<h1 id="m2">9. The solution, step by step <a class="top" href="#summary">\u2191 top</a></h1>
-<div class="tldr"><b class="h">The whole fix in one minute</b>
+'''+open(__import__('os').path.join(__import__('os').path.dirname(__file__),'hero_journal.html')).read()+'''<div class="tldr"><b class="h">The whole fix in one minute</b>
 Five changes, each one tested on its own. <b>Swap the two Puroxia hoses</b> so the cabinet is fed at the top and drained at the bottom; <b>stand two ordinary fans on the floor</b> blowing up; <b>open the Puroxia blower</b> from about 10 to 60 m\u00b3/h; <b>raise the injection</b> from 0.7 / 0.5 to 1.7 / 1.4 mL/min; and add <b>one 60 mm fan behind the left imager</b>. Together they take the cabinet from an open-chamber level of ''' + f'{A1["_open"]:.0f} ppm to {MAX25["_open"]:.0f} ppm' + ''' and the worst enclosure from ''' + f'{A1["_worst"]:.0f} ppm to {MAX25["_worst"]:.0f} ppm' + ''', with <b>11 of the 13 enclosures over 300 ppm</b>. The two that stay below are the sealed RX drawers, and nothing in the cycle can reach them.</div>''')
 
 P.append(fig('schematic','Fig. 5 \u2014 Schematic of the cabinet as it runs today and with every recommended part in place. Not to scale; the measured results are in the charts below.'))
