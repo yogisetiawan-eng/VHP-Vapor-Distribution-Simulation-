@@ -236,9 +236,9 @@
  </figure>
  <div class="flag">
   <p style="margin-top:0"><b>The two RX drawer compartments cannot reach 300 ppm, and not by any cycle setting.</b>
-     They sit at 0.06 and 0.17 of the concentration in the air immediately around them, because at 5 mm the CAD
+     They sit at 0.06 and 0.20 of the concentration in the air immediately around them, because at 5 mm the CAD
      gives them no opening at all — 99 and 78 litres of sealed volume, a fifth of the cabinet's air. To reach
-     300 ppm inside them through those ratios you would need 6100 and 2000 ppm outside, which is past the
+     300 ppm inside them through those ratios you would need about 4700 and 1500 ppm outside, which is past the
      condensation limit at any temperature the cabinet could run at.</p>
   <p style="margin-bottom:0">The three changes that would reach them, in increasing order of work:
      <b>take the drawer contents out</b> and treat them in the open chamber; <b>fit a feed duct</b> through a
@@ -581,9 +581,11 @@
      saturated, so most of the extra peroxide condenses within centimetres of the inlet — which is exactly what
      the earlier test showed: 1.7× the peroxide, ×1.10 in every box, 2.3× the liquid on the walls. Open the
      blower to 60 m³/h and the same feed enters diluted and below saturation, and it stays as vapour.</p>
-  <p>Raising the blower does one more thing, which was a surprise. The stronger inlet jet at the top right
-     drives air <i>through</i> the upper enclosures. The left imager's ratio to the air around it went from 0.27
-     to 0.68 on blower speed alone — more than any fan placement managed.</p>
+  <p>Opening the blower does one more thing, which is easy to miss: it <b>cuts the condensate</b>. With the
+     ports swapped and nothing else changed, taking the blower from 10 to 60 m³/h raised the open chamber from
+     264 to 298 ppm while the liquid film at 15 minutes fell from 5.1 g to 1.8 g. That is the mechanism made
+     visible — peroxide that used to land at the inlet now stays in the air. What it does <i>not</i> do is help
+     the left imager: that box went 106 → 99 ppm, which is what part 5 is for.</p>
   <figure>
   <svg viewBox="0 0 780 328" width="100%" role="img" aria-label="Effect of injecting 1.7 times more peroxide on each box and on condensate">
 <rect width="780" height="328" fill="#fff"/>
@@ -655,11 +657,12 @@
      left-hand one is not. A 60 mm fan pushing into the slot the housing already has fixes just that one box.</p>
   <p>With everything else in place the cabinet has exactly one weak point left. The supply port is at the top
      <i>right</i>, and the left imager sits in the return side of the ceiling flow: measured in the swapped-port
-     run, the air immediately outside it is 291 ppm and the air inside only 106, a ratio of 0.36, while the right
-     imager runs at 0.82. The two housings are not different in their openings — at 5 mm the CAD gives the left
+     run, the air immediately outside it is 266 ppm and the air inside only 106, a ratio of 0.40, while the right
+     imager runs at 0.97. The two housings are not different in their openings — at 5 mm the CAD gives the left
      one a 225 cm² rear slot and the right one only 2.5 cm². The difference is entirely the flow outside them.</p>
-  <p>Opening the blower already helps that box more than any fan placement did, lifting its ratio from 0.27 to
-     0.68. The small fan takes it the rest of the way. Run without it, everything else unchanged, the left imager
+  <p>The housing's <b>exchange ratio</b> — what it holds inside divided by the air just outside it — is the
+     number that matters, and nothing but the fan moves it: 0.36 today, 0.40 with the hoses swapped, 0.31 with
+     the blower open, 0.32 with the injection raised, and <b>0.79</b> with the fan. Run without it, everything else unchanged, the left imager
      holds <b>192 ppm</b>; with it, <b>460 ppm</b>. It is the one part of the recommendation that needs power
      inside the chamber, and it is worth it: without it the cabinet misses the 300 ppm target in a box that is
      not sealed, which is the one kind of miss there is no excuse for.</p>
@@ -736,8 +739,8 @@
       it reports the chamber honestly — but at 1.7 mL/min it is much closer to the 1000 ppm ceiling.</td></tr>
   <tr><td>Max / safe concentration</td><td>1000 ppm / 1 ppm</td><td>Unchanged.</td></tr>
   <tr><td>Blower speed</td><td><b>≈ 60 m³/h</b></td><td><b>Changed</b> from speed 1 (≈ 10 m³/h). It carries the
-      higher injection rate without supersaturating the nozzle, and it also lifted the left imager's internal
-      exchange ratio from 0.27 to 0.68 — more than any fan placement managed.</td></tr>
+      higher injection rate without supersaturating the nozzle. Tested on its own it also cut the liquid film at
+      15 minutes from 5.1 g to 1.8 g, because the feed no longer condenses at the inlet.</td></tr>
 
   <tr><td class="g" colspan="3">Port connection — <b>changed</b></td></tr>
   <tr><td>Vapour supply hose</td><td><b>upper port</b><br>top right, z 1522 mm</td><td>The return port today.
@@ -778,7 +781,7 @@
      the CAD leaves out — drawer slides, cable entries, panel seams — and they can be modelled and treated
      properly. If they do not, nothing short of a cabinet change reaches them.</p>
   <p style="margin-bottom:0"><b>What a cabinet change would have to be.</b> To put 300 ppm inside RX Supply on the
-     recommended settings the open chamber would have to reach about 6100 ppm, and RX Waste about 2000 — both far
+     recommended settings the open chamber would have to reach about 4700 ppm, and RX Waste about 1500 — both far
      past what the air can hold and past the 1000 ppm ceiling. The three honest options are to empty the drawers
      and treat their contents in the open chamber, to run a feed duct in through a new port, or to cut a permanent
      vent. All three are changes to the cabinet, which is outside what was allowed for this study.</p>

@@ -1,5 +1,5 @@
 {
- "note": "Mean H2O2 concentration in ppm inside each enclosure at t = 900 s of the IS FLO cycle. A1 = cabinet as built (built-in fans only). FAN2 = two added floor fans. DUCT = FAN2 + one sealed feed hose per imager. PIPE = FAN2 + inlet guide pipe discharging at z 1626 mm . PIPE0 = inlet pipe with no floor fans (dt=5 screening run). RX rows assume a 125 x 25 mm slot that the CAD does not contain. SWAP = Puroxia IN and OUT ports exchanged (IN top right z 1522, OUT bottom left z 140) with the two floor fans; this is the recommended configuration. SWAPL = swap with the supply moved to the top left wall (diagnostic). S300 = swapped ports + floor fans with the blower at 40 m3/h and 1.2/1.0 mL/min. FINAL = S300 + a 60 mm fan behind the left imager. MAX25 = swapped ports + two floor fans + left-imager fan, blower 60 m3/h, 1.7/1.4 mL/min, 25 C - the recommended configuration. MAX30 = the same at 30 C. MAXNF = MAX25 without the left-imager fan.",
+ "note": "Mean H2O2 concentration in ppm inside each enclosure at t = 900 s of the IS FLO cycle. A1 = cabinet as built (built-in fans only). FAN2 = two added floor fans. DUCT = FAN2 + one sealed feed hose per imager. PIPE = FAN2 + inlet guide pipe discharging at z 1626 mm . PIPE0 = inlet pipe with no floor fans (dt=5 screening run). RX rows assume a 125 x 25 mm slot that the CAD does not contain. SWAP = Puroxia IN and OUT ports exchanged (IN top right z 1522, OUT bottom left z 140) with the two floor fans; this is the recommended configuration. SWAPL = swap with the supply moved to the top left wall (diagnostic). S300 = swapped ports + floor fans with the blower at 40 m3/h and 1.2/1.0 mL/min. FINAL = S300 + a 60 mm fan behind the left imager. MAX25 = swapped ports + two floor fans + left-imager fan, blower 60 m3/h, 1.7/1.4 mL/min, 25 C - the recommended configuration. MAX30 = the same at 30 C. MAXNF = MAX25 without the left-imager fan. SWAPB = swapped ports + floor fans with the blower at 60 m3/h and the injection left at 0.7/0.5 mL/min; it isolates the blower, so A1 -> FAN2 -> SWAP -> SWAPB -> MAXNF -> MAX25 -> MAX30 is a chain in which each case differs from the one before it in exactly one thing.",
  "snapshot_s": 900,
  "ppm": {
   "RX_supply": {
@@ -14,7 +14,8 @@
    "FINAL": 9,
    "MAXNF": 57,
    "MAX25": 31,
-   "MAX30": 34
+   "MAX30": 34,
+   "SWAPB": 31
   },
   "RX_waste": {
    "A1": 1,
@@ -28,7 +29,8 @@
    "FINAL": 94,
    "MAXNF": 110,
    "MAX25": 109,
-   "MAX30": 122
+   "MAX30": 122,
+   "SWAPB": 58
   },
   "dislodger_1": {
    "A1": 26,
@@ -42,7 +44,8 @@
    "FINAL": 286,
    "MAXNF": 365,
    "MAX25": 350,
-   "MAX30": 386
+   "MAX30": 386,
+   "SWAPB": 188
   },
   "bot_block_239": {
    "A1": 69,
@@ -56,7 +59,8 @@
    "FINAL": 295,
    "MAXNF": 345,
    "MAX25": 394,
-   "MAX30": 439
+   "MAX30": 439,
+   "SWAPB": 180
   },
   "dislodger_2": {
    "A1": 93,
@@ -70,7 +74,8 @@
    "FINAL": 302,
    "MAXNF": 405,
    "MAX25": 466,
-   "MAX30": 511
+   "MAX30": 511,
+   "SWAPB": 210
   },
   "bot_block_238": {
    "A1": 229,
@@ -84,7 +89,8 @@
    "FINAL": 344,
    "MAXNF": 393,
    "MAX25": 438,
-   "MAX30": 489
+   "MAX30": 489,
+   "SWAPB": 205
   },
   "mid_block": {
    "A1": 185,
@@ -98,7 +104,8 @@
    "FINAL": 308,
    "MAXNF": 394,
    "MAX25": 364,
-   "MAX30": 405
+   "MAX30": 405,
+   "SWAPB": 206
   },
   "imager_L": {
    "A1": 72,
@@ -112,7 +119,8 @@
    "FINAL": 221,
    "MAXNF": 192,
    "MAX25": 460,
-   "MAX30": 512
+   "MAX30": 512,
+   "SWAPB": 99
   },
   "mediawarmer_1": {
    "A1": 93,
@@ -126,7 +134,8 @@
    "FINAL": 381,
    "MAXNF": 591,
    "MAX25": 552,
-   "MAX30": 612
+   "MAX30": 612,
+   "SWAPB": 304
   },
   "mediawarmer_2": {
    "A1": 53,
@@ -140,7 +149,8 @@
    "FINAL": 440,
    "MAXNF": 585,
    "MAX25": 513,
-   "MAX30": 568
+   "MAX30": 568,
+   "SWAPB": 298
   },
   "imager_R": {
    "A1": 131,
@@ -154,7 +164,8 @@
    "FINAL": 487,
    "MAXNF": 631,
    "MAX25": 601,
-   "MAX30": 650
+   "MAX30": 650,
+   "SWAPB": 308
   },
   "pc_L": {
    "A1": 100,
@@ -168,7 +179,8 @@
    "FINAL": 375,
    "MAXNF": 664,
    "MAX25": 600,
-   "MAX30": 653
+   "MAX30": 653,
+   "SWAPB": 350
   },
   "pc_R": {
    "A1": 199,
@@ -182,7 +194,8 @@
    "FINAL": 580,
    "MAXNF": 716,
    "MAX25": 708,
-   "MAX30": 791
+   "MAX30": 791,
+   "SWAPB": 370
   }
  },
  "chamber": {
@@ -198,7 +211,8 @@
    "FINAL": 473,
    "MAXNF": 576,
    "MAX25": 567,
-   "MAX30": 628
+   "MAX30": 628,
+   "SWAPB": 298
   },
   "mean_ppm": {
    "A1": 184,
@@ -211,7 +225,8 @@
    "FINAL": 351,
    "MAXNF": 434,
    "MAX25": 451,
-   "MAX30": 501
+   "MAX30": 501,
+   "SWAPB": 226
   },
   "frac_below_half": {
    "A1": 0.132,
@@ -232,7 +247,8 @@
    "FINAL": 221,
    "MAXNF": 192,
    "MAX25": 350,
-   "MAX30": 386
+   "MAX30": 386,
+   "SWAPB": 99
   },
   "frac_below_300_ppm": {
    "A1": 0.777,
@@ -241,7 +257,8 @@
    "FINAL": 0.09,
    "MAXNF": 0.058,
    "MAX25": 0.052,
-   "MAX30": 0.032
+   "MAX30": 0.032,
+   "SWAPB": 0.506
   },
   "open_10th_pct_ppm": {
    "A1": 95,
@@ -263,7 +280,8 @@
    "FINAL": 8.8,
    "MAXNF": 13.8,
    "MAX25": 12.4,
-   "MAX30": 8.7
+   "MAX30": 8.7,
+   "SWAPB": 1.8
   }
  },
  "height_profile_PIPE": {
@@ -315,7 +333,8 @@
   "FINAL": 366,
   "MAXNF": 520,
   "MAX25": 518,
-  "MAX30": 576
+  "MAX30": 576,
+  "SWAPB": 271
  },
  "puroxia_sensor_ratio_to_chamber_mean": {
   "A1": 1.24,
@@ -354,18 +373,42 @@
  },
  "inside_outside_ratio_MAX25": {
   "RX_supply": 0.06,
-  "RX_waste": 0.17,
-  "imager_L": 0.68,
-  "imager_L_no_fan": 0.27,
-  "dislodger_1": 0.55,
+  "RX_waste": 0.2,
+  "imager_L": 0.79,
+  "imager_R": 1.06,
+  "pc_R": 1.25,
+  "pc_L": 1.11,
+  "mid_block": 0.94,
+  "bot_block_238": 0.91,
+  "bot_block_239": 0.81,
+  "dislodger_1": 0.58,
+  "dislodger_2": 0.82,
+  "mediawarmer_1": 1.07,
+  "mediawarmer_2": 0.95
+ },
+ "imager_L_exchange_ratio": {
+  "note": "box mean / mean of a 120 mm shell of air around the box, t=900 s",
+  "A1": 0.36,
+  "SWAP": 0.4,
+  "SWAPL": 0.44,
+  "SWAPB": 0.31,
+  "MAXNF": 0.32,
+  "MAX25": 0.79,
+  "MAX30": 0.79
+ },
+ "inside_outside_ratio_MAXNF": {
+  "RX_supply": 0.12,
+  "RX_waste": 0.2,
+  "imager_L": 0.32,
+  "imager_R": 1.17,
+  "pc_R": 1.22,
+  "pc_L": 1.28,
+  "mid_block": 1.01,
+  "bot_block_238": 0.87,
   "bot_block_239": 0.75,
-  "mid_block": 0.78,
-  "bot_block_238": 0.82,
-  "dislodger_2": 0.73,
-  "mediawarmer_1": 0.9,
-  "mediawarmer_2": 0.82,
-  "imager_R": 0.87,
-  "pc_L": 0.86,
-  "pc_R": 0.99
+  "dislodger_1": 0.64,
+  "dislodger_2": 0.76,
+  "mediawarmer_1": 1.17,
+  "mediawarmer_2": 1.07
  }
 }

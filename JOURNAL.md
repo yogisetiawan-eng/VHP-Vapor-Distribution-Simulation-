@@ -6,6 +6,15 @@ A dated log of what was done, decided and learned. Newest at the top.
 
 ---
 
+### 2026-12-17 · The solution presented one change at a time, and two numbers corrected
+- Yose: *"update proposed solution include visualization in journal ... make sure it easy to understand apple to apple before and after"*.
+- Ran the one case that was missing to make the chain strictly one-change-at-a-time: **SWAPB** = swapped ports + floor fans + blower 60 m³/h with the injection left at 0.7 / 0.5 mL/min. The chain is now A1 → FAN2 → SWAP → SWAPB → MAXNF → MAX25 → MAX30, each case differing from the one before it in exactly one thing.
+- **Found (SWAPB):** opening the blower alone lifts the open chamber 264 → 298 ppm and cuts the condensate from 5.1 g to **1.8 g** — the clearest evidence that the old failure was the nozzle supersaturating, not the chamber filling.
+- **Correction.** An earlier draft credited the blower with lifting the left imager's exchange ratio from 0.27 to 0.68. That was wrong: 0.68 was MAX25, which already has the small fan. Measured consistently (box mean over a 120 mm shell of air around the box), the left imager sits at 0.36 today, 0.40 with the hoses swapped, 0.31 with the blower open, 0.32 with the injection raised — and **0.79** with the fan. Nothing but the fan moves it. SWAPB shows the blower actually leaves that box flat, 106 → 99 ppm.
+- **Correction.** The RX drawer figures are now quoted on the same 120 mm shell: ratios **0.06 and 0.20**, so reaching 300 ppm inside them needs about **4700** and **1500 ppm** in the open chamber, not the 6100 and 2000 quoted earlier. The conclusion is unchanged — both are past the condensation limit and past the 1000 ppm cut-out.
+- Journal section 9 rewritten as "The solution, step by step": a schematic, a chain chart, and one apples-to-apples panel per improvement, all thirteen enclosures on the same 0–800 ppm scale. The old Milestone 2 plan is kept, collapsed, as a record of what was predicted.
+- Chart generators: `scripts/m2/mkjournal.py` (SVGs), `scripts/m2/mkjournal_html.py` (section HTML from the run outputs), `scripts/m2/splice_journal.py`.
+
 ### 2026-12-17 · 300 ppm everywhere: open the blower, raise the peroxide, add one more fan
 - Yose set a target: *"lets set the minimum ppm become 300 ppm for entire area ... be honest and say if any location is not solvable without crazy changes"*.
 - **The swap alone does not reach it.** With the ports swapped the open chamber sits at 264 ppm and most enclosures between 100 and 300. The fix for *where* the vapour goes does nothing for *how much* there is.

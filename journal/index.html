@@ -101,19 +101,24 @@ ol.refs li{margin:4px 0}
 <a class="l2" href="#behaves">6.4 What the model must capture</a>
 <a href="#trust">7. Assumptions and trust</a>
 <a href="#open">8. Open questions</a>
-<a href="#m2">9. Next: Milestone 2 plan</a>
-<a class="l2" href="#m2-levers">9.1 Knobs and their effect</a>
-<a class="l2" href="#m2-zones">9.2 Fix per dead zone</a>
-<a class="l2" href="#m2-auto">9.3 Autotune</a>
-<a class="l2" href="#m2-cases">9.4 The six cases</a>
-<a class="l2" href="#m2-done">9.5 How we will know</a>
+<a href="#m2">9. The solution, step by step</a>
+<a class="l2" href="#m2-chain">9.1 One change at a time</a>
+<a class="l2" href="#m2-s1">9.2 Step 1 · floor fans</a>
+<a class="l2" href="#m2-s2">9.3 Step 2 · swap the hoses</a>
+<a class="l2" href="#m2-s3">9.4 Step 3 · open the blower</a>
+<a class="l2" href="#m2-s4">9.5 Step 4 · raise the injection</a>
+<a class="l2" href="#m2-s5">9.6 Step 5 · left-imager fan</a>
+<a class="l2" href="#m2-s6">9.7 Optional · 30 °C</a>
+<a class="l2" href="#m2-total">9.8 Everything together</a>
+<a class="l2" href="#m2-not">9.9 What is not solved</a>
+<a class="l2" href="#m2-params">9.10 Settings to run it with</a>
 <a href="#repro">10. How to reproduce</a>
 <a href="#log">11. Journal log</a>
 <a href="#gloss">12. Glossary</a>
 <a href="#refs">13. References</a>
 </aside>
 <main>
-<p><em>Research journal · rev 1 · 16 December 2026</em></p>
+<p><em>Research journal · rev 2 · 17 December 2026</em></p>
 <h1 class="title">VHP sterilisation of the instrument cabinet: where does the vapour not reach?</h1>
 <table>
 <tr><th style="width:28%">Item</th><th>Value</th></tr>
@@ -121,9 +126,9 @@ ol.refs li{margin:4px 0}
 <tr><td>Sterilant</td><td>Puroxia VHP generator, <b>IS FLO</b> profile, 35 % H₂O₂, ~25 °C cabinet</td></tr>
 <tr><td>Goal</td><td>VHP must reach <b>inside every sub-instrument box</b> (RX drawers, imagers, PCs, dislodgers, media warmers)</td></tr>
 <tr><td>Method</td><td>OpenFOAM v1912 airflow on a 1-million-cell model of the real cabinet, then a custom H₂O₂ + water vapour solver that plays the full 150-minute cycle with the Puroxia's limits, wall decomposition and condensation</td></tr>
-<tr><td>Results in this revision</td><td>Milestone 1: two full cycles, top fans <b>off</b> (A0) and <b>on</b> (A1)</td></tr>
+<tr><td>Results in this revision</td><td>Milestone 1: two full cycles, top fans <b>off</b> (A0) and <b>on</b> (A1). Milestone 2: twenty-two cases, ending in the recommended configuration of section 9.</td></tr>
 </table>
-<p style="padding:12px 16px;border-left:4px solid #1f5fa8;background:#eef4fb;border-radius:0 8px 8px 0"><b>Milestone 2 is finished. The fix is two ordinary fans standing on the chamber floor, plus one feed hose into each imager — the fans alone do not reach them.</b> <a href="../solution/">See the before-and-after walkthrough →</a></p>
+<p style="padding:12px 16px;border-left:4px solid #1f5fa8;background:#eef4fb;border-radius:0 8px 8px 0"><b>Milestone 2 is finished, and the target is 300 ppm everywhere. The fix: swap the two Puroxia hoses, stand two fans on the chamber floor, open the blower and the injection together, and add one small fan behind the left imager.</b> Each change is shown on its own in <a href="#m2">section 9</a>. <a href="../solution/">See the before-and-after walkthrough →</a></p>
 <p>Interactive 3D dead-zone view: <a href="../viewer/" target="_blank">viewer</a> · source and scripts: <a href="https://github.com/yogisetiawan-eng/VHP-Vapor-Distribution-Simulation-">GitHub repository</a></p>
 
 <!-- ===================================================== -->
@@ -428,11 +433,1085 @@ The open cabinet is sterilised well. The problem is <b>inside the closed boxes</
 <em class="cap">Table 14 — Inputs still needed.</em>
 
 <!-- ===================================================== -->
-<h1 id="m2">9. Next: Milestone 2 plan <a class="top" href="#summary">↑ top</a></h1>
-<div class="tldr"><b class="h">The plan in one minute</b>
-Milestone 1 showed that <b>geometry and airflow decide which boxes are treated</b>, while cycle settings (RH, injection, dwell) mostly change the absolute level everywhere at once. So Milestone 2 works in two layers. First, give vapour a path into each dead box (vents, open drawers, fans, HEPA coverage). Then tune the cycle settings to get the highest dose without excess condensation, using an automatic search ("autotune").</div>
-<p>Labels used below: <span class="pill p-g">M1 result</span> = shown by the Milestone 1 simulation. <span class="pill p-y">Hypothesis</span> = an expectation based on physics or the literature, still to be tested in M2.</p>
+<h1 id="m2">9. The solution, step by step <a class="top" href="#summary">↑ top</a></h1>
+<div class="tldr"><b class="h">The whole fix in one minute</b>
+Five changes, each one tested on its own. <b>Swap the two Puroxia hoses</b> so the cabinet is fed at the top and drained at the bottom; <b>stand two ordinary fans on the floor</b> blowing up; <b>open the Puroxia blower</b> from about 10 to 60 m³/h; <b>raise the injection</b> from 0.7 / 0.5 to 1.7 / 1.4 mL/min; and add <b>one 60 mm fan behind the left imager</b>. Together they take the cabinet from an open-chamber level of 216 ppm to 567 ppm and the worst enclosure from 26 ppm to 350 ppm, with <b>11 of the 13 enclosures over 300 ppm</b>. The two that stay below are the sealed RX drawers, and nothing in the cycle can reach them.</div>
 
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 470" width="100%" role="img" aria-label="Schematic of the cabinet with all recommended parts in place, not to scale">
+<rect width="860" height="470" fill="#fff"/>
+<defs><marker id="jar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#d97706"/></marker><marker id="jab" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#257de0"/></marker></defs>
+<text x="220.0" y="44" fill="#16202b" font-size="13.5" font-weight="700" text-anchor="middle">Today</text>
+<rect x="70" y="58" width="300" height="370" fill="#f7f9fb" stroke="#5d6b7a" stroke-width="1.6" rx="4"/>
+<rect x="78" y="66" width="284" height="34" fill="#eef3f8" stroke="#c7d3de"/>
+<text x="220.0" y="88" fill="#5d6b7a" font-size="11" text-anchor="middle">HEPA + 4 built-in fans (100%)</text>
+<rect x="91" y="154" width="120" height="38" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="151" y="177" fill="#5d6b7a" font-size="10.5" text-anchor="middle">imager L</text>
+<rect x="229" y="154" width="120" height="38" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="289" y="177" fill="#5d6b7a" font-size="10.5" text-anchor="middle">imager R</text>
+<rect x="91" y="204" width="120" height="32" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="151" y="224" fill="#5d6b7a" font-size="10.5" text-anchor="middle">PC L</text>
+<rect x="229" y="204" width="120" height="32" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="289" y="224" fill="#5d6b7a" font-size="10.5" text-anchor="middle">PC R</text>
+<rect x="91" y="255" width="258" height="32" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="220" y="275" fill="#5d6b7a" font-size="10.5" text-anchor="middle">shelf blocks</text>
+<rect x="91" y="296" width="120" height="38" fill="#fdeeee" stroke="#b91c1c" stroke-dasharray='4 3' rx="3"/>
+<text x="151" y="319" fill="#b91c1c" font-size="10.5" text-anchor="middle">RX Supply</text>
+<rect x="229" y="296" width="120" height="38" fill="#fdeeee" stroke="#b91c1c" stroke-dasharray='4 3' rx="3"/>
+<text x="289" y="319" fill="#b91c1c" font-size="10.5" text-anchor="middle">RX Waste</text>
+<circle cx="92" cy="410" r="7" fill="#f47230"/>
+<text x="104" y="414" fill="#f47230" font-size="11" font-weight="600">IN — vapour, 140 mm</text>
+<circle cx="348" cy="74" r="7" fill="#9333ea"/>
+<text x="336" y="78" fill="#7e22ce" font-size="11" font-weight="600" text-anchor="end">OUT — return, 1522 mm</text>
+<text x="640.0" y="44" fill="#16202b" font-size="13.5" font-weight="700" text-anchor="middle">Recommended</text>
+<rect x="490" y="58" width="300" height="370" fill="#f7f9fb" stroke="#5d6b7a" stroke-width="1.6" rx="4"/>
+<rect x="498" y="66" width="284" height="34" fill="#eef3f8" stroke="#c7d3de"/>
+<text x="640.0" y="88" fill="#5d6b7a" font-size="11" text-anchor="middle">HEPA + 4 built-in fans (100%)</text>
+<rect x="511" y="154" width="120" height="38" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="571" y="177" fill="#5d6b7a" font-size="10.5" text-anchor="middle">imager L</text>
+<rect x="649" y="154" width="120" height="38" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="709" y="177" fill="#5d6b7a" font-size="10.5" text-anchor="middle">imager R</text>
+<rect x="511" y="204" width="120" height="32" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="571" y="224" fill="#5d6b7a" font-size="10.5" text-anchor="middle">PC L</text>
+<rect x="649" y="204" width="120" height="32" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="709" y="224" fill="#5d6b7a" font-size="10.5" text-anchor="middle">PC R</text>
+<rect x="511" y="255" width="258" height="32" fill="#fff" stroke="#9fb0c0"  rx="3"/>
+<text x="640" y="275" fill="#5d6b7a" font-size="10.5" text-anchor="middle">shelf blocks</text>
+<rect x="511" y="296" width="120" height="38" fill="#fdeeee" stroke="#b91c1c" stroke-dasharray='4 3' rx="3"/>
+<text x="571" y="319" fill="#b91c1c" font-size="10.5" text-anchor="middle">RX Supply</text>
+<rect x="649" y="296" width="120" height="38" fill="#fdeeee" stroke="#b91c1c" stroke-dasharray='4 3' rx="3"/>
+<text x="709" y="319" fill="#b91c1c" font-size="10.5" text-anchor="middle">RX Waste</text>
+<circle cx="768" cy="74" r="7" fill="#257de0"/>
+<text x="756" y="78" fill="#257de0" font-size="11" font-weight="600" text-anchor="end">IN — vapour, 1522 mm</text>
+<circle cx="512" cy="410" r="7" fill="#9333ea"/>
+<text x="524" y="414" fill="#7e22ce" font-size="11" font-weight="600">OUT — return, 140 mm</text>
+<line x1="556" y1="400" x2="556" y2="370" stroke="#d97706" stroke-width="3" marker-end="url(#jar)"/>
+<line x1="700" y1="400" x2="700" y2="370" stroke="#d97706" stroke-width="3" marker-end="url(#jar)"/>
+<text x="640.0" y="396" fill="#b45309" font-size="10.5" text-anchor="middle">two floor fans, blowing up</text>
+<line x1="481" y1="173" x2="507" y2="173" stroke="#d97706" stroke-width="3" marker-end="url(#jar)"/>
+<text x="479" y="165" fill="#b45309" font-size="10" text-anchor="end">60 mm fan into</text>
+<text x="479" y="185" fill="#b45309" font-size="10" text-anchor="end">imager L</text>
+<text x="430.0" y="462" fill="#5d6b7a" font-size="11" text-anchor="middle">Schematic — simplified and not to scale. Red dashed boxes are the two sealed RX compartments. The measured results are in the charts.</text>
+</svg></figure>
+<em class="cap">Fig. 5 — Schematic of the cabinet as it runs today and with every recommended part in place. Not to scale; the measured results are in the charts below.</em>
+
+
+<h2 id="m2-chain">9.1 One change at a time</h2>
+<p>Each panel below compares two full simulations that differ in <b>exactly one thing</b>. Every panel uses
+the same thirteen enclosures in the same order and the same 0–800 ppm scale, so the panels can be read
+against each other as well as within themselves. The bars are the mean H₂O₂ concentration in the air
+<i>inside</i> each enclosure, 15 minutes into the cycle — the point by which the pattern is fixed
+(section 5.6).</p>
+
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 370" width="100%" role="img" aria-label="Open-chamber median and worst enclosure concentration after each improvement is added in turn">
+<rect width="860" height="370" fill="#fff"/>
+<text x="70" y="18" fill="#16202b" font-size="14" font-weight="700">Each improvement added in turn — one change at a time</text>
+<text x="70" y="36" fill="#5d6b7a" font-size="12">ppm at 15 min. Every point is a separate simulation; each differs from the one before it in exactly one thing.</text>
+<line x1="70" y1="292.0" x2="692" y2="292.0" stroke="#e3e8ee"/>
+<text x="62" y="296.0" fill="#5d6b7a" font-size="11" text-anchor="end">0</text>
+<line x1="70" y1="258.3" x2="692" y2="258.3" stroke="#e3e8ee"/>
+<text x="62" y="262.3" fill="#5d6b7a" font-size="11" text-anchor="end">100</text>
+<line x1="70" y1="224.6" x2="692" y2="224.6" stroke="#e3e8ee"/>
+<text x="62" y="228.6" fill="#5d6b7a" font-size="11" text-anchor="end">200</text>
+<line x1="70" y1="190.9" x2="692" y2="190.9" stroke="#e3e8ee"/>
+<text x="62" y="194.9" fill="#5d6b7a" font-size="11" text-anchor="end">300</text>
+<line x1="70" y1="157.1" x2="692" y2="157.1" stroke="#e3e8ee"/>
+<text x="62" y="161.1" fill="#5d6b7a" font-size="11" text-anchor="end">400</text>
+<line x1="70" y1="123.4" x2="692" y2="123.4" stroke="#e3e8ee"/>
+<text x="62" y="127.4" fill="#5d6b7a" font-size="11" text-anchor="end">500</text>
+<line x1="70" y1="89.7" x2="692" y2="89.7" stroke="#e3e8ee"/>
+<text x="62" y="93.7" fill="#5d6b7a" font-size="11" text-anchor="end">600</text>
+<line x1="70" y1="56.0" x2="692" y2="56.0" stroke="#e3e8ee"/>
+<text x="62" y="60.0" fill="#5d6b7a" font-size="11" text-anchor="end">700</text>
+<line x1="70" y1="190.9" x2="692" y2="190.9" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="76" y="183.9" fill="#b91c1c" font-size="11" font-weight="600">300 ppm target</text>
+<polyline points="114.4,219.1 203.3,235.5 292.1,203.0 381.0,191.5 469.9,98.0 558.7,101.0 647.6,80.2" fill="none" stroke="#257de0" stroke-width="2.5"/>
+<circle cx="114.4" cy="219.1" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.6"/>
+<text x="114.4" y="209.1" fill="#257de0" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">216</text>
+<circle cx="203.3" cy="235.5" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.6"/>
+<text x="203.3" y="225.5" fill="#257de0" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">168</text>
+<circle cx="292.1" cy="203.0" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.6"/>
+<text x="292.1" y="193.0" fill="#257de0" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">264</text>
+<circle cx="381.0" cy="191.5" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.6"/>
+<text x="381.0" y="181.5" fill="#257de0" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">298</text>
+<circle cx="469.9" cy="98.0" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.6"/>
+<text x="469.9" y="88.0" fill="#257de0" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">576</text>
+<circle cx="558.7" cy="101.0" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.6"/>
+<text x="558.7" y="91.0" fill="#257de0" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">567</text>
+<circle cx="647.6" cy="80.2" r="4.5" fill="#257de0" stroke="#fff" stroke-width="1.6"/>
+<text x="647.6" y="70.2" fill="#257de0" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">628</text>
+<text x="700" y="84.2" fill="#257de0" font-size="11.5" font-weight="600">Open chamber</text>
+<polyline points="114.4,283.4 203.3,279.7 292.1,256.2 381.0,258.7 469.9,227.2 558.7,173.9 647.6,161.9" fill="none" stroke="#f47230" stroke-width="2.5"/>
+<circle cx="114.4" cy="283.4" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.6"/>
+<text x="114.4" y="301.4" fill="#f47230" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">26</text>
+<circle cx="203.3" cy="279.7" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.6"/>
+<text x="203.3" y="297.7" fill="#f47230" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">36</text>
+<circle cx="292.1" cy="256.2" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.6"/>
+<text x="292.1" y="274.2" fill="#f47230" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">106</text>
+<circle cx="381.0" cy="258.7" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.6"/>
+<text x="381.0" y="276.7" fill="#f47230" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">99</text>
+<circle cx="469.9" cy="227.2" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.6"/>
+<text x="469.9" y="245.2" fill="#f47230" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">192</text>
+<circle cx="558.7" cy="173.9" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.6"/>
+<text x="558.7" y="191.9" fill="#f47230" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">350</text>
+<circle cx="647.6" cy="161.9" r="4.5" fill="#f47230" stroke="#fff" stroke-width="1.6"/>
+<text x="647.6" y="179.9" fill="#f47230" font-size="11.5" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">386</text>
+<text x="700" y="165.9" fill="#f47230" font-size="11.5" font-weight="600">Worst enclosure</text>
+<text x="114.4" y="312.0" fill="#16202b" font-size="11.5" text-anchor="middle" font-weight="600">Today</text>
+<text x="114.4" y="325.0" fill="#5d6b7a" font-size="10.5" text-anchor="middle" font-weight="400">as built</text>
+<text x="114.4" y="350.0" fill="#5d6b7a" font-size="11" text-anchor="middle">0/13 over 300</text>
+<text x="203.3" y="312.0" fill="#16202b" font-size="11.5" text-anchor="middle" font-weight="600">+ two floor fans</text>
+<text x="203.3" y="325.0" fill="#5d6b7a" font-size="10.5" text-anchor="middle" font-weight="400">same ports, same cycle</text>
+<text x="203.3" y="350.0" fill="#5d6b7a" font-size="11" text-anchor="middle">0/13 over 300</text>
+<text x="292.1" y="312.0" fill="#16202b" font-size="11.5" text-anchor="middle" font-weight="600">+ swap the hoses</text>
+<text x="292.1" y="325.0" fill="#5d6b7a" font-size="10.5" text-anchor="middle" font-weight="400">feed at the top</text>
+<text x="292.1" y="350.0" fill="#5d6b7a" font-size="11" text-anchor="middle">1/13 over 300</text>
+<text x="381.0" y="312.0" fill="#16202b" font-size="11.5" text-anchor="middle" font-weight="600">+ open the blower</text>
+<text x="381.0" y="325.0" fill="#5d6b7a" font-size="10.5" text-anchor="middle" font-weight="400">10 → 60 m³/h</text>
+<text x="381.0" y="350.0" fill="#5d6b7a" font-size="11" text-anchor="middle">4/13 over 300</text>
+<text x="469.9" y="312.0" fill="#16202b" font-size="11.5" text-anchor="middle" font-weight="600">+ raise injection</text>
+<text x="469.9" y="325.0" fill="#5d6b7a" font-size="10.5" text-anchor="middle" font-weight="400">1.7 / 1.4 mL/min</text>
+<text x="469.9" y="350.0" fill="#5d6b7a" font-size="11" text-anchor="middle">10/13 over 300</text>
+<text x="558.7" y="312.0" fill="#16202b" font-size="11.5" text-anchor="middle" font-weight="600">+ left-imager fan</text>
+<text x="558.7" y="325.0" fill="#5d6b7a" font-size="10.5" text-anchor="middle" font-weight="400">the recommendation</text>
+<text x="558.7" y="350.0" fill="#15803d" font-size="11" text-anchor="middle">11/13 over 300</text>
+<text x="647.6" y="312.0" fill="#16202b" font-size="11.5" text-anchor="middle" font-weight="600">+ warm to 30 °C</text>
+<text x="647.6" y="325.0" fill="#5d6b7a" font-size="10.5" text-anchor="middle" font-weight="400">optional</text>
+<text x="647.6" y="350.0" fill="#15803d" font-size="11" text-anchor="middle">11/13 over 300</text>
+</svg></figure>
+<em class="cap">Fig. 6 — The chain of simulations. Each point adds one change to the point before it. The open chamber is the median of the free air; the worst enclosure excludes the two sealed RX drawers.</em>
+
+
+<table>
+<tr><th>#</th><th>Case</th><th>What it adds</th><th class="n">Open chamber</th><th class="n">Worst enclosure</th><th class="n">Over 300 ppm</th></tr>
+<tr><td>0</td><td><b>A1</b></td><td>the cabinet as it runs today</td><td class="n">216</td><td class="n">26</td><td class="n">0 / 13</td></tr>
+<tr><td>1</td><td><b>FAN2</b></td><td>+ two floor fans</td><td class="n">168</td><td class="n">36</td><td class="n">0 / 13</td></tr>
+<tr><td>2</td><td><b>SWAP</b></td><td>+ hoses swapped</td><td class="n">264</td><td class="n">106</td><td class="n">1 / 13</td></tr>
+<tr><td>3</td><td><b>SWAPB</b></td><td>+ blower 10 → 60 m³/h</td><td class="n">298</td><td class="n">99</td><td class="n">4 / 13</td></tr>
+<tr><td>4</td><td><b>MAXNF</b></td><td>+ injection 1.7 / 1.4 mL/min</td><td class="n">576</td><td class="n">192</td><td class="n">10 / 13</td></tr>
+<tr><td>5</td><td><b>MAX25</b></td><td>+ left-imager fan — <b>recommended</b></td><td class="n">567</td><td class="n">350</td><td class="n">11 / 13</td></tr>
+<tr><td>—</td><td><b>MAX30</b></td><td>the same at 30 °C (optional)</td><td class="n">628</td><td class="n">386</td><td class="n">11 / 13</td></tr>
+</table>
+<em class="cap">Table 15 — The seven simulations, in ppm at 15 minutes. Each row differs from the row above it in one thing only.</em>
+
+<h2 id="m2-s1">9.2 Step 1 — two ordinary fans on the chamber floor</h2>
+<div class="tldr"><b class="h">In plain words</b>The cabinet’s own fans only stir the top. Two fans standing on the floor, blowing upwards, stir the bottom as well, so vapour reaches the low shelves instead of sitting in the corners.</div>
+<p><b>What changes:</b> Two fans of roughly 150 mm moving about 300 m³/h each, one in each front corner of the chamber floor, both blowing straight up. Nothing else changes — same ports, same cycle, same blower.</p>
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 552" width="100%" role="img" aria-label="Step 1 · two fans on the floor: Today (built-in fans only) against With two floor fans added">
+<rect width="860" height="552" fill="#fff"/>
+<text x="168" y="18" fill="#16202b" font-size="14" font-weight="700">Step 1 · two fans on the floor</text>
+<rect x="168" y="28" width="11" height="11" fill="#f47230"/><text x="185" y="38" fill="#5d6b7a" font-size="12.5">Today (built-in fans only)</text>
+<rect x="498" y="28" width="11" height="11" fill="#257de0"/><text x="515" y="38" fill="#5d6b7a" font-size="12.5">With two floor fans added</text>
+<text x="168" y="54" fill="#5d6b7a" font-size="11.5">mean ppm of H₂O₂ in the air inside each enclosure, 15 min into the cycle</text>
+<rect x="168" y="74" width="204.9" height="448" fill="#fdf3f2"/>
+<line x1="304.6" y1="74" x2="304.6" y2="522" stroke="#e3e8ee"/>
+<text x="304.6" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">200</text>
+<line x1="441.2" y1="74" x2="441.2" y2="522" stroke="#e3e8ee"/>
+<text x="441.2" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">400</text>
+<line x1="577.8" y1="74" x2="577.8" y2="522" stroke="#e3e8ee"/>
+<text x="577.8" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">600</text>
+<line x1="714.3" y1="74" x2="714.3" y2="522" stroke="#e3e8ee"/>
+<text x="714.3" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">800</text>
+<text x="168" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">0</text>
+<line x1="372.9" y1="74" x2="372.9" y2="522" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="377.9" y="70" fill="#b91c1c" font-size="11" font-weight="600">300 ppm target</text>
+<text x="158" y="96" fill="#16202b" font-size="12.5" text-anchor="end">PC right</text>
+<rect x="168" y="82" width="136.2" height="9" rx="2" fill="#f47230"/>
+<text x="310.2" y="90" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">199</text>
+<rect x="168" y="94" width="93.6" height="9" rx="2" fill="#257de0"/>
+<text x="267.6" y="102" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">137</text>
+<text x="750" y="99" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="99" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-62</text>
+<text x="158" y="130" fill="#16202b" font-size="12.5" text-anchor="end">Imager right</text>
+<rect x="168" y="116" width="89.2" height="9" rx="2" fill="#f47230"/>
+<text x="263.2" y="124" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">131</text>
+<rect x="168" y="128" width="59.2" height="9" rx="2" fill="#257de0"/>
+<text x="233.2" y="136" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">87</text>
+<text x="750" y="133" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="133" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-44</text>
+<text x="158" y="164" fill="#16202b" font-size="12.5" text-anchor="end">PC left</text>
+<rect x="168" y="150" width="68.4" height="9" rx="2" fill="#f47230"/>
+<text x="242.4" y="158" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">100</text>
+<rect x="168" y="162" width="61.0" height="9" rx="2" fill="#257de0"/>
+<text x="235.0" y="170" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">89</text>
+<text x="750" y="167" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="167" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">-11</text>
+<text x="158" y="198" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 1</text>
+<rect x="168" y="184" width="63.5" height="9" rx="2" fill="#f47230"/>
+<text x="237.5" y="192" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">93</text>
+<rect x="168" y="196" width="91.8" height="9" rx="2" fill="#257de0"/>
+<text x="265.8" y="204" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">134</text>
+<text x="750" y="201" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="201" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+41</text>
+<text x="158" y="232" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 2</text>
+<rect x="168" y="218" width="36.0" height="9" rx="2" fill="#f47230"/>
+<text x="210.0" y="226" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">53</text>
+<rect x="168" y="230" width="104.3" height="9" rx="2" fill="#257de0"/>
+<text x="278.3" y="238" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">153</text>
+<text x="750" y="235" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="235" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+100</text>
+<text x="158" y="266" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 2</text>
+<rect x="168" y="252" width="63.3" height="9" rx="2" fill="#f47230"/>
+<text x="237.3" y="260" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">93</text>
+<rect x="168" y="264" width="55.7" height="9" rx="2" fill="#257de0"/>
+<text x="229.7" y="272" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">82</text>
+<text x="750" y="269" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="269" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">-11</text>
+<text x="158" y="300" fill="#16202b" font-size="12.5" text-anchor="end">Imager left</text>
+<rect x="168" y="286" width="49.2" height="9" rx="2" fill="#f47230"/>
+<text x="223.2" y="294" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">72</text>
+<rect x="168" y="298" width="37.7" height="9" rx="2" fill="#257de0"/>
+<text x="211.7" y="306" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">55</text>
+<text x="750" y="303" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="303" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-17</text>
+<text x="158" y="334" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 238</text>
+<rect x="168" y="320" width="156.7" height="9" rx="2" fill="#f47230"/>
+<text x="330.7" y="328" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">229</text>
+<rect x="168" y="332" width="188.0" height="9" rx="2" fill="#257de0"/>
+<text x="362.0" y="340" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">275</text>
+<text x="750" y="337" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="337" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+46</text>
+<text x="158" y="368" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 239</text>
+<rect x="168" y="354" width="47.1" height="9" rx="2" fill="#f47230"/>
+<text x="221.1" y="362" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">69</text>
+<rect x="168" y="366" width="199.7" height="9" rx="2" fill="#257de0"/>
+<text x="373.7" y="374" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">292</text>
+<text x="750" y="371" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="371" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+224</text>
+<text x="158" y="402" fill="#16202b" font-size="12.5" text-anchor="end">Mid shelf block</text>
+<rect x="168" y="388" width="126.3" height="9" rx="2" fill="#f47230"/>
+<text x="300.3" y="396" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">185</text>
+<rect x="168" y="400" width="100.8" height="9" rx="2" fill="#257de0"/>
+<text x="274.8" y="408" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">148</text>
+<text x="750" y="405" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="405" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-37</text>
+<text x="158" y="436" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 1</text>
+<rect x="168" y="422" width="17.5" height="9" rx="2" fill="#f47230"/>
+<text x="191.5" y="430" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">26</text>
+<rect x="168" y="434" width="24.8" height="9" rx="2" fill="#257de0"/>
+<text x="198.8" y="442" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">36</text>
+<text x="750" y="439" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="439" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">+11</text>
+<line x1="16" y1="449" x2="844" y2="449" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="158" y="470" fill="#16202b" font-size="12.5" text-anchor="end">RX Waste drawer</text>
+<rect x="168" y="456" width="1.2" height="9" rx="2" fill="#f47230"/>
+<text x="174.8" y="464" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">1</text>
+<rect x="168" y="468" width="63.7" height="9" rx="2" fill="#b91c1c"/>
+<text x="237.7" y="476" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">93</text>
+<text x="750" y="473" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="473" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+92</text>
+<text x="158" y="504" fill="#16202b" font-size="12.5" text-anchor="end">RX Supply drawer</text>
+<rect x="168" y="490" width="1.2" height="9" rx="2" fill="#f47230"/>
+<text x="174.0" y="498" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">0</text>
+<rect x="168" y="502" width="2.0" height="9" rx="2" fill="#b91c1c"/>
+<text x="176.0" y="510" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">3</text>
+<text x="750" y="507" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="507" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">+3</text>
+<text x="750" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="middle">≥300?</text>
+<text x="846" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="end">change</text>
+</svg></figure>
+<em class="cap">Fig. 7 — Step 1 in isolation: the cabinet as it runs today against the same cabinet with two floor fans added.</em>
+
+<ul><li>The bottom of the cabinet comes alive: bottom block 239 69 → <b>292</b> ppm, media warmer 2 53 → <b>153</b> ppm, RX Waste 1 → <b>93</b> ppm.</li><li>The top does <b>not</b> improve — imager left 72 → <b>55</b> ppm and imager right 131 → <b>87</b> ppm, both <i>lower</i>. The fans pull fresh vapour down and the upper housings end up breathing the return air.</li><li>The open chamber itself falls, 216 → <b>168</b> ppm: more mixing means more contact with the walls, which consume peroxide.</li></ul>
+<div class="note"><b>Honest reading:</b> on its own this step fixes the floor and costs the ceiling. It is in the recommendation because once the feed moves to the top (step 2) something has to carry the bottom, and this is what does it.</div>
+
+<h2 id="m2-s2">9.3 Step 2 — swap the two Puroxia hoses</h2>
+<div class="tldr"><b class="h">In plain words</b>Peroxide is used up as it travels, so the cabinet is always richest where the vapour comes in. Today it comes in at the floor. Feed it at the top instead and the rich end of the cabinet moves to where the instrument housings are.</div>
+<p><b>What changes:</b> The supply hose goes onto the upper port (top right, 1522 mm above the floor) and the return hose onto the lower one (bottom left, 140 mm). <b>No new part at all</b> — the cabinet already has both ports. Floor fans stay, cycle unchanged.</p>
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 552" width="100%" role="img" aria-label="Step 2 · swap the two Puroxia hoses: Floor fans, hoses as today against Floor fans + hoses swapped">
+<rect width="860" height="552" fill="#fff"/>
+<text x="168" y="18" fill="#16202b" font-size="14" font-weight="700">Step 2 · swap the two Puroxia hoses</text>
+<rect x="168" y="28" width="11" height="11" fill="#f47230"/><text x="185" y="38" fill="#5d6b7a" font-size="12.5">Floor fans, hoses as today</text>
+<rect x="498" y="28" width="11" height="11" fill="#257de0"/><text x="515" y="38" fill="#5d6b7a" font-size="12.5">Floor fans + hoses swapped</text>
+<text x="168" y="54" fill="#5d6b7a" font-size="11.5">mean ppm of H₂O₂ in the air inside each enclosure, 15 min into the cycle</text>
+<rect x="168" y="74" width="204.9" height="448" fill="#fdf3f2"/>
+<line x1="304.6" y1="74" x2="304.6" y2="522" stroke="#e3e8ee"/>
+<text x="304.6" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">200</text>
+<line x1="441.2" y1="74" x2="441.2" y2="522" stroke="#e3e8ee"/>
+<text x="441.2" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">400</text>
+<line x1="577.8" y1="74" x2="577.8" y2="522" stroke="#e3e8ee"/>
+<text x="577.8" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">600</text>
+<line x1="714.3" y1="74" x2="714.3" y2="522" stroke="#e3e8ee"/>
+<text x="714.3" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">800</text>
+<text x="168" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">0</text>
+<line x1="372.9" y1="74" x2="372.9" y2="522" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="377.9" y="70" fill="#b91c1c" font-size="11" font-weight="600">300 ppm target</text>
+<text x="158" y="96" fill="#16202b" font-size="12.5" text-anchor="end">PC right</text>
+<rect x="168" y="82" width="93.6" height="9" rx="2" fill="#f47230"/>
+<text x="267.6" y="90" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">137</text>
+<rect x="168" y="94" width="190.5" height="9" rx="2" fill="#257de0"/>
+<text x="364.5" y="102" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">279</text>
+<text x="750" y="99" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="99" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+142</text>
+<text x="158" y="130" fill="#16202b" font-size="12.5" text-anchor="end">Imager right</text>
+<rect x="168" y="116" width="59.2" height="9" rx="2" fill="#f47230"/>
+<text x="233.2" y="124" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">87</text>
+<rect x="168" y="128" width="170.0" height="9" rx="2" fill="#257de0"/>
+<text x="344.0" y="136" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">249</text>
+<text x="750" y="133" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="133" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+162</text>
+<text x="158" y="164" fill="#16202b" font-size="12.5" text-anchor="end">PC left</text>
+<rect x="168" y="150" width="61.0" height="9" rx="2" fill="#f47230"/>
+<text x="235.0" y="158" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">89</text>
+<rect x="168" y="162" width="187.0" height="9" rx="2" fill="#257de0"/>
+<text x="361.0" y="170" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">274</text>
+<text x="750" y="167" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="167" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+184</text>
+<text x="158" y="198" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 1</text>
+<rect x="168" y="184" width="91.8" height="9" rx="2" fill="#f47230"/>
+<text x="265.8" y="192" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">134</text>
+<rect x="168" y="196" width="173.2" height="9" rx="2" fill="#257de0"/>
+<text x="347.2" y="204" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">254</text>
+<text x="750" y="201" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="201" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+119</text>
+<text x="158" y="232" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 2</text>
+<rect x="168" y="218" width="104.3" height="9" rx="2" fill="#f47230"/>
+<text x="278.3" y="226" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">153</text>
+<rect x="168" y="230" width="209.0" height="9" rx="2" fill="#257de0"/>
+<text x="383.0" y="238" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">306</text>
+<text x="750" y="235" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="235" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+153</text>
+<text x="158" y="266" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 2</text>
+<rect x="168" y="252" width="55.7" height="9" rx="2" fill="#f47230"/>
+<text x="229.7" y="260" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">82</text>
+<rect x="168" y="264" width="121.2" height="9" rx="2" fill="#257de0"/>
+<text x="295.2" y="272" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">177</text>
+<text x="750" y="269" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="269" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+96</text>
+<text x="158" y="300" fill="#16202b" font-size="12.5" text-anchor="end">Imager left</text>
+<rect x="168" y="286" width="37.7" height="9" rx="2" fill="#f47230"/>
+<text x="211.7" y="294" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">55</text>
+<rect x="168" y="298" width="72.4" height="9" rx="2" fill="#257de0"/>
+<text x="246.4" y="306" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">106</text>
+<text x="750" y="303" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="303" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+51</text>
+<text x="158" y="334" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 238</text>
+<rect x="168" y="320" width="188.0" height="9" rx="2" fill="#f47230"/>
+<text x="362.0" y="328" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">275</text>
+<rect x="168" y="332" width="141.1" height="9" rx="2" fill="#257de0"/>
+<text x="315.1" y="340" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">207</text>
+<text x="750" y="337" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="337" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-69</text>
+<text x="158" y="368" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 239</text>
+<rect x="168" y="354" width="199.7" height="9" rx="2" fill="#f47230"/>
+<text x="373.7" y="362" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">292</text>
+<rect x="168" y="366" width="118.1" height="9" rx="2" fill="#257de0"/>
+<text x="292.1" y="374" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">173</text>
+<text x="750" y="371" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="371" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-120</text>
+<text x="158" y="402" fill="#16202b" font-size="12.5" text-anchor="end">Mid shelf block</text>
+<rect x="168" y="388" width="100.8" height="9" rx="2" fill="#f47230"/>
+<text x="274.8" y="396" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">148</text>
+<rect x="168" y="400" width="109.8" height="9" rx="2" fill="#257de0"/>
+<text x="283.8" y="408" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">161</text>
+<text x="750" y="405" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="405" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+13</text>
+<text x="158" y="436" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 1</text>
+<rect x="168" y="422" width="24.8" height="9" rx="2" fill="#f47230"/>
+<text x="198.8" y="430" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">36</text>
+<rect x="168" y="434" width="108.1" height="9" rx="2" fill="#257de0"/>
+<text x="282.1" y="442" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">158</text>
+<text x="750" y="439" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="439" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+122</text>
+<line x1="16" y1="449" x2="844" y2="449" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="158" y="470" fill="#16202b" font-size="12.5" text-anchor="end">RX Waste drawer</text>
+<rect x="168" y="456" width="63.7" height="9" rx="2" fill="#f47230"/>
+<text x="237.7" y="464" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">93</text>
+<rect x="168" y="468" width="26.7" height="9" rx="2" fill="#b91c1c"/>
+<text x="200.7" y="476" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">39</text>
+<text x="750" y="473" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="473" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-54</text>
+<text x="158" y="504" fill="#16202b" font-size="12.5" text-anchor="end">RX Supply drawer</text>
+<rect x="168" y="490" width="2.0" height="9" rx="2" fill="#f47230"/>
+<text x="176.0" y="498" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">3</text>
+<rect x="168" y="502" width="1.4" height="9" rx="2" fill="#b91c1c"/>
+<text x="175.4" y="510" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">2</text>
+<text x="750" y="507" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="507" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">-1</text>
+<text x="750" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="middle">≥300?</text>
+<text x="846" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="end">change</text>
+</svg></figure>
+<em class="cap">Fig. 8 — Step 2 in isolation: with the floor fans in both cases, hoses as today against hoses swapped.</em>
+
+<ul><li>Every upper housing gains: imager left 55 → <b>106</b> ppm, imager right 87 → <b>249</b> ppm, PC left 89 → <b>274</b> ppm, PC right 137 → <b>279</b> ppm.</li><li>The worst enclosure outside the RX drawers goes 36 → <b>106</b> ppm.</li><li>The open chamber goes <i>up</i>, 168 → <b>264</b> ppm — the only change tested that improves evenness without trading away concentration.</li><li>It also makes the cabinet flat: feeding high and extracting low gives one draught down through the whole volume, rather than a short circuit between two ports at the same height.</li></ul>
+<div class="note"><b>Why not a guide pipe instead?</b> A pipe from the existing low nozzle to the top of the cabinet does the same job (section 9.9 and <a href="https://github.com/yogisetiawan-eng/VHP-Vapor-Distribution-Simulation-/blob/main/docs/06-inlet-pipe.md">chapter 6</a>), but it feeds high <i>and</i> extracts high, so the cabinet goes top-heavy, and 1.8 m of unheated tube would condense vapour inside itself — which the simulation, treating the pipe as lossless, does not even penalise. The swap keeps the vapour inside the Puroxia’s own heated hose.</div>
+
+<h2 id="m2-s3">9.4 Step 3 — open the Puroxia blower</h2>
+<div class="tldr"><b class="h">In plain words</b>The generator pushes all of its peroxide through a small stream of air. That stream is already as wet as it can be, so a good part of the peroxide condenses at the nozzle instead of reaching the cabinet. Give it more air to come in on and the same peroxide arrives as vapour.</div>
+<p><b>What changes:</b> The Puroxia blower goes from speed 1 (about 10 m³/h) to about 60 m³/h. The injection rate is <b>unchanged</b> in this step, so what you see is the effect of the carrier air alone.</p>
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 552" width="100%" role="img" aria-label="Step 3 · open the Puroxia blower: Blower 10 m³/h against Blower 60 m³/h">
+<rect width="860" height="552" fill="#fff"/>
+<text x="168" y="18" fill="#16202b" font-size="14" font-weight="700">Step 3 · open the Puroxia blower</text>
+<rect x="168" y="28" width="11" height="11" fill="#f47230"/><text x="185" y="38" fill="#5d6b7a" font-size="12.5">Blower 10 m³/h</text>
+<rect x="498" y="28" width="11" height="11" fill="#257de0"/><text x="515" y="38" fill="#5d6b7a" font-size="12.5">Blower 60 m³/h</text>
+<text x="168" y="54" fill="#5d6b7a" font-size="11.5">mean ppm of H₂O₂ in the air inside each enclosure, 15 min into the cycle</text>
+<rect x="168" y="74" width="204.9" height="448" fill="#fdf3f2"/>
+<line x1="304.6" y1="74" x2="304.6" y2="522" stroke="#e3e8ee"/>
+<text x="304.6" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">200</text>
+<line x1="441.2" y1="74" x2="441.2" y2="522" stroke="#e3e8ee"/>
+<text x="441.2" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">400</text>
+<line x1="577.8" y1="74" x2="577.8" y2="522" stroke="#e3e8ee"/>
+<text x="577.8" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">600</text>
+<line x1="714.3" y1="74" x2="714.3" y2="522" stroke="#e3e8ee"/>
+<text x="714.3" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">800</text>
+<text x="168" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">0</text>
+<line x1="372.9" y1="74" x2="372.9" y2="522" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="377.9" y="70" fill="#b91c1c" font-size="11" font-weight="600">300 ppm target</text>
+<text x="158" y="96" fill="#16202b" font-size="12.5" text-anchor="end">PC right</text>
+<rect x="168" y="82" width="190.5" height="9" rx="2" fill="#f47230"/>
+<text x="364.5" y="90" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">279</text>
+<rect x="168" y="94" width="252.5" height="9" rx="2" fill="#257de0"/>
+<text x="426.5" y="102" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">370</text>
+<text x="750" y="99" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="99" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+91</text>
+<text x="158" y="130" fill="#16202b" font-size="12.5" text-anchor="end">Imager right</text>
+<rect x="168" y="116" width="170.0" height="9" rx="2" fill="#f47230"/>
+<text x="344.0" y="124" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">249</text>
+<rect x="168" y="128" width="210.7" height="9" rx="2" fill="#257de0"/>
+<text x="384.7" y="136" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">308</text>
+<text x="750" y="133" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="133" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+60</text>
+<text x="158" y="164" fill="#16202b" font-size="12.5" text-anchor="end">PC left</text>
+<rect x="168" y="150" width="187.0" height="9" rx="2" fill="#f47230"/>
+<text x="361.0" y="158" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">274</text>
+<rect x="168" y="162" width="238.8" height="9" rx="2" fill="#257de0"/>
+<text x="412.8" y="170" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">350</text>
+<text x="750" y="167" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="167" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+76</text>
+<text x="158" y="198" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 1</text>
+<rect x="168" y="184" width="173.2" height="9" rx="2" fill="#f47230"/>
+<text x="347.2" y="192" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">254</text>
+<rect x="168" y="196" width="207.7" height="9" rx="2" fill="#257de0"/>
+<text x="381.7" y="204" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">304</text>
+<text x="750" y="201" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="201" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+50</text>
+<text x="158" y="232" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 2</text>
+<rect x="168" y="218" width="209.0" height="9" rx="2" fill="#f47230"/>
+<text x="383.0" y="226" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">306</text>
+<rect x="168" y="230" width="203.7" height="9" rx="2" fill="#257de0"/>
+<text x="377.7" y="238" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">298</text>
+<text x="750" y="235" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="235" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">-8</text>
+<text x="158" y="266" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 2</text>
+<rect x="168" y="252" width="121.2" height="9" rx="2" fill="#f47230"/>
+<text x="295.2" y="260" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">177</text>
+<rect x="168" y="264" width="143.2" height="9" rx="2" fill="#257de0"/>
+<text x="317.2" y="272" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">210</text>
+<text x="750" y="269" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="269" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+32</text>
+<text x="158" y="300" fill="#16202b" font-size="12.5" text-anchor="end">Imager left</text>
+<rect x="168" y="286" width="72.4" height="9" rx="2" fill="#f47230"/>
+<text x="246.4" y="294" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">106</text>
+<rect x="168" y="298" width="67.4" height="9" rx="2" fill="#257de0"/>
+<text x="241.4" y="306" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">99</text>
+<text x="750" y="303" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="303" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">-7</text>
+<text x="158" y="334" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 238</text>
+<rect x="168" y="320" width="141.1" height="9" rx="2" fill="#f47230"/>
+<text x="315.1" y="328" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">207</text>
+<rect x="168" y="332" width="140.0" height="9" rx="2" fill="#257de0"/>
+<text x="314.0" y="340" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">205</text>
+<text x="750" y="337" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="337" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">-2</text>
+<text x="158" y="368" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 239</text>
+<rect x="168" y="354" width="118.1" height="9" rx="2" fill="#f47230"/>
+<text x="292.1" y="362" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">173</text>
+<rect x="168" y="366" width="122.7" height="9" rx="2" fill="#257de0"/>
+<text x="296.7" y="374" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">180</text>
+<text x="750" y="371" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="371" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">+7</text>
+<text x="158" y="402" fill="#16202b" font-size="12.5" text-anchor="end">Mid shelf block</text>
+<rect x="168" y="388" width="109.8" height="9" rx="2" fill="#f47230"/>
+<text x="283.8" y="396" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">161</text>
+<rect x="168" y="400" width="140.7" height="9" rx="2" fill="#257de0"/>
+<text x="314.7" y="408" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">206</text>
+<text x="750" y="405" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="405" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+45</text>
+<text x="158" y="436" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 1</text>
+<rect x="168" y="422" width="108.1" height="9" rx="2" fill="#f47230"/>
+<text x="282.1" y="430" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">158</text>
+<rect x="168" y="434" width="128.2" height="9" rx="2" fill="#257de0"/>
+<text x="302.2" y="442" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">188</text>
+<text x="750" y="439" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="439" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+29</text>
+<line x1="16" y1="449" x2="844" y2="449" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="158" y="470" fill="#16202b" font-size="12.5" text-anchor="end">RX Waste drawer</text>
+<rect x="168" y="456" width="26.7" height="9" rx="2" fill="#f47230"/>
+<text x="200.7" y="464" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">39</text>
+<rect x="168" y="468" width="39.6" height="9" rx="2" fill="#b91c1c"/>
+<text x="213.6" y="476" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">58</text>
+<text x="750" y="473" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="473" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+19</text>
+<text x="158" y="504" fill="#16202b" font-size="12.5" text-anchor="end">RX Supply drawer</text>
+<rect x="168" y="490" width="1.4" height="9" rx="2" fill="#f47230"/>
+<text x="175.4" y="498" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">2</text>
+<rect x="168" y="502" width="21.3" height="9" rx="2" fill="#b91c1c"/>
+<text x="195.3" y="510" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">31</text>
+<text x="750" y="507" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="507" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+29</text>
+<text x="750" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="middle">≥300?</text>
+<text x="846" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="end">change</text>
+</svg></figure>
+<em class="cap">Fig. 9 — Step 3 in isolation: hoses swapped and floor fans in both cases, blower 10 m³/h against 60 m³/h, same injection rate.</em>
+
+<ul><li>Open chamber 264 → <b>298</b> ppm and chamber mean 200 → <b>226</b> ppm, with not one drop more peroxide injected. Enclosures over 300 ppm go from 1 to 4 of 13.</li><li><b>The condensate collapses, 1.8 g against 5.1 g</b> at 15 minutes. That is the mechanism made visible: peroxide that used to land as liquid at the inlet now stays in the air.</li><li>It does <b>not</b> help the left imager, 106 → <b>99</b> ppm. That housing barely exchanges air with the cabinet whatever the chamber is doing, which is what step 5 is for.</li></ul>
+<div class="note"><b>This step is what makes step 4 possible.</b> At 10 m³/h the air leaving the nozzle at 1.2 mL/min is already about 1.3× saturated, so the extra peroxide lands as liquid within centimetres of the inlet — which is why raising the rate on its own had failed. At 60 m³/h the same feed enters diluted and below saturation.</div>
+
+<h2 id="m2-s4">9.5 Step 4 — raise the injection rate</h2>
+<div class="tldr"><b class="h">In plain words</b>This is the only change that raises <i>how much</i> peroxide there is. It cannot change who gets it — that is settled by the airflow — but with the blower open it lifts the whole cabinet at once.</div>
+<p><b>What changes:</b> Conditioning and dwell go from 0.7 / 0.5 mL/min to <b>1.7 / 1.4 mL/min</b>. Everything else is as step 3.</p>
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 552" width="100%" role="img" aria-label="Step 4 · raise the injection rate: 0.7 / 0.5 mL/min against 1.7 / 1.4 mL/min">
+<rect width="860" height="552" fill="#fff"/>
+<text x="168" y="18" fill="#16202b" font-size="14" font-weight="700">Step 4 · raise the injection rate</text>
+<rect x="168" y="28" width="11" height="11" fill="#f47230"/><text x="185" y="38" fill="#5d6b7a" font-size="12.5">0.7 / 0.5 mL/min</text>
+<rect x="498" y="28" width="11" height="11" fill="#257de0"/><text x="515" y="38" fill="#5d6b7a" font-size="12.5">1.7 / 1.4 mL/min</text>
+<text x="168" y="54" fill="#5d6b7a" font-size="11.5">mean ppm of H₂O₂ in the air inside each enclosure, 15 min into the cycle</text>
+<rect x="168" y="74" width="204.9" height="448" fill="#fdf3f2"/>
+<line x1="304.6" y1="74" x2="304.6" y2="522" stroke="#e3e8ee"/>
+<text x="304.6" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">200</text>
+<line x1="441.2" y1="74" x2="441.2" y2="522" stroke="#e3e8ee"/>
+<text x="441.2" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">400</text>
+<line x1="577.8" y1="74" x2="577.8" y2="522" stroke="#e3e8ee"/>
+<text x="577.8" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">600</text>
+<line x1="714.3" y1="74" x2="714.3" y2="522" stroke="#e3e8ee"/>
+<text x="714.3" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">800</text>
+<text x="168" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">0</text>
+<line x1="372.9" y1="74" x2="372.9" y2="522" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="377.9" y="70" fill="#b91c1c" font-size="11" font-weight="600">300 ppm target</text>
+<text x="158" y="96" fill="#16202b" font-size="12.5" text-anchor="end">PC right</text>
+<rect x="168" y="82" width="252.5" height="9" rx="2" fill="#f47230"/>
+<text x="426.5" y="90" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">370</text>
+<rect x="168" y="94" width="488.9" height="9" rx="2" fill="#257de0"/>
+<text x="662.9" y="102" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">716</text>
+<text x="750" y="99" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="99" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+346</text>
+<text x="158" y="130" fill="#16202b" font-size="12.5" text-anchor="end">Imager right</text>
+<rect x="168" y="116" width="210.7" height="9" rx="2" fill="#f47230"/>
+<text x="384.7" y="124" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">308</text>
+<rect x="168" y="128" width="430.6" height="9" rx="2" fill="#257de0"/>
+<text x="604.6" y="136" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">631</text>
+<text x="750" y="133" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="133" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+322</text>
+<text x="158" y="164" fill="#16202b" font-size="12.5" text-anchor="end">PC left</text>
+<rect x="168" y="150" width="238.8" height="9" rx="2" fill="#f47230"/>
+<text x="412.8" y="158" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">350</text>
+<rect x="168" y="162" width="453.4" height="9" rx="2" fill="#257de0"/>
+<text x="627.4" y="170" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">664</text>
+<text x="750" y="167" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="167" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+314</text>
+<text x="158" y="198" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 1</text>
+<rect x="168" y="184" width="207.7" height="9" rx="2" fill="#f47230"/>
+<text x="381.7" y="192" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">304</text>
+<rect x="168" y="196" width="403.4" height="9" rx="2" fill="#257de0"/>
+<text x="577.4" y="204" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">591</text>
+<text x="750" y="201" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="201" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+287</text>
+<text x="158" y="232" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 2</text>
+<rect x="168" y="218" width="203.7" height="9" rx="2" fill="#f47230"/>
+<text x="377.7" y="226" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">298</text>
+<rect x="168" y="230" width="399.5" height="9" rx="2" fill="#257de0"/>
+<text x="573.5" y="238" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">585</text>
+<text x="750" y="235" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="235" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+287</text>
+<text x="158" y="266" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 2</text>
+<rect x="168" y="252" width="143.2" height="9" rx="2" fill="#f47230"/>
+<text x="317.2" y="260" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">210</text>
+<rect x="168" y="264" width="276.5" height="9" rx="2" fill="#257de0"/>
+<text x="450.5" y="272" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">405</text>
+<text x="750" y="269" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="269" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+195</text>
+<text x="158" y="300" fill="#16202b" font-size="12.5" text-anchor="end">Imager left</text>
+<rect x="168" y="286" width="67.4" height="9" rx="2" fill="#f47230"/>
+<text x="241.4" y="294" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">99</text>
+<rect x="168" y="298" width="131.2" height="9" rx="2" fill="#257de0"/>
+<text x="305.2" y="306" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">192</text>
+<text x="750" y="303" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="303" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+94</text>
+<text x="158" y="334" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 238</text>
+<rect x="168" y="320" width="140.0" height="9" rx="2" fill="#f47230"/>
+<text x="314.0" y="328" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">205</text>
+<rect x="168" y="332" width="268.7" height="9" rx="2" fill="#257de0"/>
+<text x="442.7" y="340" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">393</text>
+<text x="750" y="337" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="337" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+189</text>
+<text x="158" y="368" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 239</text>
+<rect x="168" y="354" width="122.7" height="9" rx="2" fill="#f47230"/>
+<text x="296.7" y="362" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">180</text>
+<rect x="168" y="366" width="235.7" height="9" rx="2" fill="#257de0"/>
+<text x="409.7" y="374" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">345</text>
+<text x="750" y="371" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="371" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+165</text>
+<text x="158" y="402" fill="#16202b" font-size="12.5" text-anchor="end">Mid shelf block</text>
+<rect x="168" y="388" width="140.7" height="9" rx="2" fill="#f47230"/>
+<text x="314.7" y="396" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">206</text>
+<rect x="168" y="400" width="268.9" height="9" rx="2" fill="#257de0"/>
+<text x="442.9" y="408" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">394</text>
+<text x="750" y="405" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="405" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+188</text>
+<text x="158" y="436" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 1</text>
+<rect x="168" y="422" width="128.2" height="9" rx="2" fill="#f47230"/>
+<text x="302.2" y="430" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">188</text>
+<rect x="168" y="434" width="249.5" height="9" rx="2" fill="#257de0"/>
+<text x="423.5" y="442" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">365</text>
+<text x="750" y="439" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="439" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+178</text>
+<line x1="16" y1="449" x2="844" y2="449" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="158" y="470" fill="#16202b" font-size="12.5" text-anchor="end">RX Waste drawer</text>
+<rect x="168" y="456" width="39.6" height="9" rx="2" fill="#f47230"/>
+<text x="213.6" y="464" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">58</text>
+<rect x="168" y="468" width="75.3" height="9" rx="2" fill="#b91c1c"/>
+<text x="249.3" y="476" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">110</text>
+<text x="750" y="473" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="473" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+52</text>
+<text x="158" y="504" fill="#16202b" font-size="12.5" text-anchor="end">RX Supply drawer</text>
+<rect x="168" y="490" width="21.3" height="9" rx="2" fill="#f47230"/>
+<text x="195.3" y="498" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">31</text>
+<rect x="168" y="502" width="39.1" height="9" rx="2" fill="#b91c1c"/>
+<text x="213.1" y="510" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">57</text>
+<text x="750" y="507" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="507" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+26</text>
+<text x="750" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="middle">≥300?</text>
+<text x="846" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="end">change</text>
+</svg></figure>
+<em class="cap">Fig. 10 — Step 4 in isolation: everything else as step 3, injection 0.7 / 0.5 against 1.7 / 1.4 mL/min.</em>
+
+<ul><li>Open chamber 298 → <b>576</b> ppm, and 10 of the 13 enclosures now clear 300 ppm.</li><li>Two numbers set the level and neither is saturation: the cabinet has 27.5 m² of reactive surface, which at the decomposition rate used here consumes about 50 m³/h of vapour, and injection balances that sink. At 0.7 mL/min the balance sits near 240 ppm, which is where every standard-profile run ends up.</li><li>Saturation is not the limit either: at 25 °C and 40 % RH the air can hold about 711 ppm before condensing (1002 ppm at 30 °C).</li><li>The one enclosure this does not rescue is the left imager, 99 → <b>192</b> ppm — which is what step 5 is for.</li></ul>
+<div class="note"><b>Proof that rate and distribution are independent.</b> Earlier, raising injection on its own (case INJHI, at the original blower setting) multiplied <i>every single</i> enclosure by the same ×1.10 and made 2.3 times the condensate. A uniform factor is exactly what a change of amount looks like; it cannot close a gap between boxes.</div>
+
+<h2 id="m2-s5">9.6 Step 5 — one 60 mm fan behind the left imager</h2>
+<div class="tldr"><b class="h">In plain words</b>The supply port is on the right, and the ceiling flow runs down on the right and back up on the left. The left imager sits in that return and barely exchanges air with the room around it. One small fan pushing into the slot it already has fixes that one box.</div>
+<p><b>What changes:</b> A 60 mm fan in the rear gap behind the <b>left</b> imager, blowing forward into the slot in its back face. Nothing else changes.</p>
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 552" width="100%" role="img" aria-label="Step 5 · one 60 mm fan behind the left imager: Without that fan against With that fan">
+<rect width="860" height="552" fill="#fff"/>
+<text x="168" y="18" fill="#16202b" font-size="14" font-weight="700">Step 5 · one 60 mm fan behind the left imager</text>
+<rect x="168" y="28" width="11" height="11" fill="#f47230"/><text x="185" y="38" fill="#5d6b7a" font-size="12.5">Without that fan</text>
+<rect x="498" y="28" width="11" height="11" fill="#257de0"/><text x="515" y="38" fill="#5d6b7a" font-size="12.5">With that fan</text>
+<text x="168" y="54" fill="#5d6b7a" font-size="11.5">mean ppm of H₂O₂ in the air inside each enclosure, 15 min into the cycle</text>
+<rect x="168" y="74" width="204.9" height="448" fill="#fdf3f2"/>
+<line x1="304.6" y1="74" x2="304.6" y2="522" stroke="#e3e8ee"/>
+<text x="304.6" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">200</text>
+<line x1="441.2" y1="74" x2="441.2" y2="522" stroke="#e3e8ee"/>
+<text x="441.2" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">400</text>
+<line x1="577.8" y1="74" x2="577.8" y2="522" stroke="#e3e8ee"/>
+<text x="577.8" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">600</text>
+<line x1="714.3" y1="74" x2="714.3" y2="522" stroke="#e3e8ee"/>
+<text x="714.3" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">800</text>
+<text x="168" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">0</text>
+<line x1="372.9" y1="74" x2="372.9" y2="522" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="377.9" y="70" fill="#b91c1c" font-size="11" font-weight="600">300 ppm target</text>
+<text x="158" y="96" fill="#16202b" font-size="12.5" text-anchor="end">PC right</text>
+<rect x="168" y="82" width="488.9" height="9" rx="2" fill="#f47230"/>
+<text x="662.9" y="90" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">716</text>
+<rect x="168" y="94" width="483.5" height="9" rx="2" fill="#257de0"/>
+<text x="657.5" y="102" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">708</text>
+<text x="750" y="99" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="99" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">-8</text>
+<text x="158" y="130" fill="#16202b" font-size="12.5" text-anchor="end">Imager right</text>
+<rect x="168" y="116" width="430.6" height="9" rx="2" fill="#f47230"/>
+<text x="604.6" y="124" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">631</text>
+<rect x="168" y="128" width="410.3" height="9" rx="2" fill="#257de0"/>
+<text x="584.3" y="136" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">601</text>
+<text x="750" y="133" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="133" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-30</text>
+<text x="158" y="164" fill="#16202b" font-size="12.5" text-anchor="end">PC left</text>
+<rect x="168" y="150" width="453.4" height="9" rx="2" fill="#f47230"/>
+<text x="627.4" y="158" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">664</text>
+<rect x="168" y="162" width="409.5" height="9" rx="2" fill="#257de0"/>
+<text x="583.5" y="170" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">600</text>
+<text x="750" y="167" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="167" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-64</text>
+<text x="158" y="198" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 1</text>
+<rect x="168" y="184" width="403.4" height="9" rx="2" fill="#f47230"/>
+<text x="577.4" y="192" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">591</text>
+<rect x="168" y="196" width="376.9" height="9" rx="2" fill="#257de0"/>
+<text x="550.9" y="204" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">552</text>
+<text x="750" y="201" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="201" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-39</text>
+<text x="158" y="232" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 2</text>
+<rect x="168" y="218" width="399.5" height="9" rx="2" fill="#f47230"/>
+<text x="573.5" y="226" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">585</text>
+<rect x="168" y="230" width="350.4" height="9" rx="2" fill="#257de0"/>
+<text x="524.4" y="238" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">513</text>
+<text x="750" y="235" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="235" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-72</text>
+<text x="158" y="266" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 2</text>
+<rect x="168" y="252" width="276.5" height="9" rx="2" fill="#f47230"/>
+<text x="450.5" y="260" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">405</text>
+<rect x="168" y="264" width="318.0" height="9" rx="2" fill="#257de0"/>
+<text x="492.0" y="272" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">466</text>
+<text x="750" y="269" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="269" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+61</text>
+<text x="158" y="300" fill="#16202b" font-size="12.5" text-anchor="end">Imager left</text>
+<rect x="168" y="286" width="131.2" height="9" rx="2" fill="#f47230"/>
+<text x="305.2" y="294" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">192</text>
+<rect x="168" y="298" width="314.4" height="9" rx="2" fill="#257de0"/>
+<text x="488.4" y="306" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">460</text>
+<text x="750" y="303" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="303" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+268</text>
+<text x="158" y="334" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 238</text>
+<rect x="168" y="320" width="268.7" height="9" rx="2" fill="#f47230"/>
+<text x="442.7" y="328" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">393</text>
+<rect x="168" y="332" width="299.4" height="9" rx="2" fill="#257de0"/>
+<text x="473.4" y="340" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">438</text>
+<text x="750" y="337" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="337" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+45</text>
+<text x="158" y="368" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 239</text>
+<rect x="168" y="354" width="235.7" height="9" rx="2" fill="#f47230"/>
+<text x="409.7" y="362" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">345</text>
+<rect x="168" y="366" width="269.1" height="9" rx="2" fill="#257de0"/>
+<text x="443.1" y="374" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">394</text>
+<text x="750" y="371" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="371" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+49</text>
+<text x="158" y="402" fill="#16202b" font-size="12.5" text-anchor="end">Mid shelf block</text>
+<rect x="168" y="388" width="268.9" height="9" rx="2" fill="#f47230"/>
+<text x="442.9" y="396" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">394</text>
+<rect x="168" y="400" width="248.6" height="9" rx="2" fill="#257de0"/>
+<text x="422.6" y="408" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">364</text>
+<text x="750" y="405" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="405" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-30</text>
+<text x="158" y="436" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 1</text>
+<rect x="168" y="422" width="249.5" height="9" rx="2" fill="#f47230"/>
+<text x="423.5" y="430" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">365</text>
+<rect x="168" y="434" width="239.2" height="9" rx="2" fill="#257de0"/>
+<text x="413.2" y="442" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">350</text>
+<text x="750" y="439" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="439" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-15</text>
+<line x1="16" y1="449" x2="844" y2="449" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="158" y="470" fill="#16202b" font-size="12.5" text-anchor="end">RX Waste drawer</text>
+<rect x="168" y="456" width="75.3" height="9" rx="2" fill="#f47230"/>
+<text x="249.3" y="464" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">110</text>
+<rect x="168" y="468" width="74.5" height="9" rx="2" fill="#b91c1c"/>
+<text x="248.5" y="476" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">109</text>
+<text x="750" y="473" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="473" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">-1</text>
+<text x="158" y="504" fill="#16202b" font-size="12.5" text-anchor="end">RX Supply drawer</text>
+<rect x="168" y="490" width="39.1" height="9" rx="2" fill="#f47230"/>
+<text x="213.1" y="498" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">57</text>
+<rect x="168" y="502" width="20.9" height="9" rx="2" fill="#b91c1c"/>
+<text x="194.9" y="510" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">31</text>
+<text x="750" y="507" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="507" fill="#b91c1c" font-size="12" font-weight="600" text-anchor="end">-27</text>
+<text x="750" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="middle">≥300?</text>
+<text x="846" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="end">change</text>
+</svg></figure>
+<em class="cap">Fig. 11 — Step 5 in isolation: everything else identical, without and with the small fan behind the left imager.</em>
+
+<ul><li>Left imager 192 → <b>460</b> ppm — the whole point of the step.</li><li>The worst enclosure outside the RX drawers therefore goes 192 → <b>350</b> ppm, and the count over 300 ppm goes from 10 to 11 of 13.</li><li>The number that matters is the housing’s <b>exchange ratio</b>: what it holds inside divided by the air just outside it. Without the fan that ratio is 0.32, and it stays near a third however the rest of the cabinet is run — 0.36 today, 0.40 with the hoses swapped, 0.31 with the blower open, 0.32 with the injection raised. With the fan it is <b>0.79</b>. Nothing else in the study moves it.</li><li>The cause is the flow outside the housing, not its opening. Measured at the ceiling: +0.30 m/s upward over the left half and −0.30 m/s downward over the right, because the HEPA discharge covers the right half and the fan return the left. At 5 mm the CAD gives the <i>left</i> imager a 225 cm² rear opening and the right one only 2.5 cm² — so opening size is not what separates them.</li><li>Moving the feed to the top-left wall instead was tested (case SWAPL) and does not work: the air outside the left imager rose from 266 to 338 ppm and the air inside only from 106 to 147 — the ratio between them barely moved, 0.40 to 0.44.</li></ul>
+<div class="note"><b>This is the one part that needs power inside the chamber</b> — a low-voltage lead through an existing cable entry, or a battery pack rated for the cycle. It is also the only part that is not simply set down on a shelf, which is why it was tested last and kept only after the no-fan case (MAXNF) proved it necessary.</div>
+
+<h2 id="m2-s6">9.7 Optional — warm the chamber to 30 °C</h2>
+<div class="tldr"><b class="h">In plain words</b>Warmer air holds more of both vapours before anything condenses. The same cycle then gets further on less liquid.</div>
+<p><b>What changes:</b> Chamber air and walls at 30 °C instead of 25 °C. No other change.</p>
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 552" width="100%" role="img" aria-label="Optional · warm the chamber to 30 °C: At 25 °C against At 30 °C">
+<rect width="860" height="552" fill="#fff"/>
+<text x="168" y="18" fill="#16202b" font-size="14" font-weight="700">Optional · warm the chamber to 30 °C</text>
+<rect x="168" y="28" width="11" height="11" fill="#f47230"/><text x="185" y="38" fill="#5d6b7a" font-size="12.5">At 25 °C</text>
+<rect x="498" y="28" width="11" height="11" fill="#257de0"/><text x="515" y="38" fill="#5d6b7a" font-size="12.5">At 30 °C</text>
+<text x="168" y="54" fill="#5d6b7a" font-size="11.5">mean ppm of H₂O₂ in the air inside each enclosure, 15 min into the cycle</text>
+<rect x="168" y="74" width="204.9" height="448" fill="#fdf3f2"/>
+<line x1="304.6" y1="74" x2="304.6" y2="522" stroke="#e3e8ee"/>
+<text x="304.6" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">200</text>
+<line x1="441.2" y1="74" x2="441.2" y2="522" stroke="#e3e8ee"/>
+<text x="441.2" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">400</text>
+<line x1="577.8" y1="74" x2="577.8" y2="522" stroke="#e3e8ee"/>
+<text x="577.8" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">600</text>
+<line x1="714.3" y1="74" x2="714.3" y2="522" stroke="#e3e8ee"/>
+<text x="714.3" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">800</text>
+<text x="168" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">0</text>
+<line x1="372.9" y1="74" x2="372.9" y2="522" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="377.9" y="70" fill="#b91c1c" font-size="11" font-weight="600">300 ppm target</text>
+<text x="158" y="96" fill="#16202b" font-size="12.5" text-anchor="end">PC right</text>
+<rect x="168" y="82" width="483.5" height="9" rx="2" fill="#f47230"/>
+<text x="657.5" y="90" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">708</text>
+<rect x="168" y="94" width="540.0" height="9" rx="2" fill="#257de0"/>
+<text x="714.0" y="102" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">791</text>
+<text x="750" y="99" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="99" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+83</text>
+<text x="158" y="130" fill="#16202b" font-size="12.5" text-anchor="end">Imager right</text>
+<rect x="168" y="116" width="410.3" height="9" rx="2" fill="#f47230"/>
+<text x="584.3" y="124" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">601</text>
+<rect x="168" y="128" width="443.9" height="9" rx="2" fill="#257de0"/>
+<text x="617.9" y="136" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">650</text>
+<text x="750" y="133" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="133" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+49</text>
+<text x="158" y="164" fill="#16202b" font-size="12.5" text-anchor="end">PC left</text>
+<rect x="168" y="150" width="409.5" height="9" rx="2" fill="#f47230"/>
+<text x="583.5" y="158" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">600</text>
+<rect x="168" y="162" width="446.2" height="9" rx="2" fill="#257de0"/>
+<text x="620.2" y="170" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">653</text>
+<text x="750" y="167" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="167" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+54</text>
+<text x="158" y="198" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 1</text>
+<rect x="168" y="184" width="376.9" height="9" rx="2" fill="#f47230"/>
+<text x="550.9" y="192" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">552</text>
+<rect x="168" y="196" width="418.2" height="9" rx="2" fill="#257de0"/>
+<text x="592.2" y="204" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">612</text>
+<text x="750" y="201" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="201" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+60</text>
+<text x="158" y="232" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 2</text>
+<rect x="168" y="218" width="350.4" height="9" rx="2" fill="#f47230"/>
+<text x="524.4" y="226" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">513</text>
+<rect x="168" y="230" width="388.0" height="9" rx="2" fill="#257de0"/>
+<text x="562.0" y="238" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">568</text>
+<text x="750" y="235" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="235" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+55</text>
+<text x="158" y="266" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 2</text>
+<rect x="168" y="252" width="318.0" height="9" rx="2" fill="#f47230"/>
+<text x="492.0" y="260" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">466</text>
+<rect x="168" y="264" width="348.8" height="9" rx="2" fill="#257de0"/>
+<text x="522.8" y="272" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">511</text>
+<text x="750" y="269" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="269" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+45</text>
+<text x="158" y="300" fill="#16202b" font-size="12.5" text-anchor="end">Imager left</text>
+<rect x="168" y="286" width="314.4" height="9" rx="2" fill="#f47230"/>
+<text x="488.4" y="294" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">460</text>
+<rect x="168" y="298" width="349.4" height="9" rx="2" fill="#257de0"/>
+<text x="523.4" y="306" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">512</text>
+<text x="750" y="303" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="303" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+51</text>
+<text x="158" y="334" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 238</text>
+<rect x="168" y="320" width="299.4" height="9" rx="2" fill="#f47230"/>
+<text x="473.4" y="328" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">438</text>
+<rect x="168" y="332" width="333.6" height="9" rx="2" fill="#257de0"/>
+<text x="507.6" y="340" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">489</text>
+<text x="750" y="337" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="337" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+50</text>
+<text x="158" y="368" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 239</text>
+<rect x="168" y="354" width="269.1" height="9" rx="2" fill="#f47230"/>
+<text x="443.1" y="362" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">394</text>
+<rect x="168" y="366" width="299.8" height="9" rx="2" fill="#257de0"/>
+<text x="473.8" y="374" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">439</text>
+<text x="750" y="371" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="371" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+45</text>
+<text x="158" y="402" fill="#16202b" font-size="12.5" text-anchor="end">Mid shelf block</text>
+<rect x="168" y="388" width="248.6" height="9" rx="2" fill="#f47230"/>
+<text x="422.6" y="396" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">364</text>
+<rect x="168" y="400" width="276.8" height="9" rx="2" fill="#257de0"/>
+<text x="450.8" y="408" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">405</text>
+<text x="750" y="405" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="405" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+41</text>
+<text x="158" y="436" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 1</text>
+<rect x="168" y="422" width="239.2" height="9" rx="2" fill="#f47230"/>
+<text x="413.2" y="430" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">350</text>
+<rect x="168" y="434" width="263.4" height="9" rx="2" fill="#257de0"/>
+<text x="437.4" y="442" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">386</text>
+<text x="750" y="439" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="439" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+35</text>
+<line x1="16" y1="449" x2="844" y2="449" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="158" y="470" fill="#16202b" font-size="12.5" text-anchor="end">RX Waste drawer</text>
+<rect x="168" y="456" width="74.5" height="9" rx="2" fill="#f47230"/>
+<text x="248.5" y="464" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">109</text>
+<rect x="168" y="468" width="83.0" height="9" rx="2" fill="#b91c1c"/>
+<text x="257.0" y="476" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">122</text>
+<text x="750" y="473" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="473" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+13</text>
+<text x="158" y="504" fill="#16202b" font-size="12.5" text-anchor="end">RX Supply drawer</text>
+<rect x="168" y="490" width="20.9" height="9" rx="2" fill="#f47230"/>
+<text x="194.9" y="498" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">31</text>
+<rect x="168" y="502" width="23.5" height="9" rx="2" fill="#b91c1c"/>
+<text x="197.5" y="510" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">34</text>
+<text x="750" y="507" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="507" fill="#5d6b7a" font-size="12" font-weight="600" text-anchor="end">+4</text>
+<text x="750" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="middle">≥300?</text>
+<text x="846" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="end">change</text>
+</svg></figure>
+<em class="cap">Fig. 12 — Optional step in isolation: the recommended configuration at 25 °C against the same at 30 °C.</em>
+
+<ul><li>Open chamber 567 → <b>628</b> ppm, and the share of the open chamber still under 300 ppm falls from 5.2 % to 3.2 %.</li><li>Condensate falls at the same time, 12.4 g → 8.7 g in the first 15 minutes — the only change in the study that improves both at once.</li><li>It is optional because the 300 ppm target is already met at 25 °C. Take it if the instruments tolerate 30 °C.</li></ul>
+<div class="note"><b>Caveat:</b> the wall decomposition rate may itself rise with temperature, which the model does not capture. Treat the 30 °C gain as the direction of the effect rather than its exact size.</div>
+
+<h2 id="m2-total">9.8 Everything together</h2>
+<p>The same comparison, today against the full recommendation, on the same scale as every panel above.</p>
+<figure style="margin:14px 0 6px"><svg viewBox="0 0 860 552" width="100%" role="img" aria-label="Everything together: The cabinet as it runs today against The recommended configuration">
+<rect width="860" height="552" fill="#fff"/>
+<text x="168" y="18" fill="#16202b" font-size="14" font-weight="700">Everything together</text>
+<rect x="168" y="28" width="11" height="11" fill="#f47230"/><text x="185" y="38" fill="#5d6b7a" font-size="12.5">The cabinet as it runs today</text>
+<rect x="498" y="28" width="11" height="11" fill="#257de0"/><text x="515" y="38" fill="#5d6b7a" font-size="12.5">The recommended configuration</text>
+<text x="168" y="54" fill="#5d6b7a" font-size="11.5">mean ppm of H₂O₂ in the air inside each enclosure, 15 min into the cycle</text>
+<rect x="168" y="74" width="204.9" height="448" fill="#fdf3f2"/>
+<line x1="304.6" y1="74" x2="304.6" y2="522" stroke="#e3e8ee"/>
+<text x="304.6" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">200</text>
+<line x1="441.2" y1="74" x2="441.2" y2="522" stroke="#e3e8ee"/>
+<text x="441.2" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">400</text>
+<line x1="577.8" y1="74" x2="577.8" y2="522" stroke="#e3e8ee"/>
+<text x="577.8" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">600</text>
+<line x1="714.3" y1="74" x2="714.3" y2="522" stroke="#e3e8ee"/>
+<text x="714.3" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">800</text>
+<text x="168" y="542" fill="#5d6b7a" font-size="11.5" text-anchor="middle">0</text>
+<line x1="372.9" y1="74" x2="372.9" y2="522" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="377.9" y="70" fill="#b91c1c" font-size="11" font-weight="600">300 ppm target</text>
+<text x="158" y="96" fill="#16202b" font-size="12.5" text-anchor="end">PC right</text>
+<rect x="168" y="82" width="136.2" height="9" rx="2" fill="#f47230"/>
+<text x="310.2" y="90" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">199</text>
+<rect x="168" y="94" width="483.5" height="9" rx="2" fill="#257de0"/>
+<text x="657.5" y="102" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">708</text>
+<text x="750" y="99" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="99" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+509</text>
+<text x="158" y="130" fill="#16202b" font-size="12.5" text-anchor="end">Imager right</text>
+<rect x="168" y="116" width="89.2" height="9" rx="2" fill="#f47230"/>
+<text x="263.2" y="124" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">131</text>
+<rect x="168" y="128" width="410.3" height="9" rx="2" fill="#257de0"/>
+<text x="584.3" y="136" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">601</text>
+<text x="750" y="133" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="133" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+470</text>
+<text x="158" y="164" fill="#16202b" font-size="12.5" text-anchor="end">PC left</text>
+<rect x="168" y="150" width="68.4" height="9" rx="2" fill="#f47230"/>
+<text x="242.4" y="158" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">100</text>
+<rect x="168" y="162" width="409.5" height="9" rx="2" fill="#257de0"/>
+<text x="583.5" y="170" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">600</text>
+<text x="750" y="167" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="167" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+500</text>
+<text x="158" y="198" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 1</text>
+<rect x="168" y="184" width="63.5" height="9" rx="2" fill="#f47230"/>
+<text x="237.5" y="192" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">93</text>
+<rect x="168" y="196" width="376.9" height="9" rx="2" fill="#257de0"/>
+<text x="550.9" y="204" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">552</text>
+<text x="750" y="201" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="201" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+459</text>
+<text x="158" y="232" fill="#16202b" font-size="12.5" text-anchor="end">Media warmer 2</text>
+<rect x="168" y="218" width="36.0" height="9" rx="2" fill="#f47230"/>
+<text x="210.0" y="226" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">53</text>
+<rect x="168" y="230" width="350.4" height="9" rx="2" fill="#257de0"/>
+<text x="524.4" y="238" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">513</text>
+<text x="750" y="235" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="235" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+460</text>
+<text x="158" y="266" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 2</text>
+<rect x="168" y="252" width="63.3" height="9" rx="2" fill="#f47230"/>
+<text x="237.3" y="260" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">93</text>
+<rect x="168" y="264" width="318.0" height="9" rx="2" fill="#257de0"/>
+<text x="492.0" y="272" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">466</text>
+<text x="750" y="269" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="269" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+373</text>
+<text x="158" y="300" fill="#16202b" font-size="12.5" text-anchor="end">Imager left</text>
+<rect x="168" y="286" width="49.2" height="9" rx="2" fill="#f47230"/>
+<text x="223.2" y="294" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">72</text>
+<rect x="168" y="298" width="314.4" height="9" rx="2" fill="#257de0"/>
+<text x="488.4" y="306" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">460</text>
+<text x="750" y="303" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="303" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+388</text>
+<text x="158" y="334" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 238</text>
+<rect x="168" y="320" width="156.7" height="9" rx="2" fill="#f47230"/>
+<text x="330.7" y="328" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">229</text>
+<rect x="168" y="332" width="299.4" height="9" rx="2" fill="#257de0"/>
+<text x="473.4" y="340" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">438</text>
+<text x="750" y="337" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="337" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+209</text>
+<text x="158" y="368" fill="#16202b" font-size="12.5" text-anchor="end">Bottom block 239</text>
+<rect x="168" y="354" width="47.1" height="9" rx="2" fill="#f47230"/>
+<text x="221.1" y="362" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">69</text>
+<rect x="168" y="366" width="269.1" height="9" rx="2" fill="#257de0"/>
+<text x="443.1" y="374" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">394</text>
+<text x="750" y="371" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="371" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+325</text>
+<text x="158" y="402" fill="#16202b" font-size="12.5" text-anchor="end">Mid shelf block</text>
+<rect x="168" y="388" width="126.3" height="9" rx="2" fill="#f47230"/>
+<text x="300.3" y="396" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">185</text>
+<rect x="168" y="400" width="248.6" height="9" rx="2" fill="#257de0"/>
+<text x="422.6" y="408" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">364</text>
+<text x="750" y="405" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="405" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+179</text>
+<text x="158" y="436" fill="#16202b" font-size="12.5" text-anchor="end">Dislodger 1</text>
+<rect x="168" y="422" width="17.5" height="9" rx="2" fill="#f47230"/>
+<text x="191.5" y="430" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">26</text>
+<rect x="168" y="434" width="239.2" height="9" rx="2" fill="#257de0"/>
+<text x="413.2" y="442" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">350</text>
+<text x="750" y="439" fill="#15803d" font-size="14" font-weight="700" text-anchor="middle">✓</text>
+<text x="846" y="439" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+325</text>
+<line x1="16" y1="449" x2="844" y2="449" stroke="#cfd8e1" stroke-dasharray="3 3"/>
+<text x="158" y="470" fill="#16202b" font-size="12.5" text-anchor="end">RX Waste drawer</text>
+<rect x="168" y="456" width="1.2" height="9" rx="2" fill="#f47230"/>
+<text x="174.8" y="464" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">1</text>
+<rect x="168" y="468" width="74.5" height="9" rx="2" fill="#b91c1c"/>
+<text x="248.5" y="476" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">109</text>
+<text x="750" y="473" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="473" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+108</text>
+<text x="158" y="504" fill="#16202b" font-size="12.5" text-anchor="end">RX Supply drawer</text>
+<rect x="168" y="490" width="1.2" height="9" rx="2" fill="#f47230"/>
+<text x="174.0" y="498" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">0</text>
+<rect x="168" y="502" width="20.9" height="9" rx="2" fill="#b91c1c"/>
+<text x="194.9" y="510" fill="#5d6b7a" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">31</text>
+<text x="750" y="507" fill="#c3ccd5" font-size="14" font-weight="700" text-anchor="middle">–</text>
+<text x="846" y="507" fill="#15803d" font-size="12" font-weight="600" text-anchor="end">+31</text>
+<text x="750" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="middle">≥300?</text>
+<text x="846" y="70" fill="#5d6b7a" font-size="10.5" text-anchor="end">change</text>
+</svg></figure>
+<em class="cap">Fig. 13 — The cabinet as it runs today against the recommended configuration. Same thirteen enclosures, same scale as Figs. 7–12.</em>
+
+<table>
+<tr><th>Measure</th><th class="n">Today</th><th class="n">Recommended</th></tr>
+<tr><td>Open chamber, median ppm</td><td class="n">216</td><td class="n">567</td></tr>
+<tr><td>Chamber mean, ppm</td><td class="n">184</td><td class="n">451</td></tr>
+<tr><td>Worst enclosure outside the RX drawers, ppm</td><td class="n">26</td><td class="n">350</td></tr>
+<tr><td>Enclosures at or above 300 ppm</td><td class="n">0 / 13</td><td class="n">11 / 13</td></tr>
+<tr><td>Share of the open chamber under 300 ppm</td><td class="n">77.6 %</td><td class="n">5.2 %</td></tr>
+<tr><td>Condensate at 15 min, g</td><td class="n">7.8</td><td class="n">12.4</td></tr>
+<tr><td>Puroxia probe reading, ppm</td><td class="n">228</td><td class="n">518</td></tr>
+</table>
+<em class="cap">Table 16 — Today against the recommendation, at 15 minutes into the cycle.</em>
+
+<h2 id="m2-not">9.9 What is <i>not</i> solved, and what was ruled out</h2>
+<div class="dead"><b>The two RX drawer compartments cannot reach 300 ppm, and not by any cycle setting.</b>
+Re-checking the production CAD at 5 mm, RX Supply (99 litres) and RX Waste (78 litres) are closed volumes — together
+about a fifth of the cabinet’s air — with no opening at all. In the recommended configuration they sit at
+31 and 109 ppm, which is 0.06 and 0.20 of the air immediately around them.
+To put 300 ppm inside them through those ratios the open chamber would have to reach about <b>4700</b> and
+<b>1500 ppm</b> — past what the air can hold at any workable temperature, and past the 1000 ppm cut-out. Every RX
+figure in every case already assumes a 125 × 25 mm slot that the CAD does not contain; measured as drawn they
+receive nothing.</div>
+<p>There are three honest options, and all three are changes to the cabinet rather than to the cycle:</p>
+<ol>
+<li><b>Empty the drawers</b> and treat their contents in the open chamber.</li>
+<li><b>Run a feed duct in</b> through a new port.</li>
+<li><b>Cut a permanent vent.</b></li>
+</ol>
+<div class="read"><b>One cycle settles which is needed.</b> Put an H₂O₂ chemical indicator strip inside each RX
+drawer, close the cabinet and run a normal IS FLO cycle. If the strips change colour, the compartments breathe
+through gaps the CAD leaves out — drawer slides, cable entries, panel seams — and they can be modelled and treated
+properly.</div>
+<table>
+<tr><th style="width:28%">Ruled out</th><th>Why</th></tr>
+<tr><td><b>A longer cycle</b></td><td>The distribution is fixed within the first 15 minutes and does not shift over the remaining 135 (section 5.6).</td></tr>
+<tr><td><b>Setpoints on their own</b></td><td>Raising injection at the original blower multiplied every enclosure by the same ×1.10 and made 2.3× the condensate.</td></tr>
+<tr><td><b>Slower or reversed built-in fans</b></td><td>At 50 % the right imager fell from 0.64 to 0.39 of chamber dose with no gain anywhere; reversing them left the imagers at 0.41 and 0.26 — worse than doing nothing.</td></tr>
+<tr><td><b>Fans at the imager openings</b></td><td>Three placements simulated; all stalled near 0.6 of chamber dose. A free fan at an opening mostly recirculates the housing’s own air — of the 51 m³/h one fan moved, only 5.5 m³/h was fresh.</td></tr>
+<tr><td><b>Feed hoses into the imagers</b></td><td>They work (imagers to 190 and 140 ppm) but need two inline fans, two taped joints inside the instrument housings and a refit every cycle. Yose: not practical.</td></tr>
+<tr><td><b>An inlet guide pipe</b></td><td>Works, but leaves the cabinet top-heavy (165–458 ppm), puts the Puroxia probe in the zone it enriches where it reads 2.2× the chamber mean, and adds 1.8 m of unheated tube to the vapour path.</td></tr>
+</table>
+<em class="cap">Table 17 — What was tested and rejected, with the measured reason.</em>
+
+<h2 id="m2-params">9.10 The settings to run it with</h2>
+<table>
+<tr><th style="width:26%">Parameter</th><th style="width:22%">Value</th><th>Note</th></tr>
+<tr><td>Chamber air temperature</td><td>≥ 25 °C</td><td>Simulated isothermal at 25 °C. 30 °C is better on both level and condensate.</td></tr>
+<tr><td>Starting relative humidity</td><td>40 % RH</td><td>The IS FLO conditioning target, unchanged.</td></tr>
+<tr><td>H₂O₂ solution / vaporiser</td><td>35 % / 125 °C</td><td>Unchanged.</td></tr>
+<tr><td><b>Conditioning</b></td><td><b>1.7 mL/min</b> × 3000 s</td><td>Raised from 0.7. Only possible with the blower open.</td></tr>
+<tr><td><b>Dwell</b></td><td><b>1.4 mL/min</b> × 6000 s</td><td>Raised from 0.5.</td></tr>
+<tr><td><b>Blower</b></td><td><b>≈ 60 m³/h</b></td><td>Raised from speed 1 (≈ 10 m³/h). Carries the higher rate without supersaturating the nozzle.</td></tr>
+<tr><td>Target RH / max RH</td><td>40 % / 65 %</td><td>Unchanged, but watch them — see the caveats below.</td></tr>
+<tr><td>Max / safe concentration</td><td>1000 / 1 ppm</td><td>Unchanged.</td></tr>
+<tr><td><b>Vapour supply hose</b></td><td><b>upper port</b>, z 1522 mm</td><td>The return port today (top right of the front panel).</td></tr>
+<tr><td><b>Return hose</b></td><td><b>lower port</b>, z 140 mm</td><td>The supply port today (bottom left).</td></tr>
+<tr><td><b>Floor fan 1</b></td><td>≈ 150 mm, ≈ 300 m³/h, up</td><td>Centre 124 mm from the left wall, 159 mm from the front panel, hub ≈ 300 mm above the floor.</td></tr>
+<tr><td><b>Floor fan 2</b></td><td>≈ 150 mm, ≈ 300 m³/h, up</td><td>Centre 744 mm from the left wall, same depth and height.</td></tr>
+<tr><td><b>Left-imager fan</b></td><td>≈ 60 mm, into the rear slot</td><td>In the rear gap behind the left imager; simulated as 3 m/s over a 60 × 60 mm face.</td></tr>
+<tr><td>Built-in top fans</td><td><b>100 %</b></td><td>4 × 150 mm, ≈ 458 m³/h. Never 50 %, never reversed.</td></tr>
+</table>
+<em class="cap">Table 18 — The parameters the recommended case was simulated with.</em>
+<div class="read"><b>Three things to check before a validation run.</b>
+<b>(1)</b> The Puroxia probe now reads 518 ppm against a 451 ppm chamber mean — honest,
+but halfway to the 1000 ppm cut-out. If a real unit trips early, back the conditioning rate off a step; the
+distribution will not change.
+<b>(2)</b> Condensate rises from 7.8 g to 12.4 g in the first 15 minutes; 30 °C brings it
+back to 8.7 g.
+<b>(3)</b> IS FLO is specified with the inlet <i>low</i>, so the swap is a deviation for Puroxia to sign off, and the
+supply hose must stay heated over its longer run.</div>
+<div class="note"><b>And the standing caveat.</b> The wall decomposition rate k_w = 5 × 10⁻⁴ m/s is assumed and has
+never been calibrated against a real cycle (section 7). Comparisons <i>between</i> these cases are solid, because
+every case shares the same assumption; the absolute ppm figures are not, and a measured cycle is what would turn
+them into predictions.</div>
+
+<details id="m2-plan"><summary><b>What Milestone 1 predicted, and how it turned out</b> — the original Milestone 2 plan, kept unchanged as a record</summary>
+<p>Written before any Milestone 2 run. Items marked <span class="pill p-y">Hypothesis</span> were expectations; the sections above say which held. The three that did not: opening or venting the RX drawers was expected to be the fix for them and turns out to be a cabinet change, not a procedure change; moving the HEPA outlet was expected to lift the left imager, and the measured fix is a small fan plus a faster blower; and the autotune search was never needed, because the distribution turned out to depend on the flow field alone, so a handful of designed cases settled it.</p>
 <h2 id="m2-levers">9.1 Which knobs can we turn, and what each one does</h2>
 <table>
 <tr><th style="width:17%">Knob</th><th>What changing it does</th><th style="width:26%">Expected effect on dead zones</th><th style="width:11%">Status</th></tr>
@@ -499,6 +1578,8 @@ Milestone 1 showed that <b>geometry and airflow decide which boxes are treated</
 <li><b>In the model:</b> every box ≥ 0.50 of the open-cabinet dose, with little visible condensation.</li>
 <li><b>On the real cabinet:</b> biological indicators (10⁶ <i>G. stearothermophilus</i>) inside every box show a 6-log kill<sup><a class="cite" href="#ref9">[9]</a></sup><sup><a class="cite" href="#ref11">[11]</a></sup>, and Vaisala probes in a drawer and an imager confirm the model's ppm curves (calibration of the wall sink).</li>
 </ul>
+
+</details>
 
 <!-- ===================================================== -->
 <h1 id="repro">10. How to reproduce <a class="top" href="#summary">↑ top</a></h1>

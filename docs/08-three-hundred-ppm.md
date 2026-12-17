@@ -62,6 +62,7 @@ airflow sets the distribution.
 | A1 | as built | – | – | 10 m³/h | 0.7 / 0.5 | 25 °C |
 | SWAP | swapped | yes | – | 10 | 0.7 / 0.5 | 25 °C |
 | SWAPL | supply moved to top-left wall | yes | – | 10 | 0.7 / 0.5 | 25 °C |
+| SWAPB | swapped | yes | – | **60** | 0.7 / 0.5 | 25 °C |
 | S300 | swapped | yes | – | 40 | 1.2 / 1.0 | 25 °C |
 | FINAL | swapped | yes | yes | 40 | 1.2 / 1.0 | 25 °C |
 | MAXNF | swapped | yes | **no** | 60 | 1.7 / 1.4 | 25 °C |
@@ -70,27 +71,27 @@ airflow sets the distribution.
 
 Mean ppm inside each enclosure at t = 900 s:
 
-| box | A1 | SWAP | S300 | FINAL | MAXNF | **MAX25** | MAX30 |
-|---|---|---|---|---|---|---|---|
-| pc_R | 199 | 279 | 582 | 580 | 716 | **708** | 791 |
-| imager_R | 131 | 249 | 505 | 487 | 631 | **601** | 650 |
-| pc_L | 100 | 274 | 522 | 375 | 664 | **600** | 653 |
-| mediawarmer_1 | 93 | 254 | 432 | 381 | 591 | **552** | 612 |
-| mediawarmer_2 | 53 | 306 | 472 | 440 | 585 | **513** | 568 |
-| dislodger_2 | 93 | 177 | 417 | 302 | 405 | **466** | 511 |
-| imager_L | 72 | 106 | 193 | 221 | 192 | **460** | 512 |
-| bot_block_238 | 229 | 207 | 307 | 344 | 393 | **438** | 489 |
-| bot_block_239 | 69 | 173 | 237 | 295 | 345 | **394** | 439 |
-| mid_block | 185 | 161 | 293 | 308 | 394 | **364** | 405 |
-| dislodger_1 | 26 | 158 | 230 | 286 | 365 | **350** | 386 |
-| RX_waste | 1 | 39 | 79 | 94 | 110 | **109** | 122 |
-| RX_supply | 0 | 2 | 21 | 9 | 57 | **31** | 34 |
-| open median | 216 | 264 | 475 | 473 | 576 | **567** | 628 |
-| chamber mean | 184 | 200 | 351 | 351 | 434 | **451** | 501 |
-| open 10th pct | 95 | 179 | 324 | 312 | 354 | **365** | 404 |
-| open % under 300 | 77.7 | 65.6 | 7.4 | 9.0 | 5.8 | **5.2** | 3.2 |
-| Puroxia sensor | 228 | 193 | 368 | 366 | 520 | **518** | 576 |
-| condensate at 900 s | 7.8 g | 5.1 g | 9.5 g | 8.8 g | 13.8 g | **12.4 g** | 8.7 g |
+| box | A1 | SWAP | SWAPB | S300 | FINAL | MAXNF | **MAX25** | MAX30 |
+|---|---|---|---|---|---|---|---|---|
+| pc_R | 199 | 279 | 370 | 582 | 580 | 716 | **708** | 791 |
+| imager_R | 131 | 249 | 308 | 505 | 487 | 631 | **601** | 650 |
+| pc_L | 100 | 274 | 350 | 522 | 375 | 664 | **600** | 653 |
+| mediawarmer_1 | 93 | 254 | 304 | 432 | 381 | 591 | **552** | 612 |
+| mediawarmer_2 | 53 | 306 | 298 | 472 | 440 | 585 | **513** | 568 |
+| dislodger_2 | 93 | 177 | 210 | 417 | 302 | 405 | **466** | 511 |
+| imager_L | 72 | 106 | 99 | 193 | 221 | 192 | **460** | 512 |
+| bot_block_238 | 229 | 207 | 205 | 307 | 344 | 393 | **438** | 489 |
+| bot_block_239 | 69 | 173 | 180 | 237 | 295 | 345 | **394** | 439 |
+| mid_block | 185 | 161 | 206 | 293 | 308 | 394 | **364** | 405 |
+| dislodger_1 | 26 | 158 | 188 | 230 | 286 | 365 | **350** | 386 |
+| RX_waste | 1 | 39 | 58 | 79 | 94 | 110 | **109** | 122 |
+| RX_supply | 0 | 2 | 31 | 21 | 9 | 57 | **31** | 34 |
+| open median | 216 | 264 | 298 | 475 | 473 | 576 | **567** | 628 |
+| chamber mean | 184 | 200 | 226 | 351 | 351 | 434 | **451** | 501 |
+| open 10th pct | 95 | 179 | 205 | 324 | 312 | 354 | **365** | 404 |
+| open % under 300 | 77.7 | 65.6 | 50.0 | 7.4 | 9.0 | 5.8 | **5.2** | 3.2 |
+| Puroxia sensor | 228 | 193 | 271 | 368 | 366 | 520 | **518** | 576 |
+| condensate at 900 s | 7.8 g | 5.1 g | 1.8 g | 9.5 g | 8.8 g | 13.8 g | **12.4 g** | 8.7 g |
 
 ## The left imager, and why its fan is not optional
 
@@ -98,8 +99,8 @@ MAXNF is MAX25 with the small fan removed and nothing else changed. The left ima
 **460 ppm to 192 ppm** — the only enclosure outside the RX drawers that then misses the target.
 
 The cause is the ceiling flow, not the housing. Measured in SWAP: the air immediately outside
-imager_L is 291 ppm against 106 inside (ratio **0.36**), while imager_R runs 302 outside / 249
-inside (0.82). Internal air speed is 0.026 m/s on the left against 0.047 on the right. The ceiling
+imager_L is 266 ppm against 106 inside (ratio **0.40**), while imager_R runs 257 outside / 249
+inside (**0.97**). Internal air speed is 0.026 m/s on the left against 0.047 on the right. The ceiling
 vertical velocity is +0.298 m/s (upward) over the left half and −0.296 m/s (downward) over the
 right: the HEPA discharge occupies the right half of the ceiling and the fan return the left, so
 the right housing sits under a jet and the left in the return.
@@ -108,20 +109,40 @@ Opening size is not the limiter — at 5 mm the CAD gives imager_L a 225 cm² re
 imager_R only 2.5 cm².
 
 **SWAPL** tested the obvious alternative: move the feed to the top-left wall. The air outside
-imager_L rose from 291 to 409 ppm, but inside only from 106 to 147, and the ratio stayed at
-exactly **0.36**. Moving the feed does not change exchange; only a fan at the housing does.
+imager_L rose from 266 to 338 ppm and inside only from 106 to 147, so the ratio barely moved,
+**0.40 to 0.44**. Moving the feed does not change exchange; only a fan at the housing does.
 
-Opening the blower alone lifted the ratio from 0.27 to 0.68 — more than any fan *placement*
-achieved in chapters 5 and 6 — and the 60 mm fan carries it the rest of the way.
+**SWAPB** settles the last possibility, that the faster blower might do the job on its own. It does not:
+with the blower opened and nothing else changed, imager_L goes 106 → 99 ppm while the air around it goes
+266 → 318, so its exchange ratio *falls*, 0.40 → 0.31. Measured the same way in every case — the box mean
+over the mean of a 120 mm shell of air around it — that ratio is 0.36 today, 0.40 with the hoses swapped,
+0.31 with the blower open, 0.32 with the injection raised, and **0.79** with the 60 mm fan. Nothing but the
+fan moves it.
+
+> An earlier draft of this chapter and of the walkthrough credited the blower with lifting that ratio from
+> 0.27 to 0.68. That was wrong: 0.68 was MAX25, which already has the fan. The isolated run above is what
+> settles it, and the numbers here replace the earlier ones.
 
 ## Inside/outside ratios at MAX25
 
-Which enclosures are exchange-limited rather than supply-limited:
+Each enclosure's mean divided by the mean of a 120 mm shell of air around it. Below 1 means the box is
+exchange-limited; the imager fan is the only change that moves one of these numbers:
 
 ```
-RX_supply 0.06   RX_waste 0.17   dislodger_1 0.55   imager_L 0.68 (0.27 without its fan)
-dislodger_2 0.73 bot_239 0.75    mid_block 0.78     bot_238 0.82   mediawarmer_2 0.82
-mediawarmer_1 0.90  imager_R 0.87  pc_L 0.86   pc_R 0.99
+box             MAX25   MAXNF (no imager fan)
+RX_supply        0.06    0.12
+RX_waste         0.20    0.20
+imager_L         0.79    0.32
+dislodger_1      0.58    0.64
+bot_block_239    0.81    0.75
+dislodger_2      0.82    0.76
+bot_block_238    0.91    0.87
+mid_block        0.94    1.01
+mediawarmer_2    0.95    1.07
+imager_R         1.06    1.17
+mediawarmer_1    1.07    1.17
+pc_L             1.11    1.28
+pc_R             1.25    1.22
 ```
 
 ## Open chamber by height
@@ -147,8 +168,8 @@ cabinet between the two feeds. At 30 °C it falls to 3.2%.
 
 **RX Supply (31 ppm) and RX Waste (109 ppm).** At 5 mm resolution the CAD gives both compartments
 no opening at all: 99 L and 78 L of sealed volume, together a fifth of the cabinet's free air.
-Their inside/outside ratios of 0.06 and 0.17 mean the open chamber would have to reach about
-**6100 ppm** and **2000 ppm** respectively — past the condensation limit at any workable
+Their inside/outside ratios of 0.06 and 0.20 mean the open chamber would have to reach about
+**4700 ppm** and **1500 ppm** respectively — past the condensation limit at any workable
 temperature and past the 1000 ppm cut-out. Every RX number in every case already assumes a
 125 × 25 mm slot the CAD does not contain; measured as drawn they receive nothing.
 
