@@ -13,9 +13,9 @@ def esc(s): return s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;'
 # open-chamber median H2O2 by height, measured in the runs (t = 900 s)
 BANDS = [(0,200),(200,400),(400,600),(600,800),(800,1000),
          (1000,1200),(1200,1400),(1400,1600),(1600,1800)]
-PROF = {'A1':[192.7,174.1,364.9,171.2,185.6,183.1,217.8,225.0,231.7],
-        'FAN2':[198.8,230.3,348.9,255.8,138.3,134.0,146.2,151.8,155.6],
-        'PIPE':[245.2,248.2,164.6,183.0,320.0,232.9,382.4,423.6,458.1]}
+PROF = {'A1':[193,174,365,171,186,183,218,225,232],
+        'FAN2':[199,230,349,256,138,134,146,152,156],
+        'SWAP':[299,286,203,214,264,216,284,303,305]}
 
 def chart_profile():
     W,H = 780,420
@@ -42,7 +42,7 @@ def chart_profile():
         o.append(f'<text x="{L+8}" y="{Y(z1)+16:.1f}" fill="#8a97a4" font-size="12">{lab}</text>')
     for v in range(0,481,100):
         o.append(f'<line x1="{X(v):.1f}" y1="{T}" x2="{X(v):.1f}" y2="{T+ph}" stroke="{GRID}" stroke-width="1"/>')
-    series=[('A1',C_NOW,'Today',0),('FAN2',C_FANS,'Two floor fans only',1),('PIPE',C_FIX,'With the inlet pipe',2)]
+    series=[('A1',C_NOW,'Today',0),('FAN2',C_FANS,'Two floor fans only',1),('SWAP',C_FIX,'With the hoses swapped',2)]
     for key,col,lab,si in series:
         pts=' '.join(f'{X(v):.1f},{Y((a+b)/2):.1f}' for v,(a,b) in zip(PROF[key],BANDS))
         o.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2.4" stroke-linejoin="round"/>')
@@ -53,11 +53,11 @@ def chart_profile():
         o.append(f'<rect x="{L+pw+20}" y="{T+10+si*22:.1f}" width="11" height="11" rx="2.5" fill="{col}"/>')
         o.append(f'<text x="{L+pw+37}" y="{T+20+si*22:.1f}" fill="{col}" font-size="13.5" font-weight="600">{lab}</text>')
     # annotation
-    o.append(f'<text x="{L+pw+20}" y="{T+104}" fill="{INK2}" font-size="12.5">The shelf the imagers sit on</text>')
-    o.append(f'<text x="{L+pw+20}" y="{T+121}" fill="{INK2}" font-size="12.5">is the grey band. Today and with</text>')
-    o.append(f'<text x="{L+pw+20}" y="{T+138}" fill="{INK2}" font-size="12.5">the floor fans, that is where the</text>')
-    o.append(f'<text x="{L+pw+20}" y="{T+155}" fill="{INK2}" font-size="12.5">air is thinnest. With the pipe it</text>')
-    o.append(f'<text x="{L+pw+20}" y="{T+172}" fill="{INK2}" font-size="12.5">is where the air is richest.</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+104}" fill="{INK2}" font-size="12.5">The shelf the imagers sit on is</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+121}" fill="{INK2}" font-size="12.5">the grey band. With the floor</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+138}" fill="{INK2}" font-size="12.5">fans that is the thinnest air in</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+155}" fill="{INK2}" font-size="12.5">the cabinet. Swapped, the whole</text>')
+    o.append(f'<text x="{L+pw+20}" y="{T+172}" fill="{INK2}" font-size="12.5">cabinet sits in 203\u2013305 ppm.</text>')
     o.append(f'<text x="{L+pw+20}" y="{T+206}" fill="{INK2}" font-size="12.5">Measured values from the three</text>')
     o.append(f'<text x="{L+pw+20}" y="{T+223}" fill="{INK2}" font-size="12.5">OpenFOAM runs \u2014 not a sketch.</text>')
     o.append('</svg>')
@@ -73,8 +73,8 @@ def chart_fans():
     X=lambda v: L+v/xmax*pw
     o=[f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" aria-label="H2O2 inside each box with the pipe and fans together, against the pipe alone">']
     o.append(f'<rect width="{W}" height="{H}" fill="#fff"/>')
-    o.append(f'<text x="{L}" y="20" fill="{C_FIX}" font-size="13.5" font-weight="600">\u25a0 Pipe + two floor fans</text>')
-    o.append(f'<text x="{L+210}" y="20" fill="{C_PIPE0}" font-size="13.5" font-weight="600">\u25a0 Pipe alone, no floor fans</text>')
+    o.append(f'<text x="{L}" y="20" fill="{C_FIX}" font-size="13.5" font-weight="600">\u25a0 High feed point + two floor fans</text>')
+    o.append(f'<text x="{L+250}" y="20" fill="{C_PIPE0}" font-size="13.5" font-weight="600">\u25a0 High feed point, no floor fans</text>')
     o.append(f'<text x="{L}" y="38" fill="{INK2}" font-size="12.5">ppm inside the box, 15 min into the cycle</text>')
     for i,(nm,a,b) in enumerate(FANS):
         y=T+i*rh
@@ -84,7 +84,7 @@ def chart_fans():
         o.append(f'<text x="{X(a)+7:.1f}" y="{y+13}" fill="{INK2}" font-size="12.5">{a}</text>')
         o.append(f'<rect x="{L}" y="{y+19}" width="{max(1.5,X(b)-L):.1f}" height="13" rx="3" fill="{C_PIPE0}"/>')
         o.append(f'<text x="{X(b)+7:.1f}" y="{y+30}" fill="{INK2}" font-size="12.5">{b}</text>')
-    o.append(f'<text x="20" y="{T-8}" fill="#8a97a4" font-size="12">upper half of the cabinet \u2014 the pipe does this on its own</text>')
+    o.append(f'<text x="20" y="{T-8}" fill="#8a97a4" font-size="12">upper half of the cabinet \u2014 the feed point does this on its own</text>')
     o.append(f'<text x="20" y="{T+rows*rh+18}" fill="#8a97a4" font-size="12">lower half \u2014 only the fans bring the vapour back down</text>')
     o.append('</svg>')
     return '\n'.join(o)
@@ -143,23 +143,28 @@ def schematic():
         g.append(f'<rect x="{ox+44}" y="{248}" width="132" height="36" rx="3" fill="#fff" stroke="#8d9dac"/>')
         col = C_FIX if top else C_NOW
         if top:
-            g.append(f'<path d="M {ox+16} 286 L {ox+16} 58 L {ox+34} 58" fill="none" stroke="{col}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
-            g.append(f'<circle cx="{ox+16}" cy="286" r="5" fill="{col}"/>')
-            g.append(f'<text x="{ox+200}" y="60" fill="{col}" font-size="12.5" font-weight="600">vapour in here</text>')
-            g.append(f'<text x="{ox+200}" y="76" fill="{INK2}" font-size="12">1626 mm up</text>')
+            g.append(f'<circle cx="{ox+190}" cy="98" r="5" fill="{col}"/>')
+            g.append(f'<circle cx="{ox+30}" cy="276" r="5" fill="#9333ea"/>')
+            g.append(f'<path d="M {ox+196} 104 q 40 70 -60 90 q -90 18 -92 74" fill="none" stroke="{col}" stroke-width="2" stroke-dasharray="5 4" opacity=".65"/>')
+            g.append(f'<text x="{ox+200}" y="86" fill="{col}" font-size="12.5" font-weight="600">vapour in here</text>')
+            g.append(f'<text x="{ox+200}" y="102" fill="{INK2}" font-size="12">1522 mm up</text>')
+            g.append(f'<text x="{ox+200}" y="262" fill="#7e22ce" font-size="12.5" font-weight="600">return down here</text>')
+            g.append(f'<text x="{ox+200}" y="278" fill="{INK2}" font-size="12">140 mm up \u2014 same two ports,</text>')
+            g.append(f'<text x="{ox+200}" y="294" fill="{INK2}" font-size="12">hoses the other way round</text>')
             for xx,yy in ((70,284),(150,284)):
                 g.append(f'<path d="M {ox+xx} {yy} l 0 -26" stroke="#d97706" stroke-width="3.4" marker-end="url(#ar)"/>')
-            g.append(f'<text x="{ox+200}" y="286" fill="#b45309" font-size="12.5" font-weight="600">floor fans</text>')
-            g.append(f'<text x="{ox+200}" y="302" fill="{INK2}" font-size="12">carry it back down</text>')
+
         else:
             g.append(f'<circle cx="{ox+30}" cy="276" r="5" fill="{col}"/>')
+            g.append(f'<circle cx="{ox+190}" cy="98" r="5" fill="#9333ea"/>')
             g.append(f'<text x="{ox+200}" y="278" fill="{col}" font-size="12.5" font-weight="600">vapour in here</text>')
             g.append(f'<text x="{ox+200}" y="294" fill="{INK2}" font-size="12">140 mm up</text>')
-            g.append(f'<text x="{ox+200}" y="64" fill="#9aa7b4" font-size="12.5">top stays lean</text>')
+            g.append(f'<text x="{ox+200}" y="94" fill="#7e22ce" font-size="12.5" font-weight="600">return up here</text>')
+            g.append(f'<text x="{ox+200}" y="110" fill="#9aa7b4" font-size="12.5">top stays lean</text>')
         return '\n'.join(g)
     o.append('<defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#d97706"/></marker></defs>')
     o.append(cab(10,'Today',False))
-    o.append(cab(390,'With the inlet pipe',True))
+    o.append(cab(390,'With the hoses swapped',True))
     o.append(f'<text x="{W/2:.0f}" y="{H-6}" fill="#8a97a4" font-size="11.5" text-anchor="middle">Schematic \u2014 simplified and not to scale. The measured result is the chart above.</text>')
     o.append('</svg>')
     return '\n'.join(o)

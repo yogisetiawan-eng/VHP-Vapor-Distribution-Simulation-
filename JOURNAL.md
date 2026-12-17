@@ -6,6 +6,18 @@ A dated log of what was done, decided and learned. Newest at the top.
 
 ---
 
+### 2026-12-17 · Yose's question kills the pipe: swap the hoses instead
+- Yose: *"if we switch IN and Out DO WE STILL NEED THE pipe?"* Nobody had asked it. The answer is no, and the swap is better than the pipe.
+- **Case SWAP:** the two port patches exchanged — vapour IN at the top right (1522 mm), return OUT at the bottom left (140 mm) — with the two floor fans and the cycle unchanged. Flow re-solved, transport at dt = 2 s.
+- **Found:** the flattest cabinet of any case. 203–305 ppm floor to ceiling, against 165–458 with the pipe and 134–349 with the fans alone. Open chamber below half dose **2.0%**, the lowest of every case (pipe 5.6%, fans alone 2.9%, today 13.2%).
+- **Found:** worst box outside the RX drawers 26 → **106 ppm** (pipe reached 98). Dislodger 1 98 → 158, dislodger 2 131 → 177, bottom block 239 121 → 173, media warmer 2 217 → 306, PC left 269 → 274.
+- **Found:** the sensor problem disappears. The controller reads the `puroxiaOut` patch, so the probe follows the return hose to the bottom: 193 ppm against a 200 ppm chamber mean, ratio 0.97, against the pipe's 2.16. The cut-outs behave as they do today.
+- **Why it beats the pipe:** the pipe fed high *and* extracted high, so part of the feed short-circuits to the return and the cabinet goes top-heavy. Feeding high and extracting low gives one draught down through the whole cabinet.
+- **And no DIY part in the vapour path.** The pipe was modelled as lossless; a real unheated 1.8 m tube would condense vapour inside itself and under-deliver. The swap keeps the vapour in the Puroxia's own heated hose.
+- **What it gives up:** the left imager, 179 ppm with the pipe against 106 with the swap, because the supply port is on the right. It is the only box outside the RX drawers still under the 132 ppm half-chamber line. A short duct across to the top left should recover it; not run.
+- **Still to check on the real unit:** that the supply hose reaches the upper port and stays heated, and that Puroxia will sign off a deviation from the written IS FLO profile (inlet low, outlet high).
+- Walkthrough, parameter table and README rebuilt around the swap. Details: [chapter 7](docs/07-swap-the-ports.md).
+
 ### 2026-12-17 · Each part of the fix explained on the page
 - Yose asked for the reasoning behind each proposed part, in scientific but plain words, with a simple visual beside each one.
 - Added a "Why each part is there" section to the walkthrough, one block per part, each with its own chart drawn from the runs:
