@@ -5,6 +5,12 @@ Writes: meta.json, dose.bin (uint8, dose / open-chamber median at that time, 0..
 import sys, os, json, glob, numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 from foamio import read_field
+
+def gz(path, raw):
+    """Write raw bytes as path + '.gz' (the web viewer unpacks them; Pages does not compress .bin)."""
+    import gzip
+    with open(path + '.gz', 'wb') as fh, gzip.GzipFile(fileobj=fh, mode='wb', mtime=0) as g:
+        g.write(raw)
 case, tdir, tout, web = sys.argv[1:5]
 os.makedirs(web, exist_ok=True)
 fl = np.load('/home/user/vhp/out/fluid.npy'); N = np.array(fl.shape)
@@ -38,7 +44,7 @@ for i, p in enumerate(frames):
     r = coarse(CT / max(med, 1e-9)); q = coarse(ppm)
     dose[i] = np.where(np.isnan(r), 255, np.clip(np.round(r * 125), 0, 250)).astype(np.uint8)
     ppmq[i] = np.where(np.isnan(q), 255, np.clip(np.round(q / 2), 0, 250)).astype(np.uint8)
-dose.tofile(f'{web}/dose.bin'); ppmq.tofile(f'{web}/ppm.bin')
+gz(f'{web}/dose.bin', dose.tobytes()); gz(f'{web}/ppm.bin', ppmq.tobytes())
 # ---------- streamlines from U ----------
 U, _ = read_field(f'{case}/{tdir}/U', 3)
 G = np.zeros((*N, 3), np.float32); G[gi[:, 0], gi[:, 1], gi[:, 2]] = U
@@ -85,7 +91,7 @@ for k in range(len(P)):
     q = q[::2]
     out_pts.append(q); out_spd.append(np.linalg.norm(vel(q), axis=1)); offs.append(offs[-1] + len(q))
 pts = (np.concatenate(out_pts) * 1000).astype(np.int16); spd = np.concatenate(out_spd).astype(np.float32)
-open(f'{web}/stream.bin', 'wb').write(spd.tobytes() + pts.tobytes())  # float32 speeds first keeps alignment
+gz(f'{web}/stream.bin', spd.tobytes() + pts.tobytes())  # float32 speeds first keeps alignment
 json.dump(dict(grid=M.tolist(), cell_mm=(d * f * 1000).round(3).tolist(), lo_mm=(lo * 1000).tolist(), times_s=times,
                open_median_ppm_min=med_hist, dose_scale='uint8/125 = dose / open-chamber median (255 = solid)',
                ppm_scale='uint8*2 = ppm (255 = solid)', stream_offsets=offs, stream_npts=int(len(pts)),

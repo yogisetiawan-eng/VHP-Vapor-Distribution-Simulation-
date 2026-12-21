@@ -71,6 +71,9 @@
 <script src="../lib/three-r128/OrbitControls.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+// Data files are gzipped (GitHub Pages serves .bin uncompressed) and unpacked here.
+async function getBin(url){const r=await fetch(url+'.gz');if(!r.ok)throw new Error(url+': '+r.status);let b=await r.arrayBuffer();const u=new Uint8Array(b,0,2);
+ if(u[0]===0x1f&&u[1]===0x8b)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return b}
 // ---------- colour maps ----------
 const DOSE_STOPS=[[0,'#7f1d1d'],[0.25,'#dc2626'],[0.5,'#f59e0b'],[0.75,'#facc15'],[1.0,'#84cc16'],[1.5,'#15803d'],[2.0,'#0f5132']];
 const PPM_STOPS=[[0,'#f7fbff'],[50,'#c6dbef'],[100,'#6baed6'],[200,'#2171b5'],[300,'#08306b'],[400,'#3f007d']];
@@ -106,15 +109,23 @@ ball(-348,-384,140,0x2563eb);ball(364,-384,1522,0xdc2626);
 const hp=new THREE.Mesh(new THREE.PlaneGeometry(417,578),new THREE.MeshBasicMaterial({color:0x16a34a,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false}));hp.position.set(186.5,-71,1730);ports.add(hp);
 // cabinet ghost
 let cab=null;
-fetch('cabinet.bin').then(r=>r.arrayBuffer()).then(buf=>{const h=new Uint32Array(buf,0,2);const nv=h[0],nf=h[1];const v16=new Int16Array(buf,8,nv*3);const f=new Uint32Array(buf,8+nv*6,nf*3);
+function loadCabinet(){getBin('cabinet.bin').then(buf=>{const h=new Uint32Array(buf,0,2);const nv=h[0],nf=h[1];const v16=new Int16Array(buf,8,nv*3);const f=new Uint32Array(buf,8+nv*6,nf*3);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(v16),3));g.setIndex(new THREE.BufferAttribute(f,1));g.computeVertexNormals();
- cab=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xb8c2cc,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}));cab.renderOrder=5;cab.visible=$('tCab').checked;scene.add(cab)});
+ cab=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xb8c2cc,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}));cab.renderOrder=5;cab.visible=$('tCab').checked;scene.add(cab)})}
 // ---------- data ----------
+// A case opens with its dose only; ppm and streamlines are fetched the first time they are shown.
 async function loadCase(c){if(D[c])return D[c];
- const m=await (await fetch(`data/${c}/meta.json`)).json();
- const [dose,ppm,st]=await Promise.all(['dose.bin','ppm.bin','stream.bin'].map(f=>fetch(`data/${c}/${f}`).then(r=>r.arrayBuffer())));
- const n=m.stream_npts;const S=new Float32Array(st,0,n);const P=new Int16Array(st,n*4,n*3);
- D[c]={m,dose:new Uint8Array(dose),ppm:new Uint8Array(ppm),P,S};buildStream(c);return D[c]}
+ const [m,dose]=await Promise.all([fetch(`data/${c}/meta.json`).then(r=>r.json()),getBin(`data/${c}/dose.bin`)]);
+ D[c]={m,dose:new Uint8Array(dose),ppm:null,P:null,S:null,smax:1.0};return D[c]}
+const pending={};
+function fetchPart(c,part){const k=c+part;if(!pending[k])pending[k]=(async()=>{const d=D[c];
+  if(part==='ppm'){d.ppm=new Uint8Array(await getBin(`data/${c}/ppm.bin`))}
+  else{const st=await getBin(`data/${c}/stream.bin`);const n=d.m.stream_npts;d.S=new Float32Array(st,0,n);d.P=new Int16Array(st,n*4,n*3);buildStream(c)}})();
+ return pending[k]}
+// Fetch whatever the current view needs and is still missing, then redraw.
+function need(){const c=CASE,d=D[c];if(!d)return;const parts=[];
+ if(Q==='ppm'&&!d.ppm)parts.push('ppm');if($('tStream').checked&&!d.P)parts.push('stream');if(!parts.length)return;
+ $('load').style.display='block';Promise.all(parts.map(p=>fetchPart(c,p))).then(()=>{$('load').style.display='none';if(CASE===c)updateAll()}).catch(e=>{console.log('ERR',e);$('load').textContent='Simulation data could not be loaded.'})}
 // streamlines
 const streamG={};
 function buildStream(c){const d=D[c],m=d.m,o=m.stream_offsets;const pos=[],col=[];const smax=1.0; // one fixed scale for both cases, so fans off really looks slower
@@ -127,7 +138,7 @@ const planes={};
 function mkPlane(ax){const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:true});const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat);mesh.userData.ax=ax;scene.add(mesh);planes[ax]=mesh;return mesh}
 ['X','Y','Z'].forEach(mkPlane);
 function updatePlane(ax){const p=planes[ax];p.visible=$('t'+ax).checked&&!!D[CASE];if(!p.visible)return;
- const d=D[CASE],m=d.m,[nx,ny,nz]=m.grid,cs=m.cell_mm,lo=m.lo_mm;const N=nx*ny*nz;const arr=(Q==='dose'?d.dose:d.ppm),off=T*N;const LUTX=(Q==='dose'?DOSE_LUT:PPM_LUT);
+ const d=D[CASE],m=d.m,[nx,ny,nz]=m.grid,cs=m.cell_mm,lo=m.lo_mm;const N=nx*ny*nz;const arr=(Q==='dose'?d.dose:d.ppm),off=T*N;if(!arr){p.visible=false;return}const LUTX=(Q==='dose'?DOSE_LUT:PPM_LUT);
  const f=+$('s'+ax).value;let w,h,idx,get;
  if(ax==='X'){idx=Math.min(nx-1,Math.floor(f*nx));w=ny;h=nz;get=(a,b)=>idx+nx*(a+ny*b)}
  else if(ax==='Y'){idx=Math.min(ny-1,Math.floor(f*ny));w=nx;h=nz;get=(a,b)=>a+nx*(idx+ny*b)}
@@ -142,7 +153,7 @@ function updatePlane(ax){const p=planes[ax];p.visible=$('t'+ax).checked&&!!D[CAS
  else if(ax==='Y'){p.scale.set(X,Z,1);p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,-1,0)));p.position.set(lo[0]+X/2,lo[1]+(idx+.5)*cs[1],lo[2]+Z/2)}
  else{p.scale.set(X,Y,1);p.quaternion.identity();p.position.set(lo[0]+X/2,lo[1]+Y/2,lo[2]+(idx+.5)*cs[2])}
  p.userData={ax,idx,w,h,get};const pos=ax==='X'?`x = ${(lo[0]+(idx+.5)*cs[0]).toFixed(0)} mm`:ax==='Y'?`depth ${(lo[1]+(idx+.5)*cs[1]+384).toFixed(0)} mm from front`:`height ${(lo[2]+(idx+.5)*cs[2]).toFixed(0)} mm`;$('v'+ax).textContent='· '+pos}
-function updateAll(){['X','Y','Z'].forEach(updatePlane);for(const c in streamG)streamG[c].visible=(c===CASE&&$('tStream').checked);legend();timeLabel()}
+function updateAll(){need();['X','Y','Z'].forEach(updatePlane);for(const c in streamG)streamG[c].visible=(c===CASE&&$('tStream').checked);legend();timeLabel()}
 // ---------- UI ----------
 function legend(){
  if(Q==='dose'){$('cbar').style.background=cssGrad(DOSE_STOPS,2);$('cticks').innerHTML='<span>0</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2+</span>';$('qhint').innerHTML='H₂O₂ dose received <b>up to this time</b>, divided by the median dose of the open cabinet at the same time. Red = falling behind, green = on par or better. Grey = solid part.'}
@@ -165,12 +176,12 @@ const rc=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
 ren.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 ren.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;mp.set(e.clientX/W()*2-1,-e.clientY/H()*2+1);rc.setFromCamera(mp,cam);
  const hit=rc.intersectObjects(Object.values(planes).filter(p=>p.visible),false)[0];if(!hit)return;const u=hit.uv,p=hit.object.userData,d=D[CASE];const a=Math.min(p.w-1,Math.floor(u.x*p.w)),b=Math.min(p.h-1,Math.floor(u.y*p.h));
- const N=d.m.grid[0]*d.m.grid[1]*d.m.grid[2],k=p.get(a,b);const vd=d.dose[T*N+k],vp=d.ppm[T*N+k];const P=hit.point;
- $('probe').innerHTML=vd===255?'Solid part here.':`<b>At x ${P.x.toFixed(0)}, y ${P.y.toFixed(0)}, z ${P.z.toFixed(0)} mm</b><br>Dose so far: <b>${(vd/125).toFixed(2)}</b> × open-cabinet median<br>Gas now: <b>${(vp*2).toFixed(0)} ppm</b><br><span class="hint">${CASE==='A0'?'Fans off':'Fans on'}, ${(d.m.times_s[T]/60).toFixed(0)} min</span>`});
+ const N=d.m.grid[0]*d.m.grid[1]*d.m.grid[2],k=p.get(a,b);const vd=d.dose[T*N+k],vp=d.ppm?d.ppm[T*N+k]:null;if(!d.ppm)fetchPart(CASE,'ppm');const P=hit.point;
+ $('probe').innerHTML=vd===255?'Solid part here.':`<b>At x ${P.x.toFixed(0)}, y ${P.y.toFixed(0)}, z ${P.z.toFixed(0)} mm</b><br>Dose so far: <b>${(vd/125).toFixed(2)}</b> × open-cabinet median<br>Gas now: <b>${vp===null?'loading…':(vp*2).toFixed(0)+' ppm'}</b><br><span class="hint">${CASE==='A0'?'Fans off':'Fans on'}, ${(d.m.times_s[T]/60).toFixed(0)} min</span>`});
 addEventListener('resize',()=>{cam.aspect=W()/H();cam.updateProjectionMatrix();ren.setSize(W(),H())});
 (function loop(){requestAnimationFrame(loop);ren.render(scene,cam)})();
 const QS=new URLSearchParams(location.search);if(QS.get('front')){cam.position.set(0,-4200,860);ctl.target.set(0,0,860);ctl.update();}
-setCase(QS.get('case')||'A1').then(()=>{if(QS.get('case')){}if(QS.get('only')){$('tStream').checked=false;['X','Y','Z'].forEach(a=>$('t'+a).checked=(a===QS.get('only')));}T=QS.get('t')?+QS.get('t'):+$('tS').max;$('tS').value=T;if(QS.get('mode'))setMode(QS.get('mode'));updateAll()}).catch(e=>{console.log('ERR',e.stack||e);$('load').textContent='Simulation data could not be loaded.'});
+setCase(QS.get('case')||'A1').then(()=>{if(QS.get('case')){}if(QS.get('only')){$('tStream').checked=false;['X','Y','Z'].forEach(a=>$('t'+a).checked=(a===QS.get('only')));}T=QS.get('t')?+QS.get('t'):+$('tS').max;$('tS').value=T;if(QS.get('mode'))setMode(QS.get('mode'));updateAll();loadCabinet()}).catch(e=>{console.log('ERR',e.stack||e);$('load').textContent='Simulation data could not be loaded.'});
 </script>
 </body>
 </html>
