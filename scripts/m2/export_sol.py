@@ -6,6 +6,12 @@ stream.bin: float32 speeds, then int16 xyz in mm
 import sys, os, json, numpy as np
 sys.path.insert(0,'/home/user/vhp/scripts')
 from foamio import read_field
+
+def gz(path, raw):
+    """Write raw bytes as path + '.gz' (the web viewer unpacks them; Pages does not compress .bin)."""
+    import gzip
+    with open(path + '.gz', 'wb') as fh, gzip.GzipFile(fileobj=fh, mode='wb', mtime=0) as g:
+        g.write(raw)
 case,tdir,res,web = sys.argv[1:5]
 snap = sys.argv[5] if len(sys.argv)>5 else 'ppm_900'
 os.makedirs(web,exist_ok=True)
@@ -66,7 +72,7 @@ for k in range(len(P)):
     if len(q)<15: continue
     q=q[::2]; op.append(q); osp.append(np.linalg.norm(vel(q),axis=1)); offs.append(offs[-1]+len(q))
 pts=(np.concatenate(op)*1000).astype(np.int16); spd=np.concatenate(osp).astype(np.float32)
-open(web+'/stream.bin','wb').write(spd.tobytes()+pts.tobytes())
+gz(web+'/stream.bin',spd.tobytes()+pts.tobytes())
 boxes=[]
 for k,b in meta['encl'].items():
     bb=np.array(b)*1e-3
